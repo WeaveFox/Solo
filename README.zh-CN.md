@@ -36,7 +36,7 @@
 
 ## 快速开始
 
-### 在 Agent 中使用
+### 🤖 在 Agent 中使用
 
 > [!TIP]
 > 这是本项目的最佳实践，基于 AI 帮助 OPC 快速构建和上线自己的灵感想法。
@@ -53,7 +53,7 @@ npx skills add https://github.com/weavefox/Weaver/ --skill weavefox-weaver
 
 执行完成之后，AI 会返回给你一个 WeaveFox 部署服务提供的免费应用地址，公网可访问。
 
-### 使用 SDK 开发
+### 👩🏻‍💻 使用 SDK 开发
 
 一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
 

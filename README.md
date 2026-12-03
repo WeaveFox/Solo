@@ -36,7 +36,7 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 
 ## Getting Started
 
-### Use with an Agent
+### 🤖 Use with an Agent
 
 > [!TIP]
 > This is the recommended way to use this project: let AI help a one-person company (OPC) quickly build and launch its own ideas.
@@ -53,7 +53,7 @@ Then ask your AI assistant to build the application you want:
 
 When it finishes, the AI returns a free app URL hosted on WeaveFox's deployment service, accessible from the public internet.
 
-### Develop with the SDK
+### 👩🏻‍💻 Develop with the SDK
 
 > [!WARNING]
 > Generally not recommended. The SDK's API is designed AI-first, which is not necessarily convenient for humans.
