@@ -22,17 +22,17 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 [Website](https://weaver.weavefox.ai) · [Docs & Examples](https://weaver.weavefox.ai/docs) · [Services Marketplace](https://weaver.weavefox.ai/services) · [Agent Skill](https://weaver.weavefox.ai/agent-skill)
 
 <a href="https://weaver.weavefox.ai">
-  <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/GJTnRYJP9nkAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="90%" alt="Frontend is Fullstack, AI-native. A framework for Vibe Coding full-stack applications, covering the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable." />
+  <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/GJTnRYJP9nkAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="Frontend is Fullstack, AI-native. A framework for Vibe Coding full-stack applications, covering the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable." />
 </a>
 
 </div>
 
 ## Features
 
-- 💰 **15+ High-Availability Services** — Stable, free services powered by AI Coding community infrastructure and the [WeaveFox](https://www.weavefox.cn) product, covering most Vibe Coding scenarios, including payments.
-- 🛡️ **Low Barrier, High Fault Tolerance** — With the SDK and Skill working together, even people with zero technical background can easily vibe-code production-ready applications.
-- 👩🏻‍💻 **Automated Workflow** — Born for AI, with a fully AI-automated workflow and no blocking points end to end, unleashing generation efficiency.
-- 🚀 **Agent Token Efficiency** — Optimized token usage: reduces token consumption by `63.2%` for the same application.
+- 💰 <u>**15+ High-Availability Services**</u> — Stable, free services powered by AI Coding community infrastructure and the [WeaveFox](https://www.weavefox.cn) product, covering most Vibe Coding scenarios, including payments.
+- 🛡️ <u>**Low Barrier, High Fault Tolerance**</u> — With the SDK and Skill working together, even people with zero technical background can easily vibe-code production-ready applications.
+- 👩🏻‍💻 <u>**Automated Workflow**</u> — Born for AI, with a fully AI-automated workflow and no blocking points end to end, unleashing generation efficiency.
+- 🚀 <u>**Agent Token Efficiency**</u> — Optimized token usage: reduces token consumption by `63.2%` for the same application.
 
 ## Getting Started
 

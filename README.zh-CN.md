@@ -22,17 +22,17 @@
 [官网](https://weaver.weavefox.ai) · [文档示例](https://weaver.weavefox.ai/docs) · [服务市场](https://weaver.weavefox.ai/services) · [Agent Skill](https://weaver.weavefox.ai/agent-skill)
 
 <a href="https://weaver.weavefox.ai">
-  <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/GJTnRYJP9nkAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="90%" alt="前端即全栈，AI 原生。一个用于 Vibe Coding 全栈应用的框架，覆盖从开发到上线的全过程，让 Vibe Coding 应用变得可靠，稳定、可变现。" />
+  <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/GJTnRYJP9nkAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="前端即全栈，AI 原生。一个用于 Vibe Coding 全栈应用的框架，覆盖从开发到上线的全过程，让 Vibe Coding 应用变得可靠，稳定、可变现。" />
 </a>
 
 </div>
 
 ## 特性
 
-- 💰 **15+ 高可用性服务** — 基于 AI Coding 社区基建，以及 [WeaveFox](https://www.weavefox.cn) 产品提供的稳定、免费的服务，覆盖 Vibe Coding 绝大部分场景，包括支付等。
-- 🛡️ **低门槛、高容错** — 基于 SDK + Skill 配合，让 0 技术用户，也能容易 Vibe Coding 出生产可用的应用。
-- 👩🏻‍💻 **自动化流程** — 为 AI 而生，追求机制的 AI 自动化流程，全程无阻塞点，释放生成效率。
-- 🚀 **Agent Token 效率** — Token 效率优化，同一应用下，降低 `63.2%` 的 Token 消耗。
+- 💰 <u>**15+ 高可用性服务**</u> — 基于 AI Coding 社区基建，以及 [WeaveFox](https://www.weavefox.cn) 产品提供的稳定、免费的服务，覆盖 Vibe Coding 绝大部分场景，包括支付等。
+- 🛡️ <u>**低门槛、高容错**</u> — 基于 SDK + Skill 配合，让 0 技术用户，也能容易 Vibe Coding 出生产可用的应用。
+- 👩🏻‍💻 <u>**自动化流程**</u> — 为 AI 而生，追求机制的 AI 自动化流程，全程无阻塞点，释放生成效率。
+- 🚀 <u>**Agent Token 效率**</u> — Token 效率优化，同一应用下，降低 `63.2%` 的 Token 消耗。
 
 ## 快速开始
 
