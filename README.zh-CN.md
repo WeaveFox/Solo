@@ -29,10 +29,10 @@
 
 ## 特性
 
-- 💰 <u>**15+ 高可用性服务**</u> — 基于 AI Coding 社区基建，以及 [WeaveFox](https://www.weavefox.cn) 产品提供的稳定、免费的服务，覆盖 Vibe Coding 绝大部分场景，包括支付等。
-- 🛡️ <u>**低门槛、高容错**</u> — 基于 SDK + Skill 配合，让 0 技术用户，也能容易 Vibe Coding 出生产可用的应用。
-- 👩🏻‍💻 <u>**自动化流程**</u> — 为 AI 而生，追求机制的 AI 自动化流程，全程无阻塞点，释放生成效率。
-- 🚀 <u>**Agent Token 效率**</u> — Token 效率优化，同一应用下，降低 `63.2%` 的 Token 消耗。
+- 💰 **<ins>15+ 高可用性服务</ins>** — 基于 AI Coding 社区基建，以及 [WeaveFox](https://www.weavefox.cn) 产品提供的稳定、免费的服务，覆盖 Vibe Coding 绝大部分场景，包括支付等。
+- 🛡️ **<ins>低门槛、高容错</ins>** — 基于 SDK + Skill 配合，让 0 技术用户，也能容易 Vibe Coding 出生产可用的应用。
+- 👩🏻‍💻 **<ins>自动化流程</ins>** — 为 AI 而生，追求机制的 AI 自动化流程，全程无阻塞点，释放生成效率。
+- 🚀 **<ins>Agent Token 效率</ins>** — Token 效率优化，同一应用下，降低 `63.2%` 的 Token 消耗。
 
 ## 快速开始
 

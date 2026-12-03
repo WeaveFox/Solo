@@ -29,10 +29,10 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 
 ## Features
 
-- 💰 <u>**15+ High-Availability Services**</u> — Stable, free services powered by AI Coding community infrastructure and the [WeaveFox](https://www.weavefox.cn) product, covering most Vibe Coding scenarios, including payments.
-- 🛡️ <u>**Low Barrier, High Fault Tolerance**</u> — With the SDK and Skill working together, even people with zero technical background can easily vibe-code production-ready applications.
-- 👩🏻‍💻 <u>**Automated Workflow**</u> — Born for AI, with a fully AI-automated workflow and no blocking points end to end, unleashing generation efficiency.
-- 🚀 <u>**Agent Token Efficiency**</u> — Optimized token usage: reduces token consumption by `63.2%` for the same application.
+- 💰 **<ins>15+ High-Availability Services</ins>** — Stable, free services powered by AI Coding community infrastructure and the [WeaveFox](https://www.weavefox.cn) product, covering most Vibe Coding scenarios, including payments.
+- 🛡️ **<ins>Low Barrier, High Fault Tolerance</ins>** — With the SDK and Skill working together, even people with zero technical background can easily vibe-code production-ready applications.
+- 👩🏻‍💻 **<ins>Automated Workflow</ins>** — Born for AI, with a fully AI-automated workflow and no blocking points end to end, unleashing generation efficiency.
+- 🚀 **<ins>Agent Token Efficiency</ins>** — Optimized token usage: reduces token consumption by `63.2%` for the same application.
 
 ## Getting Started
 
