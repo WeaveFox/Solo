@@ -14,6 +14,7 @@
 
 Covers the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable.
 
+[![build](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml)
 [![npm version](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![npm downloads](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![license](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
@@ -37,7 +38,7 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 
 ### Use with an Agent
 
-> [!NOTE]
+> [!TIP]
 > This is the recommended way to use this project: let AI help a one-person company (OPC) quickly build and launch its own ideas.
 
 Run the following command to install this project's Skill:
@@ -54,7 +55,7 @@ When it finishes, the AI returns a free app URL hosted on WeaveFox's deployment 
 
 ### Develop with the SDK
 
-> [!WARN]
+> [!WARNING]
 > Generally not recommended. The SDK's API is designed AI-first, which is not necessarily convenient for humans.
 
 ```bash

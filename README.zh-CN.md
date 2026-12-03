@@ -14,6 +14,7 @@
 
 覆盖从开发到上线的全过程，让 Vibe Coding 应用变得可靠，稳定、可变现。
 
+[![构建](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml)
 [![npm 版本](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![npm 下载量](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![开源协议](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
@@ -37,7 +38,7 @@
 
 ### 在 Agent 中使用
 
-> [!NOTE]
+> [!TIP]
 > 这是本项目的最佳实践，基于 AI 帮助 OPC 快速构建和上线自己的灵感想法。
 
 运行以下命令安装本项目的 Skill：
@@ -56,7 +57,7 @@ npx skills add https://github.com/weavefox/Weaver/ --skill weavefox-weaver
 
 一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
 
-> [!WARN]
+> [!WARNING]
 > 一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
 
 ```bash
