@@ -16,9 +16,9 @@ description: >-
 
 ## Directory Structure
 
-- `references/core/`: Shared rules, four files — `stack-baseline.md` (frontend-as-fullstack stack modes + hard build rules), `deploy-selection.md` (Stage 1 platform decision matrix), `env-and-secrets.md` (client/server env isolation & hygiene), `verification-rules.md` (Stage 3 mandatory local checks).
+- `references/core/`: Shared rules, four files — `stack-baseline.md` (frontend-as-fullstack stack modes + hard build rules), `tech-selection.md` (Stage 1 tech selection: frontend stack, backend services, hosting target), `env-and-secrets.md` (client/server env isolation & hygiene), `verification-rules.md` (Stage 3 mandatory local checks).
 - `references/scenarios/`: Scenario-specific best practices (for example: landing/tool sites, SaaS/membership, content/directory).
-- `references/cloud/weavefox/`: WeaveFox Cloud documentation for 20+ services (Plan A). Start with `references/cloud/weavefox/index.md`, then read either a single `<service>.md` file or files inside `<service>/` (`overview.md`, `setup-*.md`, `troubleshooting.md`).
+- `references/cloud/weavefox/`: WeaveFox Cloud documentation for 20+ services (Plan A). Start with `references/cloud/weavefox/index.md`, then read either a single `<service>.md` file or files inside `<service>/` (e.g. `overview.md`, `functions.md`, `auth.md`).
 - `references/cloud/cloudflare.md` / `vercel.md`: Plan B backend services on Cloudflare/Vercel (single-doc; currently placeholders — outline only).
 - `references/deploy/`: Pages and hosting deployment guides for target platforms.
 - `scripts/`: Deterministic helper scripts for environment checks and project scaffolding.
@@ -30,9 +30,7 @@ description: >-
 Before writing application code, clarify or confirm the essentials concisely:
 
 1. **Product & Scenario**: Core features, target users, and whether accounts, persistent storage, or payments are required.
-2. **Hosting & Platform Selection**: Apply the decision matrix in `references/core/deploy-selection.md` — WeaveFox Cloud for domestic/China users & ecosystem integration, Cloudflare for global edge/static free tier, Vercel for Next.js fullstack/SSR, Netlify optional for static/Jamstack — and align the Next.js mode (static export vs. SSR) with the chosen platform.
-
-- Honor an explicit user platform choice immediately; otherwise propose a sensible default and explain why briefly.
+2. **Tech Selection**: Apply `references/core/tech-selection.md` to lock three dimensions from the user's stated needs — frontend stack (framework & mode; hard rules in `stack-baseline.md`), backend services (Plan A WeaveFox Cloud / Plan B Cloudflare-Vercel / none), and hosting target (WeaveFox Pages / Cloudflare Pages / Vercel / Netlify). Honor an explicit user choice immediately; if the user states no special requirements and no stack preference, the default is the WeaveFox line (see the doc's default rule) — state the rationale in one sentence and let the user override.
 
 Read `references/core/stack-baseline.md` for the framework mode decision (Vite static vs. Next.js export/SSR), then read **only the single matching file** under `references/scenarios/` for the chosen scenario.
 

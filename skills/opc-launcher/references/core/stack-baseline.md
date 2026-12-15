@@ -16,7 +16,7 @@
 - **Use for**: Landing pages, marketing sites, blogs, documentation, and content-driven acquisition products.
 - **Two clean deployment paths**:
   - **Static Export (`output: 'export'`)**: Generates a pure static `out/` directory (`npm run build`). Use this whenever the site does not need server-side secret keys, dynamic SSR, or Server Actions. Deploys to any static Pages host identically to Vite's `dist/`.
-  - **Fullstack / SSR Mode** (no `output: 'export'`): Use only when you need server-side API routes, Server Actions, webhook handlers, or request-time SSR. Requires a target platform that supports Next.js server/edge execution (see `deploy-selection.md`).
+  - **Fullstack / SSR Mode** (no `output: 'export'`): Use only when you need server-side API routes, Server Actions, webhook handlers, or request-time SSR. Requires a target platform that supports Next.js server/edge execution (see `tech-selection.md`).
 
 ## Hard Build & Runtime Rules
 1. **Zero Data Fetching During Build**: Never call un-deployed backend services, live databases, or external business APIs inside `vite build` or `next build`. The build step must only compile TypeScript and bundle static assets. All business data fetching runs at runtime in the browser or inside live server/edge routes.

@@ -3,7 +3,7 @@
 Publish frontend build artifacts as a publicly accessible app. Hosting, versioning and access control are managed by WeaveFox — no servers or domains to buy.
 
 - Base URL: `https://www.weavefox.cn/api/open/v1`
-- Auth: management key (Bearer); the upload step uses a short-lived token
+- Auth: management key (Bearer — create at `https://www.weavefox.cn/open` → `/vault/open/api-keys`); the upload step uses a short-lived token
 - Prerequisite: the app already exists (Pages app; created via the MCP tool `create_app` or the platform)
 - Response format: success `{ "code": 0, "data": ... }`, failure `{ "code": number, "message": string }`
 
