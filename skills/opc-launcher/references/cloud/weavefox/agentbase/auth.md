@@ -138,7 +138,12 @@ if (!me.labels.includes('admin')) return res.json({ error: 'forbidden' });
 
 Typical function responsibilities:
 
-- **User management (admin routes)** — the `Users` API (server SDK, via the injected key): list users (`users.list`, searchable by name), update name / labels / status, reset password (`users.updatePassword`, min 8 chars). Gate by requiring the `admin` label (above).
+- **User management (admin routes)** — the `Users` API (server SDK, via the injected key): list users, update name / labels / status, reset password (`users.updatePassword`, min 8 chars). Gate by requiring the `admin` label (above). Searching users (verified against the engine):
+  - `Query.contains('name' | 'email', term)` works on `users.list`, including combined in `Query.or([...])` — substring match
+  - `Query.equal('name' | 'email', …)` = exact match
+  - Do **not** use the engine's `users.list({ search })` fuzzy param — accepted but silently returns no match for substrings
+  - Execution query values arrive **URL-encoded** — `decodeURIComponent` before passing them as search terms
+  - OAuth-linked users may have an empty `email` on the engine user record — email-based search cannot match them until an email is set
 - **Row writes** — create rows on behalf of logged-in users with row-level permissions (`Permission.read(Role.user(userId))` / update / delete); insert role rows into `roles`.
 - **Password reset** — verification-code flow: store the code in a table with expiry, deliver it via your own channel, validate + `users.updatePassword`.
 

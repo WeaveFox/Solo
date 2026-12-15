@@ -87,7 +87,7 @@ Synchronous execution — a **short-step primitive** (default function timeout 1
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `method` | body | string | No | HTTP method the function sees (`GET` \| `POST` \| `PUT` \| `PATCH` \| `DELETE`) |
-| `path` | body | string | No | Request path the function sees (reaches router routing); **query params must be embedded here** (e.g. `/amap/weather?city=330100`) — there is no separate `query` param, `req.query` is parsed from it |
+| `path` | body | string | No | Request path the function sees (reaches router routing); **query params must be embedded here** (e.g. `/amap/weather?city=330100`) — there is no separate `query` param, `req.query` is parsed from it. Query **values arrive URL-encoded** (`?search=%E4%BA%91` → `req.query.search === '%E4%BA%91'`) — `decodeURIComponent` before using them as terms |
 | `headers` | body | `{key: value}` | No | Request headers the function sees |
 | `body` | body | string | No | Request body (string) |
 
