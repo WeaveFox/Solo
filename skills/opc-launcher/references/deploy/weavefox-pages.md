@@ -1,0 +1,131 @@
+# Deploy target: WeaveFox Pages
+
+Publish frontend build artifacts as a publicly accessible app. Hosting, versioning and access control are managed by WeaveFox — no servers or domains to buy.
+
+- Base URL: `https://www.weavefox.cn/api/open/v1`
+- Auth: management key (Bearer); the upload step uses a short-lived token
+- Prerequisite: the app already exists (Pages app; created via the MCP tool `create_app` or the platform)
+- Response format: success `{ "code": 0, "data": ... }`, failure `{ "code": number, "message": string }`
+
+## Workflow
+
+### ① Get an upload token
+
+`POST /apps/{publicId}/upload-token`
+
+Returns a short-lived one-time upload token.
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | path | string | Yes | App ID |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `data.token` | string | One-time token, valid 10 minutes; used as the Bearer of ② |
+
+### ② Upload the artifact
+
+`POST /apps/{publicId}/upload-artifact-zip`
+
+**Bearer: the token from ① — not the management key.**
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | path | string | Yes | App ID |
+| `file` | form-data | file | Yes | A zip archive or a single HTML file, **5 MB max** |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `data.artifactZipUrl` | string | In-site URL of the uploaded artifact — the only form accepted by ③ |
+
+### ③ Create a version
+
+`POST /apps/{publicId}/versions`
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | path | string | Yes | App ID |
+| `artifactZipUrl` | body | string | Yes | The in-site URL from ② — any external URL is rejected with 400 |
+| `changelog` | body | string | Yes | Version changelog, 1–2000 chars |
+| `previewImg` | body | string | No | Preview screenshot URL |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `data.version` | string | New version number, e.g. `v1` |
+| `data.fileCount` | number | Artifact file count |
+| `data.totalSize` | number | Artifact total size (bytes) |
+
+### ④ Verify versions
+
+`GET /apps/{publicId}/versions`
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | path | string | Yes | App ID |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `data.versions` | AppVersionDTO[] | Version list (version / releaseNotes / releasedAt / isCurrentRelease …) |
+| `data.hasMore` | boolean | Whether there is a next page |
+| `data.total` | number | Total count |
+
+### ⑤ Deploy
+
+`POST /apps/{publicId}/versions/{version}/deploy`
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | path | string | Yes | App ID |
+| `version` | path | string | Yes | Version number, e.g. `v1` |
+| `securityCheckId` | body | string | No | Only needed when re-deploying after confirming security risks |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `data.success` | boolean | Deploy result |
+| `data.securityCheck` | object | Optional — returned when the security scan finds risks |
+| `data.securityCheck.id` | string | Scan ID; pass it as `securityCheckId` to redeploy after confirming the risks |
+| `data.securityCheck.issues[].severity` | string | `low` / `medium` / `high` |
+| `data.securityCheck.issues[].title` | string | Risk title |
+| `data.securityCheck.issues[].description` | string | Risk description |
+| `data.securityCheck.issues[].recommendation` | string | Fix suggestion |
+| `data.securityCheck.issues[].resource` | object | Affected resource location (filePath, lineNumber …) |
+
+## Artifact requirements
+
+- A zip archive (standard static-site output) or a **single HTML file**, **5MB max** (uncompressed total ≤ 15MB)
+- Artifacts must be **build output** (e.g. Vite / Next static export `dist/`); do not include source code or node_modules
+
+## Asset paths
+
+Artifacts are hosted under a sub-path of the storage bucket. Absolute asset references in `index.html` (e.g. `/assets/index.js`) resolve to the bucket root instead of the sub-path and return 404. Configure **relative paths** at build time:
+
+- Vite: `vite.config.ts` → `base: './'`
+- Next.js (static export): `next.config.js` → `assetPrefix: './'`
+- webpack: `output.publicPath: './'`
+- Nuxt: `nuxt.config.ts` → `app.baseURL: './'`
+
+This turns `/assets/...` into `./assets/...` so assets load correctly under any sub-path.
+
+## CI/CD
+
+GitHub Action: `weavefox/pages` (repo `https://github.com/weavefox/pages`) — runs the same five steps on build output, suited to continuous deployment.
+
+## Preview & rollback
+
+- Versions are permanent once created; `deploy` switches the live version = natural rollback (redeploy an old version number)
+- Preview domain shape: `https://{publicId}.app.weavefox.cn`
+
+## Combination with service plans
+
+- This deploy target is orthogonal to **any** service plan: artifacts backed by WeaveFox cloud services (`references/cloud/weavefox/index.md`) or community providers can both be deployed here
+- Recommended order for the full WeaveFox loop: deploy the frontend first → enable agentbase on the platform → provision the project/tables/functions (backend) → frontend calls the functions

@@ -1,0 +1,61 @@
+# images — image generation & editing
+
+Generate images from a text prompt, or edit images from a reference image + prompt.
+
+## Generate an image
+
+`POST /api/v1/cloud/images/generations` (scope `cloud:images:generate`)
+
+## Request
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `prompt` | body | string | Yes | Text description |
+| `n` | body | number | No | Number of images, default 1 |
+| `width` | body | number | No | Width in px, default 1000 |
+| `height` | body | number | No | Height in px, default 800 |
+| `format` | body | string | No | `webp` (default) \| `png` \| `jpeg` |
+| `negative_prompt` | body | string | No | Negative prompt |
+
+## Edit an image
+
+`POST /api/v1/cloud/images/edits` (scope `cloud:images:edit`)
+
+Same parameters as generate, plus:
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `image` | body | string | Yes | Reference image URL or base64 data URI |
+
+## Response (both actions)
+
+| Field | Type | Description |
+|---|---|---|
+| `urls` | string[] | URLs of the generated images (hosted on the platform) |
+| `meta.width` | number | Image width in px |
+| `meta.height` | number | Image height in px |
+| `meta.format` | string | Image format |
+
+```json
+{ "urls": ["https://…"], "meta": { "width": 1000, "height": 800, "format": "webp" } }
+```
+
+Responses never include a model identifier. The platform resolves the model — model selection is not part of the API.
+
+## Errors
+
+- Missing `prompt` (generate) / `image` (edit) → 400
+- `image` not a URL / base64 data URI → 400
+- Prompt or generated content violates policy → 403 `content_filtered`
+- Model pool disabled by platform ops → 403 `model_pool_not_configured`
+- Upstream generation failure → 500
+
+## Scenarios
+
+- Illustrations / covers / icons for your app's content
+- Style transfer or editing via the `edits` action with a reference image
+- Pair with `oss` if you need to re-host results under your own file list
+
+## Metering
+
+counter: a successful call charges 1. Monthly: workspace pool 500 / app 100; qps 2 / qpm 30.
