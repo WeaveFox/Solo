@@ -10,7 +10,7 @@
 
 # Weaver, [Frontend is Fullstack, AI-native.](https://weaver.weavefox.ai) ✨
 
-🐠 Frontend is Fullstack, AI-native. A framework for Vibe Coding full-stack applications.
+🐠 Frontend is Fullstack, AI-native. A full-stack Vibe Coding framework for OPCs (one-person companies).
 
 Covers the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable.
 
@@ -41,15 +41,21 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 > [!TIP]
 > This is the recommended way to use this project: let AI help a one-person company (OPC) quickly build and launch its own ideas.
 
-Run the following command to install this project's Skill:
+Ask your AI assistant to install the Skill:
+
+```text
+Install the opc-launcher Skill from https://github.com/WeaveFox/Weaver.
+```
+
+Or run this command in your terminal:
 
 ```bash
-npx skills add https://github.com/weavefox/Weaver/ --skill weavefox-weaver
+npx skills add https://github.com/WeaveFox/Weaver --skill opc-launcher
 ```
 
 Then ask your AI assistant to build the application you want:
 
-> Use the Weaver Skill to build a TODO List app with a database and a login system, where each user has their own TODO list. Once development is complete, deploy it to WeaveFox and give me the accessible URL.
+> Use the WeaveFox `opc-launcher` Skill to build a TODO List app with a database and a login system, where each user has their own TODO list. Once development is complete, deploy it to WeaveFox and give me the accessible URL.
 
 When it finishes, the AI returns a free app URL hosted on WeaveFox's deployment service, accessible from the public internet.
 
@@ -81,7 +87,8 @@ A collection of OPC applications built with Weaver, for your inspiration.
 
 | Application                      | Description                                          |
 | -------------------------------- | ---------------------------------------------------- |
-| Pixel Map Maker                   | Generates pixel maps. Free for 3 maps; pay ¥1 to add 10 more. |
+| PrettyMaps | Turns OpenStreetMap data into map illustrations. [Live site](https://prettymaps.app.weavefox.cn/) · [Source code](https://github.com/hustcc/prettymaps) |
+| WeaveFox 2026 Annual Report | A year in review for WeaveFox creators. [Live site](https://annual.app.weavefox.cn/) · [Source code](https://github.com/WeaveFox/annual-2026) |
 
 ## License
 
