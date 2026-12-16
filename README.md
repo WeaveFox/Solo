@@ -2,7 +2,7 @@
 
 <div align="center">
   <a href="https://weaver.weavefox.ai">
-    <img height="156" align="center" src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/AmsmRLAXovQAAAAAQYAAAAgAeocTAQFr/original" alt="Weaver, a framework for Vibe Coding full-stack applications, covering the entire journey from development to launch.">
+    <img height="156" align="center" src="./weavefox.svg" alt="Weaver, a framework for Vibe Coding full-stack applications, covering the entire journey from development to launch.">
   </a>
 </div>
 

@@ -2,7 +2,7 @@
 
 <div align="center">
   <a href="https://weaver.weavefox.ai">
-    <img height="156" align="center" src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/AmsmRLAXovQAAAAAQYAAAAgAeocTAQFr/original" alt="Weaver，一个用于 Vibe Coding 全栈应用的框架，覆盖从开发到上线的全过程。">
+    <img height="156" align="center" src="./weavefox.svg" alt="Weaver，一个用于 Vibe Coding 全栈应用的框架，覆盖从开发到上线的全过程。">
   </a>
 </div>
 
