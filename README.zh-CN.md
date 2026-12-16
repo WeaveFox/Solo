@@ -10,7 +10,7 @@
 
 # Weaver, [前端即全栈，AI 原生。](https://weaver.weavefox.ai) ✨
 
-🐠 前端即全栈，AI 原生。一个用于 Vibe Coding 全栈应用的框架。
+🐠 前端即全栈，AI 原生。面向 OPC（一人公司）的 Vibe Coding 全栈应用框架。
 
 覆盖从开发到上线的全过程，让 Vibe Coding 应用变得可靠，稳定、可变现。
 
@@ -41,15 +41,19 @@
 > [!TIP]
 > 这是本项目的最佳实践，基于 AI 帮助 OPC 快速构建和上线自己的灵感想法。
 
-运行以下命令安装本项目的 Skill：
+可以直接对 AI 助手说：
+
+> 帮我从 https://github.com/WeaveFox/Weaver 安装 `opc-launcher` Skill。
+
+也可以在终端运行：
 
 ```bash
-npx skills add https://github.com/weavefox/Weaver/ --skill weavefox-weaver
+npx skills add https://github.com/WeaveFox/Weaver --skill opc-launcher
 ```
 
 安装后，让 AI 助手开始做一个你想要的应用：
 
-> 使用 Weaver Skill，生成一个 TODO List 应用，需要包含数据库和登录系统，区分不同用户的 TODO List，开发完成之后，发布上线到 WeaveFox，并给我可访问的地址。
+> 使用 WeaveFox `opc-launcher` Skill，生成一个 TODO List 应用，需要包含数据库和登录系统，区分不同用户的 TODO List，开发完成之后，发布上线到 WeaveFox，并给我可访问的地址。
 
 执行完成之后，AI 会返回给你一个 WeaveFox 部署服务提供的免费应用地址，公网可访问。
 
@@ -83,7 +87,8 @@ document.getElementById('signup-btn').addEventListener('click', () => {
 
 | 应用                            | 说明                                                |
 | ------------------------------- | -------------------------------------------------- |
-| 地图制作                         | 用于生成像素地图，免费 3 张，付费一元钱可增加 10 张。      |
+| PrettyMaps | 将 OpenStreetMap 数据生成艺术地图。[在线访问](https://prettymaps.app.weavefox.cn/) · [开源地址](https://github.com/hustcc/prettymaps) |
+| WeaveFox 2026 年度报告 | 回顾 WeaveFox 创作者的年度作品和创作高光。[在线访问](https://annual.app.weavefox.cn/) · [开源地址](https://github.com/WeaveFox/annual-2026) |
 
 
 ## 许可证
