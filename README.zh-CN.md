@@ -43,7 +43,9 @@
 
 可以直接对 AI 助手说：
 
-> 帮我从 https://github.com/WeaveFox/Weaver 安装 `opc-launcher` Skill。
+```text
+帮我从 https://github.com/WeaveFox/Weaver 安装 opc-launcher Skill。
+```
 
 也可以在终端运行：
 

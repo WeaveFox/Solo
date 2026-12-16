@@ -43,7 +43,9 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 
 Ask your AI assistant to install the Skill:
 
-> Install the `opc-launcher` Skill from https://github.com/WeaveFox/Weaver.
+```text
+Install the opc-launcher Skill from https://github.com/WeaveFox/Weaver.
+```
 
 Or run this command in your terminal:
 
