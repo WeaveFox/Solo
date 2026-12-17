@@ -1,25 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { track } from '../../src';
+import { createTracker } from '../../src';
 
-describe('track', () => {
+describe('createTracker', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   it('forwards the event and data to WFTK', () => {
+    const tracker = createTracker();
     const trackMock = vi.fn();
     vi.stubGlobal('window', { WFTK: { track: trackMock } });
     const data = { label: 'header-signup' };
 
-    track('signup_click', data);
+    tracker.track('signup_click', data);
 
     expect(trackMock).toHaveBeenCalledOnce();
     expect(trackMock).toHaveBeenCalledWith('signup_click', data);
   });
 
-  it('does nothing when WFTK is unavailable', () => {
-    vi.stubGlobal('window', {});
-
-    expect(() => track('signup_click')).not.toThrow();
+  it.each([undefined, {}, { WFTK: {} }])('does nothing without the injected tracker (%s)', (browser) => {
+    vi.stubGlobal('window', browser);
+    expect(() => createTracker().track('signup_click')).not.toThrow();
   });
 });

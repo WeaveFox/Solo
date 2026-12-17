@@ -20,6 +20,7 @@ WeaveFox first-party cloud services: unified key issuing, quotas / rate limiting
 | `amap` | 高德地图服务 (AMap): geocoding / POI / routes / weather | [amap.md](amap.md) | `/api/v1/cloud/amap/*` |
 | `dingtalk-notify` | DingTalk notifications (4 forms) | [dingtalk-notify.md](dingtalk-notify.md) | `/api/v1/cloud/dingtalk-notify/*` |
 | `agentbase` | BaaS database + cloud functions | [agentbase/](agentbase/overview.md) | management plane `/api/open/v1/cloud/apps/{publicId}/agentbase` |
+| `tracking` | User behavior tracking | [tracking.md](tracking.md) | — |
 | `vibe-pay` / `alipay-aipay` / `alipay-open-id` | Registered, data-plane endpoints not migrated yet | — | — |
 
 ## agentbase workflow
