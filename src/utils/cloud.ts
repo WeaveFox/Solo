@@ -9,6 +9,9 @@ export class CloudError extends Error {
   }
 }
 
+/** Query parameters for GET requests; undefined and null entries are omitted. */
+export type CloudQuery = Record<string, string | number | boolean | undefined | null>;
+
 export function createCloudClient(service: string) {
   const key = getWeaveFoxApiKey();
 
@@ -27,6 +30,16 @@ export function createCloudClient(service: string) {
     );
   }
 
+  async function get<T>(path: string, params: CloudQuery = {}): Promise<T> {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null) query.set(key, String(value));
+    }
+    const search = query.toString();
+    const response = await request(`${path}${search ? `?${search}` : ''}`);
+    return response.json();
+  }
+
   async function post<T>(path: string, input: object): Promise<T> {
     const response = await request(path, {
       method: 'POST',
@@ -36,5 +49,5 @@ export function createCloudClient(service: string) {
     return response.json();
   }
 
-  return { request, post };
+  return { request, get, post };
 }
