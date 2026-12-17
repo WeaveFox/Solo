@@ -4,6 +4,21 @@
 
 The response is the **AMMap upstream JSON returned unchanged** — field meanings follow the [AMap Web Service docs](https://lbs.amap.com/api/webservice/summary) for the corresponding action. Upstream business failure (e.g. invalid coordinates) → 400.
 
+## Weaver SDK (Recommended)
+
+Enable AMap for the app, then use `createAmap()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call AMap from the browser. The AMap key is held by the platform.
+
+```js
+import { createAmap } from '@weavefox/weaver';
+
+const amap = createAmap();
+const { geocodes } = await amap.geocode({ address: '浙江省杭州市西湖区', city: '杭州' });
+const { tips } = await amap.tips({ keywords: '西湖', city: '杭州' });
+const route = await amap.route('transit', { origin: '120.155,30.274', destination: '120.149,30.246', city: '杭州' });
+```
+
+Methods: `geocode`, `regeocode`, `searchPoi`, `searchPoiAround`, `route(mode, …)`, `district`, `weather`, `tips`. Each method sends only the parameters you provide; extra AMap parameters are forwarded as-is. `route('transit', …)` requires `city`. HTTP failures throw `CloudError` with `status` and the platform `code` when present. For the full parameter tables use the raw contract below.
+
 ## Actions
 
 ### Geocoding — `GET /geocode`

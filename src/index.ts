@@ -8,6 +8,20 @@ export type { OssFile, OssListInput, OssListResult } from './oss';
 export { createLlm } from './llm';
 export type { LlmInput, LlmMessage, LlmRequestOptions, LlmResult } from './llm';
 
+export { createAmap } from './amap';
+export type {
+  AmapDistrictInput,
+  AmapGeocodeInput,
+  AmapPoiAroundInput,
+  AmapPoiSearchInput,
+  AmapResult,
+  AmapRegeocodeInput,
+  AmapRouteInput,
+  AmapRouteMode,
+  AmapTipsInput,
+  AmapWeatherInput,
+} from './amap';
+
 export { createModeration } from './moderation';
 export type { ModerationInput, ModerationResult } from './moderation';
 
