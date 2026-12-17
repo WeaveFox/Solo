@@ -19,3 +19,6 @@ export type { ImagesEditInput, ImagesGenerateInput, ImagesResult } from './image
 
 export { createMail } from './mail';
 export type { MailInput, MailResult } from './mail';
+
+export { createDingTalkNotify } from './dingtalk-notify';
+export type { DingTalkNotifyInput, DingTalkNotifyResult } from './dingtalk-notify';

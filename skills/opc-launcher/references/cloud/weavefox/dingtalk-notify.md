@@ -2,6 +2,19 @@
 
 Send DingTalk robot messages in four message forms, either through a robot webhook you supply (proxy) or one pre-configured on the platform (vault). All endpoints are `POST` under base `/api/v1/cloud/dingtalk-notify`.
 
+## Weaver SDK (Recommended)
+
+Enable `dingtalk-notify` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+
+```js
+import { createDingTalkNotify } from '@weavefox/weaver';
+
+const dingTalkNotify = createDingTalkNotify();
+const { errcode } = await dingTalkNotify.send({ type: 'text', content: 'Build completed.' });
+```
+
+`send()` accepts the WeaveFox payload (`type` and `content`), not a native DingTalk webhook body. It uses the configured Vault robot by default; pass `webhookId` to select one, or supply `webhook` and an optional `secret` for proxy mode. Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+
 ## Send a message (unified)
 
 `POST /messages` (scope `cloud:dingtalk-notify:send`)
