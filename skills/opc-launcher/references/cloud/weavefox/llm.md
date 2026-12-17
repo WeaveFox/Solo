@@ -1,8 +1,32 @@
 # llm — chat completions (OpenAI-compatible)
 
-OpenAI-compatible chat endpoint, including SSE streaming. Point any OpenAI SDK at the base URL and this path.
+OpenAI-compatible chat endpoint, including SSE streaming.
 
-`POST /api/v1/cloud/llm/chat/completions` (scope `cloud:llm:chat`)
+## Weaver SDK (Recommended)
+
+Enable LLM for the app, then use `createLlm()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call LLM from the browser.
+
+```js
+import { createLlm } from '@weavefox/weaver';
+
+const llm = createLlm();
+const input = { messages: [{ role: 'user', content: 'Say hello' }] };
+const { choices, usage } = await llm.chat(input);
+const text = choices[0]?.message.content;
+```
+
+For a streaming handler, pass the upstream body through to the caller:
+
+```js
+const upstream = await llm.stream(input, { signal: request.signal });
+return new Response(upstream.body, {
+  headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
+});
+```
+
+Both methods accept an optional `{ signal }`. HTTP failures throw `CloudError` with `status` and the platform `code` when present. Errors that occur after streaming begins stay in the SSE body.
+
+For advanced workflows, you can use an OpenAI-compatible community SDK use this baseURL: `POST /api/v1/cloud/llm/chat/completions` (scope `cloud:llm:chat`)
 
 ## Request
 

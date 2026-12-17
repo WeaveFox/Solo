@@ -5,6 +5,9 @@ export { CloudError } from './utils/cloud';
 export { createOss } from './oss';
 export type { OssFile, OssListInput, OssListResult } from './oss';
 
+export { createLlm } from './llm';
+export type { LlmInput, LlmMessage, LlmRequestOptions, LlmResult } from './llm';
+
 export { createModeration } from './moderation';
 export type { ModerationInput, ModerationResult } from './moderation';
 
