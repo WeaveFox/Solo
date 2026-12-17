@@ -2,9 +2,22 @@
 
 Transcribe audio to text.
 
-`POST /api/v1/cloud/audio/transcriptions` (scope `cloud:audio:transcribe`)
+## Weaver SDK (Recommended)
+
+Enable `audio` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+
+```js
+import { createAudio } from '@weavefox/weaver';
+
+const audio = createAudio();
+const { text } = await audio.transcribe({ audio: audioUrl });
+```
+
+Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
 
 ## Request
+
+`POST /api/v1/cloud/audio/transcriptions` (scope `cloud:audio:transcribe`)
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|

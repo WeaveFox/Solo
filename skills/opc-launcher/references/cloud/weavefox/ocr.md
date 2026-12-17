@@ -2,9 +2,22 @@
 
 Extract text from an image; the platform picks the best model and prompt for the scene.
 
-`POST /api/v1/cloud/ocr/recognitions` (scope `cloud:ocr:recognize`)
+## Weaver SDK (Recommended)
+
+Enable `ocr` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+
+```js
+import { createOcr } from '@weavefox/weaver';
+
+const ocr = createOcr();
+const { text } = await ocr.recognize({ image: imageUrl });
+```
+
+Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
 
 ## Request
+
+`POST /api/v1/cloud/ocr/recognitions` (scope `cloud:ocr:recognize`)
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|

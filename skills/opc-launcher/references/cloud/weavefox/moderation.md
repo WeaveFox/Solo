@@ -2,9 +2,22 @@
 
 Check text and/or images for policy-violating content (e.g. political, pornographic, or other restricted material) before you publish or display it.
 
-`POST /api/v1/cloud/moderations` (scope `cloud:moderation:moderate`)
+## Weaver SDK (Recommended)
+
+Enable `moderation` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+
+```js
+import { createModeration } from '@weavefox/weaver';
+
+const moderation = createModeration();
+const { safe } = await moderation.check({ text: 'Hello world' });
+```
+
+`safe: false` is a verdict, not an error. Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
 
 ## Request
+
+`POST /api/v1/cloud/moderations` (scope `cloud:moderation:moderate`)
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
