@@ -4,12 +4,38 @@ WeaveFox hosting injects `window.WFTK` in the browser. Calls do nothing if the t
 
 ## Weaver SDK (Recommended)
 
+### Button Click
+
 ```js
 import { createTracker } from '@weavefox/weaver';
 
 const tracker = createTracker();
-tracker.track('signup_click', { source: 'header' });
+
+document.getElementById('signup-btn')?.addEventListener('click', () => {
+  tracker.track('signup_click', { source: 'header' });
+});
 ```
 
-- Use `snake_case` event names. Track `signup_click` on click and `signup_success` only after signup succeeds.
-- The data object is optional. Pass business fields such as `source` or `plan`, not credentials or personal data. Page, session, and device context is added automatically.
+### Order Submission
+
+Reuse the tracker above. This example assumes the order API returns `orderId`, `amount`, and `currency` on success.
+
+```js
+async function submitOrder(order) {
+  const response = await fetch('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(order),
+  });
+
+  if (!response.ok) {
+    tracker.track('order_submit_fail', { status: response.status });
+    return;
+  }
+
+  const { orderId, amount, currency } = await response.json();
+  tracker.track('order_submit_success', { orderId, amount, currency });
+}
+```
+
+Use `snake_case` event names and pass only business fields, not credentials or personal data. Timestamp, page, session, and device context is added automatically.

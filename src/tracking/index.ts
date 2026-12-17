@@ -5,6 +5,7 @@ type TrackingWindow = Window & {
 
 /**
  * Create a browser tracker using the SDK injected by WeaveFox hosting.
+ * Calls do nothing when the injected tracker is absent.
  * @example
  * ```ts
  * import { createTracker } from '@weavefox/weaver';
@@ -13,7 +14,7 @@ type TrackingWindow = Window & {
  */
 export function createTracker() {
   return {
-    /** Send a snake_case event with business fields only. */
+    /** Send a snake_case event with business fields. Page and session context is added automatically. */
     track(event: string, data?: TrackingData): void {
       if (typeof window === 'undefined') return;
       (window as TrackingWindow).WFTK?.track?.(event, data);
