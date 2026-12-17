@@ -68,17 +68,14 @@ When it finishes, the AI returns a free app URL hosted on WeaveFox's deployment 
 npm install @weavefox/weaver
 ```
 
-Use the API in your project:
+In an Agentbase cloud function with OSS enabled, list files using the service key injected by WeaveFox:
 
 ```typescript
-import { track } from '@weavefox/weaver';
+import { createOss } from '@weavefox/weaver';
 
-document.getElementById('signup-btn').addEventListener('click', () => {
-  track('signup_click', {
-   label: 'header-signup',
-   page: 'home',
-  });
-});
+const oss = createOss();
+
+const { files } = await oss.list({ limit: 20 });
 ```
 
 ## Real-World Cases

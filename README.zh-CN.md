@@ -70,17 +70,14 @@ npx skills add https://github.com/WeaveFox/Weaver --skill opc-launcher
 npm install @weavefox/weaver
 ```
 
-在相关的项目中使用对应的 API：
+在已开通 OSS 的 Agentbase 云函数中，可以直接列出文件。服务密钥由 WeaveFox 自动注入：
 
 ```typescript
-import { track } from '@weavefox/weaver';
+import { createOss } from '@weavefox/weaver';
 
-document.getElementById('signup-btn').addEventListener('click', () => {
-  track('signup_click', {
-   label: 'header-signup',
-   page: 'home',
-  });
-});
+const oss = createOss();
+
+const { files } = await oss.list({ limit: 20 });
 ```
 
 ## 真实案例
