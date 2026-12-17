@@ -1,6 +1,6 @@
-import { getWeaveFoxApiKey } from '../utils/env';
+import { createCloudClient } from '../utils/cloud';
 
-const FILES_URL = 'https://www.weavefox.cn/api/v1/cloud/oss/files';
+const FILES_PATH = '/oss/files';
 
 export interface OssFile {
   id: string;
@@ -12,22 +12,20 @@ export interface OssFile {
   createdAt: string;
 }
 
-export interface OssFileList {
+export interface OssListInput {
+  limit?: number;
+  offset?: number;
+}
+
+export interface OssListResult {
   files: OssFile[];
   total: number;
   limit: number;
   offset: number;
 }
 
-export class OssError extends Error {
-  constructor(message: string, readonly status: number, readonly code?: string) {
-    super(message);
-    this.name = 'OssError';
-  }
-}
-
 /**
- * Server only. Reads the WEAVEFOX_API_KEY injected by Agentbase cloud function.
+ * Server only. Reads the WEAVEFOX_API_KEY injected by Agentbase cloud functions.
  *
  * @example
  * ```ts
@@ -36,24 +34,7 @@ export class OssError extends Error {
  * ```
  */
 export function createOss() {
-  const key = getWeaveFoxApiKey();
-
-  async function request(url: string | URL, init?: RequestInit): Promise<Response> {
-    const response = await fetch(url, {
-      ...init,
-      headers: { Authorization: `Bearer ${key}` },
-      redirect: 'error',
-    });
-    if (response.ok) return response;
-
-    const payload: { error?: { message?: string; code?: string } } | null =
-      await response.json().catch(() => null);
-    throw new OssError(
-      payload?.error?.message ?? `WeaveFox OSS request failed (HTTP ${response.status})`,
-      response.status,
-      payload?.error?.code,
-    );
-  }
+  const { request } = createCloudClient('OSS');
 
   return {
     /**
@@ -67,7 +48,7 @@ export function createOss() {
       const form = new FormData();
       if (filename === undefined) form.append('file', file);
       else form.append('file', file, filename);
-      const response = await request(FILES_URL, { method: 'POST', body: form });
+      const response = await request(FILES_PATH, { method: 'POST', body: form });
       return response.json();
     },
 
@@ -77,11 +58,12 @@ export function createOss() {
      * const { files } = await oss.list({ limit: 20 });
      * ```
      */
-    async list({ limit, offset }: { limit?: number; offset?: number } = {}): Promise<OssFileList> {
-      const url = new URL(FILES_URL);
-      if (limit !== undefined) url.searchParams.set('limit', String(limit));
-      if (offset !== undefined) url.searchParams.set('offset', String(offset));
-      const response = await request(url);
+    async list({ limit, offset }: OssListInput = {}): Promise<OssListResult> {
+      const params = new URLSearchParams();
+      if (limit !== undefined) params.set('limit', String(limit));
+      if (offset !== undefined) params.set('offset', String(offset));
+      const query = params.toString();
+      const response = await request(query ? `${FILES_PATH}?${query}` : FILES_PATH);
       return response.json();
     },
 
@@ -93,7 +75,7 @@ export function createOss() {
      */
     async remove(fileId: string): Promise<void> {
       if (!fileId || fileId === '.' || fileId === '..') throw new TypeError('Invalid OSS file ID');
-      await request(`${FILES_URL}/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
+      await request(`${FILES_PATH}/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
     },
   };
 }

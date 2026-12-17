@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createOss, OssError } from '../../src';
+import { CloudError, createOss } from '../../src';
 
 const filesUrl = 'https://www.weavefox.cn/api/v1/cloud/oss/files';
 const uploaded = {
@@ -46,6 +46,12 @@ describe('createOss', () => {
     expect(String(fetch.mock.calls[0][0])).toBe(`${filesUrl}?limit=10&offset=0`);
   });
 
+  it('uses the unmodified files URL when pagination is omitted', async () => {
+    const fetch = mockFetch(Response.json({ files: [], total: 0, limit: 20, offset: 0 }));
+    await createOss().list();
+    expect(String(fetch.mock.calls[0][0])).toBe(filesUrl);
+  });
+
   it('encodes the file ID and accepts an empty delete response', async () => {
     const fetch = mockFetch(new Response(null, { status: 204 }));
     const oss = createOss();
@@ -57,13 +63,15 @@ describe('createOss', () => {
   it('reports the HTTP status and platform error code', async () => {
     mockFetch(Response.json({ error: { message: 'Quota exceeded', code: 'insufficient_quota' } }, { status: 429 }));
     const error = await createOss().list().catch((error: unknown) => error);
-    expect(error).toBeInstanceOf(OssError);
-    expect(error).toMatchObject({ status: 429, code: 'insufficient_quota', message: 'Quota exceeded' });
+    expect(error).toBeInstanceOf(CloudError);
+    expect(error).toMatchObject({ name: 'CloudError', status: 429, code: 'insufficient_quota', message: 'Quota exceeded' });
   });
 
   it('reports a plain HTTP error if the body is not JSON', async () => {
     mockFetch(new Response('<html></html>', { status: 502 }));
-    await expect(createOss().list()).rejects.toMatchObject({ status: 502 });
+    await expect(createOss().list()).rejects.toMatchObject({
+      status: 502, message: 'WeaveFox OSS request failed (HTTP 502)',
+    });
   });
 
   it.each([undefined, ' '])('rejects a missing or blank service key (%s)', (key) => {

@@ -2,11 +2,24 @@
 
 Send an email rendered through the platform's unified template (the app name and app share link are injected automatically).
 
+## Weaver SDK (Recommended)
+
+Enable `mail` for the app. Use the SDK in an Agentbase cloud function; it reads the injected app-bound `WEAVEFOX_API_KEY` automatically.
+
+```js
+import { createMail } from '@weavefox/weaver';
+
+const mail = createMail();
+const { messageId } = await mail.send({ to: 'reader@example.com', title: 'Welcome', content: 'Thanks for joining.' });
+```
+
+Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+
+## Request
+
 `POST /api/v1/cloud/mail/messages` (scope `cloud:mail:send`)
 
 Requires an **app-bound key** (a workspace key has no source-app semantics → 400).
-
-## Request
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|

@@ -10,12 +10,15 @@ Enable OSS for the app, then use `createOss()` from `@weavefox/weaver` inside th
 import { createOss } from '@weavefox/weaver';
 
 const oss = createOss();
+
 const uploaded = await oss.upload(file); // Pass a filename as the second argument for a Blob.
+
 const { files, total } = await oss.list({ limit: 20, offset: 0 });
+
 await oss.remove(uploaded.id);
 ```
 
-Failed HTTP requests throw `OssError` with `status` and the platform `code` when present. Use the raw contract below if the SDK is unavailable.
+Failed HTTP requests throw `CloudError` with `status` and the platform `code` when present. Use the raw contract below if the SDK is unavailable.
 
 ## Upload a file
 
