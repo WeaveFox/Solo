@@ -3,8 +3,9 @@ import { createCloudClient } from '../utils/cloud';
 export interface AudioInput {
   /** Audio URL (recommended) or base64 data URI. */
   audio: string;
+  /** Instruction for transcription. */
+  prompt: string;
   scene?: string;
-  prompt?: string;
 }
 
 export interface AudioResult {
@@ -23,7 +24,7 @@ export interface AudioResult {
  * @example
  * ```ts
  * import { createAudio } from '@weavefox/weaver';
- * const { text } = await createAudio().transcribe({ audio: audioUrl });
+ * const { text } = await createAudio().transcribe({ audio: audioUrl, prompt: 'Transcribe the audio' });
  * ```
  */
 export function createAudio() {
@@ -34,7 +35,7 @@ export function createAudio() {
      * Transcribes audio to text. Prefer a URL over a base64 data URI.
      * @example
      * ```ts
-     * const { text, usage } = await audio.transcribe({ audio: audioUrl });
+     * const { text, usage } = await audio.transcribe({ audio: audioUrl, prompt: 'Transcribe the audio' });
      * ```
      */
     transcribe(input: AudioInput): Promise<AudioResult> {

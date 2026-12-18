@@ -11,8 +11,9 @@ describe('createMail', () => {
       { messageId: 'message-1', accepted: ['reader@example.test'], rejected: [] });
   });
 
-  it('sends mail with just a recipient and returns the rejected list', async () => {
-    await expectPost('/mail/messages', createMail().send, { to: 'reader@example.test' },
+  it('sends mail and returns the rejected list', async () => {
+    await expectPost('/mail/messages', createMail().send,
+      { to: 'reader@example.test', title: 'Welcome', content: 'Hello' },
       { messageId: 'message-2', accepted: [], rejected: ['reader@example.test'] });
   });
 });

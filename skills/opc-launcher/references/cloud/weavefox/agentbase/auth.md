@@ -18,14 +18,14 @@ The open API ships raw BaaS primitives: it does **not** provision a built-in aut
   operation ∈ `read` / `create` / `update` / `delete`; role ∈ `any` (everyone) / `users` (logged-in) / `guests` (anonymous) / `label:<roleKey>`. Invalid format or unknown role → 400.
 - **`label:` permissions require a roles table** — tableId must be exactly `roles` in the project database, and every referenced role key must exist as a row in it.
 - **`label:admin` is auto-granted**: every table automatically receives read/create/update/delete for `label:admin` (appended by the platform). Tables created with empty permissions are therefore **admin-only**.
-- **No user is an admin by default** — `label:admin` (Users API `labels`) is granted to a designated user as a development-time operation (the set-admin tool); it is not part of app runtime logic.
+- **Admin rights come from the `admin` label; several users can hold it.** A fresh project has exactly one — `PUT /project` grants the provisioning caller (merged, idempotent); everyone else starts with none. The label takes effect through a logged-in session — log in via the OAuth flow (Pattern 1) to act as admin. Grant or revoke it per user via the management-plane users endpoints (`PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels` with `{"add": ["admin"]}`, see [overview.md](overview.md)) — a control-plane operation, not app runtime logic.
 - **Row writes flow through the frontend SDK** under table permissions (RLS-enforced) — the management rows endpoint is read-only (inspection only). Functions bypass RLS for privileged writes (seeding role rows, aggregation, cross-user writes).
 - **Function execution scope (platform-granted, not configurable)**: functions run with an injected scoped key covering rows / documents / **users** read+write — never structure changes (tables/columns/indexes) and never storage. The deploy API accepts no scope configuration.
-- Never ship the management key to the frontend. The frontend only needs `endpoint` + `projectId` (from `GET /project`).
+- Never ship the management key to the frontend. The frontend only needs `endpoint` + `projectId` (from `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`).
 
 ## Pattern 1 — WeaveFox OAuth2 login (default recommended)
 
-The recommended default for products that need accounts: the user logs in through the WeaveFox authorization page and the platform creates the user and session automatically — no password handling in your app. Email/password is an alternative only on explicit product request (see below). Install the web SDK on **major 24** (`npm install appwrite@^24`); `endpoint` / `projectId` come from `GET /project` (or the service's publicConfig).
+The recommended default for products that need accounts: the user logs in through the WeaveFox authorization page and the platform creates the user and session automatically — no password handling in your app. Email/password is an alternative only on explicit product request (see below). Install the web SDK on **major 24** (`npm install appwrite@^24`); `endpoint` / `projectId` come from `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`.
 
 ### Flow
 
@@ -66,16 +66,16 @@ if (userId && secret) {
 }
 ```
 
-3. **Read the login state** (call on page load): `const user = await account.get()` — returns the user (`$id` / `name` / `labels` / `prefs.userId` / `$createdAt` / `$updatedAt` / `status`) or throws when guest → show a login button wired to step 1.
+3. **Read the login state** (call on page load): `const user = await account.get()` — returns the user (`$id` / `name` / `labels` / `prefs.userId` / `$createdAt` / `$updatedAt` / `status`; the provisioning caller sees `labels` containing `admin`) or throws when guest → show a login button wired to step 1.
 
 4. **Logout**: `await account.deleteSession({ sessionId: 'current' })`.
 
 Notes:
 
-- `client_id` must be the reserved value **`weavefox-appwrite-app`** — it routes the authorization through the platform's account/session issuance (the platform account is created and linked automatically on first login).
+- `client_id` must be the reserved value **`weavefox-appwrite-app`** — it routes the authorization through the platform's account/session issuance (the platform account is created and linked automatically — at provisioning for the app's provisioning caller, on first login for everyone else).
 - `redirect_uri` is the page that runs the callback; the platform redirects back with `userId` + `secret` + `state` query params.
-- **Local development**: keep the authorization entry at the production platform base (`https://www.weavefox.cn`) — the platform is remote even when your app runs locally. Run your dev server on `localhost` uniformly: off the app share domains, `redirect_uri` uses the **loopback form** `http://localhost:<port>/<page>?publicId=<appPublicId>` — the app's `publicId` as a query param (the platform extracts the target app from it). The engine's origin whitelist covers `localhost` plus the app share domains, so SDK calls from a `localhost` page work out of the box.
-- Roles (`labels`) on the user are managed by your functions (Pattern 3); `account.get()` returns them for gating.
+- **Local development**: keep the authorization entry at the production platform base (`https://www.weavefox.cn`) — the platform is remote even when your app runs locally. Run your dev server on `localhost` uniformly: off the app share domains, `redirect_uri` uses the **loopback form** `http://localhost:<port>/<page>?publicId=<appPublicId>` — the app's `publicId` as a query param (the platform extracts the target app from it).
+- Roles (`labels`) are granted either via the management-plane users endpoints (owner operation, see [overview.md](overview.md)) or by your own functions (Pattern 3); `account.get()` returns them for gating.
 
 ### Email/password (alternative — explicit request only)
 
@@ -103,13 +103,13 @@ Create the roles table once via the management API (setup step) — tableId deri
 | `name` | string | Display name |
 | `description` | string | Optional |
 
-Role **rows** are seeded by your bootstrap function — the roles table should grant **read** to client roles and **no write** (role definitions are not end-user data). E.g. seed `admin` (`key: "admin"`) plus business roles (`editor`, ...). Role keys referenced by `label:` permissions are validated against these rows on every table create / permissions update.
+Role **rows** are seeded via the frontend SDK by a user holding the `admin` label — the provisioning caller is the initial holder (auto-granted by `PUT /project`): log in to the app through the WeaveFox OAuth flow (Pattern 1) and confirm `account.get()` returns `labels` containing `admin`. The platform's auto `label:admin` grants cover row writes on every table, so no bootstrap function is needed. The roles table should grant **read** to client roles and **no write** beyond that (role definitions are not end-user data). E.g. seed `admin` (`key: "admin"`) plus business roles (`editor`, ...). Role keys referenced by `label:` permissions are validated against these rows on every table create / permissions update.
 
 Permission expression format, the two permission layers, and typical permission designs (public / shared / **private rows** / admin-only): see [tables.md](tables.md) Permissions.
 
 ## Pattern 3 — Server-side auth logic (your own functions)
 
-Deploy functions via the standard flow (`POST /functions`, see [functions.md](functions.md)). At execution the platform injects a scoped key (`x-appwrite-key`) covering rows / documents / **users** read+write — enough for user management and data writing, deliberately excluding structure changes and storage. Execution security semantics (the key bypasses table/row permissions; never echo injected headers): see [functions.md](functions.md) Security.
+Deploy functions via the standard flow (see [functions.md](functions.md)). At execution the platform injects a scoped key (`x-appwrite-key`) covering rows / documents / **users** read+write — enough for user management and data writing, deliberately excluding structure changes and storage. Execution security semantics (the key bypasses table/row permissions; never echo injected headers): see [functions.md](functions.md) Security.
 
 ### Caller identity & role gating
 
@@ -138,12 +138,35 @@ if (!me.labels.includes('admin')) return res.json({ error: 'forbidden' });
 
 Typical function responsibilities:
 
-- **User management (admin routes)** — the `Users` API (server SDK, via the injected key): list users, update name / labels / status, reset password (`users.updatePassword`, min 8 chars). Gate by requiring the `admin` label (above). Searching users (verified against the engine):
+- **User management (admin routes)** — the `Users` API (server SDK, via the injected key): list users, update name / labels / status, reset password (`users.updatePassword`, min 8 chars). Gate by requiring the `admin` label (above). Searching users:
   - `Query.contains('name' | 'email', term)` works on `users.list`, including combined in `Query.or([...])` — substring match
   - `Query.equal('name' | 'email', …)` = exact match
-  - Do **not** use the engine's `users.list({ search })` fuzzy param — accepted but silently returns no match for substrings
+  - Agentbase's `users.list({ search })` param is **token-based full-text search** (matches whole tokens, e.g. `john`; Chinese substrings of a name may not tokenize-match) — for **substring** search use `Query.contains` instead
   - Execution query values arrive **URL-encoded** — `decodeURIComponent` before passing them as search terms
-  - OAuth-linked users may have an empty `email` on the engine user record — email-based search cannot match them until an email is set
+  - OAuth-linked users may have an empty `email` on the Agentbase user record — email-based search cannot match them until an email is set
+
+```javascript
+// User search + role grant (inside an admin-gated route)
+import { Client, Users, Query } from 'node-appwrite';
+
+const users = new Users(
+  new Client()
+    .setEndpoint(process.env.APPWRITE_ENDPOINT)
+    .setProject(process.env.APPWRITE_PROJECT_ID)
+    .setKey(req.headers['x-appwrite-key']),
+);
+
+// 搜索：执行通道的 query 值是 URL 编码的，先解码再作为检索词
+const term = decodeURIComponent(req.query.search ?? '');
+const page = await users.list({
+  queries: [Query.or([Query.contains('name', term), Query.contains('email', term)])],
+});
+
+// labels 更新是整体替换：先读后合并，盲写会抹掉既有标签（如默认的 normal）
+const user = await users.get({ userId: targetUserId });
+const labels = Array.from(new Set([...(user.labels ?? []), 'admin']));
+await users.updateLabels({ userId: targetUserId, labels });
+```
 - **Row writes** — create rows on behalf of logged-in users with row-level permissions (`Permission.read(Role.user(userId))` / update / delete); insert role rows into `roles`.
 - **Password reset** — verification-code flow: store the code in a table with expiry, deliver it via your own channel, validate + `users.updatePassword`.
 

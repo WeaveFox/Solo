@@ -13,7 +13,7 @@ Design reference for tables created through the management API (endpoint shapes 
 
 | Type | Extra attributes | Notes |
 |---|---|---|
-| `string` | `size` — **required at creation** (omit → 400 `Invalid or missing size for string attribute '<key>'`) | Free text; columns added later use the engine default size |
+| `string` | `size` — **required at creation** (omit → 400 `Invalid or missing size for string attribute '<key>'`) | Free text; columns added later use the platform default size |
 | `integer` | `min`, `max` | Signed integer |
 | `float` | `min`, `max` | Decimal type — use `float`, not `double` |
 | `boolean` | | |
@@ -56,7 +56,7 @@ Omitting `permissions` leaves the table accessible only to the auto-granted `lab
 
 | Layer | Set by | Controls |
 |---|---|---|
-| table level | table create / `PUT /database/tables/{tableId}/permissions` | who may operate on the table |
+| table level | table create / `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/permissions` | who may operate on the table |
 | row level | row creation — the creator attaches permissions (frontend SDK or function) | who may operate on a specific row |
 
 - `create` only takes effect at table level.
@@ -104,4 +104,4 @@ If you use `label:` roles, create the `roles` table and grant client roles **rea
 
 ## Management-channel row access
 
-`GET /database/tables/{tableId}/rows` (management key) is **read-only inspection** — limit 1–20 (default 10), offset, `orderBy` + `orderType` (`asc`/`desc`), and equality filters as query params validated against the table's columns. App writes go through the frontend SDK / functions, never through this endpoint.
+`GET /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/rows` (management key) is **read-only inspection** — limit 1–20 (default 10), offset, `orderBy` + `orderType` (`asc`/`desc`), and equality filters as query params validated against the table's columns. App writes go through the frontend SDK / functions, never through this endpoint.

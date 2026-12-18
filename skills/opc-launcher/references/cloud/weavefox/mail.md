@@ -24,12 +24,12 @@ Requires an **app-bound key** (a workspace key has no source-app semantics → 4
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `to` | body | string | Yes | Recipient email |
-| `title` | body | string | No | Template title |
-| `content` | body | string | No | Template body |
-| `btnText` | body | string | No | Template button text |
+| `title` | body | string | Yes | Template title (≤ 120 chars) |
+| `content` | body | string | Yes | Template body (non-empty, ≤ 5000 chars) |
+| `btnText` | body | string | No | Template button text (default `去查看`) |
 | `btnLink` | body | string | No | Template button link (may be null) |
 
-`btnLink` rules: protocol-relative URLs (`//`) are rejected; in-app paths (leading `/` `#` `?`) resolve against the current app's origin and are rejected on mismatch; absolute URLs must be published WeaveFox app domains. The fields `subject` / `html` / `text` are not accepted (400) — the unified template covers title/content.
+`btnLink` rules: protocol-relative URLs (`//`) are rejected; in-app paths (leading `/` `#` `?`) resolve against the current app's origin and require the app to be published; absolute URLs must be published WeaveFox app domains. The fields `subject` / `html` / `text` are not accepted (400) — the unified template covers title/content.
 
 ## Response
 
@@ -54,7 +54,3 @@ Requires an **app-bound key** (a workspace key has no source-app semantics → 4
 
 - Notification / verification / marketing emails from your app
 - Pair with a cloud function: business event → send mail
-
-## Metering
-
-counter: a successful send charges 1. Monthly: workspace pool 1,000 / app 200; qps 5 / qpm 120.

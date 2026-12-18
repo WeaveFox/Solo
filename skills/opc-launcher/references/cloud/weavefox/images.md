@@ -54,14 +54,16 @@ Same parameters as generate, plus:
 { "urls": ["https://…"], "meta": { "width": 1000, "height": 800, "format": "webp" } }
 ```
 
-Responses never include a model identifier. The platform resolves the model — model selection is not part of the API.
+Responses never include a model identifier. The platform resolves the model — model selection is not part of the API. `meta` reports the actual result; some models may adjust dimensions or output format.
 
 ## Errors
 
 - Missing `prompt` (generate) / `image` (edit) → 400
 - `image` not a URL / base64 data URI → 400
+- URL rejected by the platform's URL safety rules → 400
 - Prompt or generated content violates policy → 403 `content_filtered`
-- Model pool disabled by platform ops → 403 `model_pool_not_configured`
+- Service temporarily unavailable → 503 `service_unavailable`
+- Model pool disabled by platform ops → 403 `service_disabled`
 - Upstream generation failure → 500
 
 ## Scenarios
@@ -69,7 +71,3 @@ Responses never include a model identifier. The platform resolves the model — 
 - Illustrations / covers / icons for your app's content
 - Style transfer or editing via the `edits` action with a reference image
 - Pair with `oss` if you need to re-host results under your own file list
-
-## Metering
-
-counter: a successful call charges 1. Monthly: workspace pool 500 / app 100; qps 2 / qpm 30.

@@ -26,7 +26,7 @@ return new Response(upstream.body, {
 
 Both methods accept an optional `{ signal }`. HTTP failures throw `CloudError` with `status` and the platform `code` when present. Errors that occur after streaming begins stay in the SSE body.
 
-For advanced workflows, you can use an OpenAI-compatible community SDK use this baseURL: `POST /api/v1/cloud/llm/chat/completions` (scope `cloud:llm:chat`)
+For advanced workflows with an OpenAI-compatible community SDK, use `https://www.weavefox.cn/api/v1/cloud/llm` as the base URL (scope `cloud:llm:chat`).
 
 ## Request
 
@@ -57,23 +57,20 @@ Responses never include a model identifier.
 
 ## Streaming
 
-`stream: true` returns SSE `chat.completion.chunk` frames (text deltas as they arrive), a final frame with `finish_reason`, a usage frame (`choices: []`), then `data: [DONE]`. A heartbeat comment keeps proxies from idling out. Total upstream timeout is 240 s (exceeded → 504).
+`stream: true` returns SSE `chat.completion.chunk` frames (text deltas as they arrive), a final frame with `finish_reason`, a usage frame (`choices: []`), then `data: [DONE]`. A heartbeat comment keeps proxies from idling out. Total upstream timeout is 240 s (exceeded → 504). If an error occurs after streaming has started, it is delivered as an SSE error frame `{ "error": { "message", "type": "api_error", "code": <status> } }` followed by `data: [DONE]`.
 
 ## Errors
 
 Errors use the OpenAI error shape `{ "error": { message, type, code } }` (not the platform error object — this endpoint is OpenAI-compatible by contract).
 
-- Multimodal message parts → 400
-- Content violates policy (input) → 403 `content_filtered`
-- Model pool disabled by platform ops → 403 `model_pool_not_configured`
-- Rate limit / monthly token quota exhausted → 429
-- Upstream timeout → 504
+- Missing/invalid `messages` or multimodal message parts → 400
+- Content violates policy (input) → 403 `content_filtered`; (output) → 403 `content_filter` (non-streaming) or an SSE error frame (streaming)
+- Model pool disabled by platform ops → 403 `service_disabled`
+- Rate limited or token quota exhausted → 429
+- Service temporarily unavailable → 503 `service_unavailable`
+- Upstream failure → 500 `api_error`; upstream timeout → 504 `api_error`
 
 ## Scenarios
 
 - Any OpenAI-SDK integration: chat UIs, summarization, agents
 - Streaming chat frontends (SSE passthrough)
-
-## Metering
-
-tokens counter, **charged after success by actual usage**. Monthly: workspace pool 2,000,000 / app 500,000 tokens.

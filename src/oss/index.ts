@@ -10,6 +10,7 @@ export interface OssFile {
   mime: string | null;
   name: string | null;
   createdAt: string;
+  appPublicId: string | null;
 }
 
 export interface OssListInput {

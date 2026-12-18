@@ -46,7 +46,3 @@ const { safe } = await moderation.check({ text: 'Hello world' });
 
 - Pre-check user-generated content before storing or displaying it
 - Check uploaded images (pass their public URLs) before publishing
-
-## Metering
-
-counter: a completed call charges 1 (a "blocked" verdict is still a successful call). Monthly: workspace pool 10,000 / app 10,000.

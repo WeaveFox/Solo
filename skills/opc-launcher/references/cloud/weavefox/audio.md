@@ -10,7 +10,7 @@ Enable `audio` for the app. Use the SDK in an Agentbase cloud function; it reads
 import { createAudio } from '@weavefox/weaver';
 
 const audio = createAudio();
-const { text } = await audio.transcribe({ audio: audioUrl });
+const { text } = await audio.transcribe({ audio: audioUrl, prompt: 'Transcribe the audio' });
 ```
 
 Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
@@ -23,7 +23,7 @@ Failed HTTP requests throw `CloudError` with `status` and an optional platform `
 |---|---|---|---|---|
 | `audio` | body | string | Yes | Audio URL or base64 data URI |
 | `scene` | body | string | No | Scene ID |
-| `prompt` | body | string | No | Prompt |
+| `prompt` | body | string | Yes | Instruction for transcription; must be non-empty |
 
 **Recommendation**: pass audio by **URL** (e.g. upload via the `oss` service first) — base64 data URIs bloat the request body and are impractical for real audio files.
 
@@ -45,13 +45,12 @@ Responses never include a model identifier.
 
 ## Errors
 
+- Missing or empty `prompt` → 400
 - `audio` not a URL / base64 data URI → 400
+- Unsupported `scene` → 400
+- URL rejected by the platform's URL safety rules → 400
 - Upstream transcription failure → 500
 
 ## Scenarios
 
 - Transcribe voice notes / meeting recordings stored via the `oss` service
-
-## Metering
-
-counter: a successful call charges 1. Monthly: workspace pool 500 / app 100; qps 5 / qpm 60.

@@ -1,6 +1,8 @@
 # oss — object storage
 
-Store, list, and delete files. All calls use `Authorization: Bearer <service key>`. Errors use the unified error shape (see [index.md](index.md)).
+Store, list, and delete files. Data-plane calls (`/api/v1/cloud/oss/*`) use `Authorization: Bearer <service key>`; console calls (`/api/open/v1/cloud/oss/files`) use a management key with `mcp:apps:read`. Errors use the unified error shape (see [index.md](index.md)).
+
+Split by intent, not by resource: the **data plane owns content writes** (upload, delete — the app manages its own files); the **management plane is read-only analysis** (list, for audit and usage reconciliation).
 
 ## Weaver SDK (Recommended)
 
@@ -24,7 +26,7 @@ Failed HTTP requests throw `CloudError` with `status` and the platform `code` wh
 
 `POST /api/v1/cloud/oss/files`
 
-Uploads a single file and returns the file object.
+Uploads a single file and returns the file object (HTTP 200).
 
 Parameters:
 
@@ -37,13 +39,14 @@ Constraints:
 - Single file **100 MB**; empty file rejected
 - Extensions: images / audio / video / text & documents (txt md csv json xml pdf rtf) / Office & WPS / OpenDocument & iWork / archives (zip rar 7z) / design sources (psd ai eps fig sketch) / fonts (woff woff2 ttf otf); `html` / `js` are not accepted
 - `svg` uploads are served with `Content-Disposition: attachment` — opening the URL downloads the file instead of rendering it (platform policy: svg can embed scripts). Reference svg via `<img>`, which is unaffected
-- Image files that violate content policy are rejected with 403 `content_filtered` and are not stored
+- Image files that violate content policy are rejected with 403 `content_filtered` and are not stored; if the platform temporarily cannot process an image upload the request fails with 503 `service_unavailable` and the file is not stored
 
 Response:
 
 | Field | Type | Description |
 |---|---|---|
 | `id` | string | File ID (used by the delete endpoint) |
+| `appPublicId` | string \| null | Owning app (public id); populated only in the console workspace-wide list, otherwise `null` |
 | `path` | string | Storage path |
 | `url` | string | Public read URL |
 | `size` | number | Size in bytes |
@@ -55,7 +58,7 @@ Response:
 
 `GET /api/v1/cloud/oss/files`
 
-Lists files, newest first. An app-bound key sees only that app's files; a workspace key sees the whole workspace.
+Lists files, newest first. An app-bound key sees only that app's files; a workspace key sees only workspace-level uploads (uploads without an app — never an app's uploads).
 
 Parameters:
 
@@ -68,7 +71,7 @@ Response:
 
 | Field | Type | Description |
 |---|---|---|
-| `files` | FileDTO[] | File list, each as the file object above |
+| `files` | File object[] | File list, each as the file object above |
 | `total` | number | Total file count |
 | `limit` | number | Echo of the requested limit |
 | `offset` | number | Echo of the requested offset |
@@ -83,6 +86,19 @@ Deletes the file. Success returns **204 No Content** (no body); an unknown or ma
 |---|---|---|---|---|
 | `fileId` | path | string | Yes | File ID |
 
-## Metering
+## Console: list files
 
-Storage capacity counts against a monthly quota (workspace pool 1 GiB / app 200 MiB); deletes reduce it. Exceeded → 429 `insufficient_quota`.
+`GET /api/open/v1/cloud/oss/files` (scope `mcp:apps:read`)
+
+One endpoint, two depths — same convention as [quotas](index.md#query-quotas):
+
+- **no `publicId`** → every file in your workspace, across apps plus workspace-key uploads
+- **`?publicId={publicId}`** → only that app's files (read access required; unknown or inaccessible app → 404)
+
+Response is identical to the data-plane list; in the workspace view `appPublicId` tells you which app a file belongs to (in the app view it is `null`). Disabling or suspending the service does not block console listing, so a suspended service can still be audited. Upload and delete are data-plane operations only.
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | query | string | No | Omit = whole workspace; given = that app |
+| `limit` | query | number | No | 1–100, default 20 |
+| `offset` | query | number | No | Default 0 |
