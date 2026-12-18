@@ -61,30 +61,25 @@ export type AmapRouteMode = 'driving' | 'walking' | 'bicycling' | 'transit';
 export function createAmap() {
   const { get } = createCloudClient('AMAP');
 
-  /** Sends one AMap action with its query parameters. */
-  function action(path: string, params: AmapParams): Promise<AmapResult> {
-    return get(`/amap${path}`, params);
-  }
-
   return {
     /** Address → coordinates. */
     geocode(input: AmapGeocodeInput): Promise<AmapResult> {
-      return action('/geocode', input);
+      return get('/amap/geocode', input);
     },
 
     /** Coordinates → address. */
     regeocode(input: AmapRegeocodeInput): Promise<AmapResult> {
-      return action('/regeocode', input);
+      return get('/amap/regeocode', input);
     },
 
     /** POI keyword search. */
     searchPoi(input: AmapPoiSearchInput): Promise<AmapResult> {
-      return action('/poi/search', input);
+      return get('/amap/poi/search', input);
     },
 
     /** POI around search, centered on `location`. */
     searchPoiAround(input: AmapPoiAroundInput): Promise<AmapResult> {
-      return action('/poi/around', input);
+      return get('/amap/poi/around', input);
     },
 
     /**
@@ -99,22 +94,22 @@ export function createAmap() {
       if (mode === 'transit' && !input.city) {
         throw new Error('Amap transit routes require a city');
       }
-      return action(`/route/${mode}`, input);
+      return get(`/amap/route/${mode}`, input);
     },
 
     /** Administrative district query. */
     district(input: AmapDistrictInput): Promise<AmapResult> {
-      return action('/district', input);
+      return get('/amap/district', input);
     },
 
     /** Weather by city name or adcode. */
     weather(input: AmapWeatherInput): Promise<AmapResult> {
-      return action('/weather', input);
+      return get('/amap/weather', input);
     },
 
     /** Input tips for address autocomplete. */
     tips(input: AmapTipsInput): Promise<AmapResult> {
-      return action('/tips', input);
+      return get('/amap/tips', input);
     },
   };
 }
