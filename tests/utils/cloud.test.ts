@@ -25,6 +25,23 @@ describe('createCloudClient', () => {
     expect(() => createCloudClient('Test')).toThrow('WEAVEFOX_API_KEY');
   });
 
+  it('sends query parameters, coercing values and omitting undefined and null entries', async () => {
+    const result = { ok: true };
+    const fetch = mockFetch(Response.json(result));
+    const params = { text: 'a b', page: 2, flag: true, dropped: undefined, gone: null };
+    await expect(createCloudClient('Test').get('/test', params)).resolves.toEqual(result);
+
+    const [url, init] = fetch.mock.calls[0];
+    expect(String(url)).toBe('https://www.weavefox.cn/api/v1/cloud/test?text=a+b&page=2&flag=true');
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer test-key');
+  });
+
+  it('uses the bare path without a trailing question mark when no parameters are given', async () => {
+    const fetch = mockFetch(Response.json({}));
+    await createCloudClient('Test').get('/test');
+    expect(String(fetch.mock.calls[0][0])).toBe('https://www.weavefox.cn/api/v1/cloud/test');
+  });
+
   it('rejects browser use even with a service key', () => {
     vi.stubGlobal('window', {});
     expect(() => createCloudClient('Test')).toThrow('must be called from the server');

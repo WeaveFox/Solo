@@ -59,37 +59,27 @@ export type AmapRouteMode = 'driving' | 'walking' | 'bicycling' | 'transit';
  * ```
  */
 export function createAmap() {
-  const { request } = createCloudClient('AMAP');
-
-  async function get(path: string, params: AmapParams): Promise<AmapResult> {
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined) query.set(key, value);
-    }
-    const search = query.toString();
-    const response = await request(`/amap${path}${search ? `?${search}` : ''}`);
-    return response.json();
-  }
+  const { get } = createCloudClient('AMAP');
 
   return {
     /** Address → coordinates. */
     geocode(input: AmapGeocodeInput): Promise<AmapResult> {
-      return get('/geocode', input);
+      return get('/amap/geocode', input);
     },
 
     /** Coordinates → address. */
     regeocode(input: AmapRegeocodeInput): Promise<AmapResult> {
-      return get('/regeocode', input);
+      return get('/amap/regeocode', input);
     },
 
     /** POI keyword search. */
     searchPoi(input: AmapPoiSearchInput): Promise<AmapResult> {
-      return get('/poi/search', input);
+      return get('/amap/poi/search', input);
     },
 
     /** POI around search, centered on `location`. */
     searchPoiAround(input: AmapPoiAroundInput): Promise<AmapResult> {
-      return get('/poi/around', input);
+      return get('/amap/poi/around', input);
     },
 
     /**
@@ -104,22 +94,22 @@ export function createAmap() {
       if (mode === 'transit' && !input.city) {
         throw new Error('Amap transit routes require a city');
       }
-      return get(`/route/${mode}`, input);
+      return get(`/amap/route/${mode}`, input);
     },
 
     /** Administrative district query. */
     district(input: AmapDistrictInput): Promise<AmapResult> {
-      return get('/district', input);
+      return get('/amap/district', input);
     },
 
     /** Weather by city name or adcode. */
     weather(input: AmapWeatherInput): Promise<AmapResult> {
-      return get('/weather', input);
+      return get('/amap/weather', input);
     },
 
     /** Input tips for address autocomplete. */
     tips(input: AmapTipsInput): Promise<AmapResult> {
-      return get('/tips', input);
+      return get('/amap/tips', input);
     },
   };
 }
