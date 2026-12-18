@@ -13,6 +13,13 @@ describe('createCloudClient', () => {
     expect(error).toMatchObject({ name: 'CloudError', message: 'Content blocked', status: 403, code: 'content_filtered' });
   });
 
+  it('falls back to the error type when no code is present', async () => {
+    mockFetch(Response.json({ error: { type: 'rate_limit_error', message: 'Too many requests' } }, { status: 429 }));
+    const error = await createCloudClient('Test').post('/test', {}).catch((error: unknown) => error);
+    expect(error).toBeInstanceOf(CloudError);
+    expect(error).toMatchObject({ name: 'CloudError', message: 'Too many requests', status: 429, code: 'rate_limit_error' });
+  });
+
   it('reports the service and status for a non-JSON HTTP error', async () => {
     mockFetch(new Response('Bad gateway', { status: 502 }));
     await expect(createCloudClient('Test').post('/test', {})).rejects.toMatchObject({

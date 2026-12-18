@@ -1,17 +1,122 @@
 import { createCloudClient } from '../utils/cloud';
 
-/**
- * The AMap upstream JSON returned unchanged. Field meanings follow the AMap
- * Web Service docs for the corresponding action; only the envelope is typed.
- */
-export interface AmapResult {
-  status: string;
-  info: string;
-  infocode: string;
-  [key: string]: unknown;
+export interface AmapGeocodeResult {
+  formattedAddress: string;
+  province: string;
+  city: string;
+  district: string;
+  township: string | Record<string, unknown> | unknown[];
+  neighborhood: string | Record<string, unknown> | unknown[];
+  building: string | Record<string, unknown> | unknown[];
+  longitude: string;
+  latitude: string;
+  level: string;
 }
 
-/** Extra AMap parameters are forwarded as-is; see the AMap Web Service docs. */
+export interface AmapRegeocodeResult {
+  formattedAddress: string;
+  addressComponent: {
+    province: string;
+    city: string;
+    citycode: string;
+    district: string;
+    adcode: string;
+    township: string;
+    towncode: string;
+    neighborhood?: unknown;
+    building?: unknown;
+    streetNumber?: unknown;
+  };
+}
+
+export interface AmapPoiItem {
+  id: string;
+  name: string;
+  address: string;
+  location: string;
+  typecode: string;
+  type: string;
+  pname: string;
+  cityname: string;
+  adname: string;
+  distance?: string;
+  tel?: string;
+  postcode?: string;
+  adcode?: string;
+  photos?: { title: string; url: string }[];
+}
+
+export interface AmapPathStep {
+  instruction: string;
+  road: string;
+  distance: string;
+  duration: string;
+  polyline: string;
+  action: string;
+  assistantAction: string;
+  orientation: string;
+}
+
+export interface AmapPath {
+  pathId: string;
+  distance: number;
+  duration: number;
+  strategy: string;
+  steps: AmapPathStep[];
+}
+
+export interface AmapTransitSegment {
+  distance: number;
+  duration: number;
+  walkingDistance: number;
+  transitDistance: number;
+  cost: number;
+  segments: unknown[];
+  steps: unknown[];
+}
+
+export interface AmapTransitResult {
+  distance: number;
+  duration: number;
+  walkingDistance: number;
+  busDistance: number;
+  transits: AmapTransitSegment[];
+}
+
+export interface AmapDistrict {
+  adcode: string;
+  name: string;
+  center: string;
+  level: string;
+  citycode: string;
+  polyline?: string;
+  districts: AmapDistrict[];
+}
+
+export interface AmapWeatherResult {
+  city: string;
+  adcode: string;
+  province: string;
+  weather: string;
+  temperature: string;
+  windDirection: string;
+  windPower: string;
+  humidity: string;
+  reportTime: string;
+  forecasts?: unknown[];
+}
+
+export interface AmapTip {
+  keywords: string;
+  address: string;
+  location: string;
+  adcode: string;
+  city: string;
+  district: string;
+  typecode: string;
+}
+
+/** Only documented parameters are accepted; unknown query parameters are ignored by the platform. */
 type AmapParams = Record<string, string | undefined>;
 
 export interface AmapGeocodeInput extends AmapParams {
@@ -49,37 +154,49 @@ export interface AmapTipsInput extends AmapParams {
 
 export type AmapRouteMode = 'driving' | 'walking' | 'bicycling' | 'transit';
 
+export type AmapRouteResult = AmapPath[] | AmapTransitResult;
+
 /**
  * Server only. Reads the WEAVEFOX_API_KEY injected by Agentbase cloud functions.
  *
  * @example
  * ```ts
  * import { createAmap } from '@weavefox/weaver';
- * const { geocodes } = await createAmap().geocode({ address: '浙江省杭州市' });
+ * const geocodes = await createAmap().geocode({ address: '浙江省杭州市' });
  * ```
  */
 export function createAmap() {
   const { get } = createCloudClient('AMAP');
 
+  function route(mode: 'transit', input: AmapRouteInput): Promise<AmapTransitResult>;
+  function route(mode: Exclude<AmapRouteMode, 'transit'>, input: AmapRouteInput): Promise<AmapPath[]>;
+  function route(mode: AmapRouteMode, input: AmapRouteInput): Promise<AmapRouteResult>;
+  function route(mode: AmapRouteMode, input: AmapRouteInput): Promise<AmapRouteResult> {
+    if (mode === 'transit' && !input.city) {
+      throw new Error('Amap transit routes require a city');
+    }
+    return get<AmapRouteResult>(`/amap/route/${mode}`, input);
+  }
+
   return {
     /** Address → coordinates. */
-    geocode(input: AmapGeocodeInput): Promise<AmapResult> {
-      return get('/amap/geocode', input);
+    geocode(input: AmapGeocodeInput): Promise<AmapGeocodeResult[]> {
+      return get<AmapGeocodeResult[]>('/amap/geocode', input);
     },
 
     /** Coordinates → address. */
-    regeocode(input: AmapRegeocodeInput): Promise<AmapResult> {
-      return get('/amap/regeocode', input);
+    regeocode(input: AmapRegeocodeInput): Promise<AmapRegeocodeResult> {
+      return get<AmapRegeocodeResult>('/amap/regeocode', input);
     },
 
     /** POI keyword search. */
-    searchPoi(input: AmapPoiSearchInput): Promise<AmapResult> {
-      return get('/amap/poi/search', input);
+    searchPoi(input: AmapPoiSearchInput): Promise<AmapPoiItem[]> {
+      return get<AmapPoiItem[]>('/amap/poi/search', input);
     },
 
     /** POI around search, centered on `location`. */
-    searchPoiAround(input: AmapPoiAroundInput): Promise<AmapResult> {
-      return get('/amap/poi/around', input);
+    searchPoiAround(input: AmapPoiAroundInput): Promise<AmapPoiItem[]> {
+      return get<AmapPoiItem[]>('/amap/poi/around', input);
     },
 
     /**
@@ -87,29 +204,24 @@ export function createAmap() {
      *
      * @example
      * ```ts
-     * const route = await amap.route('driving', { origin: '120.03,30.28', destination: '120.13,30.27' });
+     * const routes = await amap.route('driving', { origin: '120.03,30.28', destination: '120.13,30.27' });
      * ```
      */
-    route(mode: AmapRouteMode, input: AmapRouteInput): Promise<AmapResult> {
-      if (mode === 'transit' && !input.city) {
-        throw new Error('Amap transit routes require a city');
-      }
-      return get(`/amap/route/${mode}`, input);
-    },
+    route,
 
     /** Administrative district query. */
-    district(input: AmapDistrictInput): Promise<AmapResult> {
-      return get('/amap/district', input);
+    district(input: AmapDistrictInput): Promise<AmapDistrict[]> {
+      return get<AmapDistrict[]>('/amap/district', input);
     },
 
     /** Weather by city name or adcode. */
-    weather(input: AmapWeatherInput): Promise<AmapResult> {
-      return get('/amap/weather', input);
+    weather(input: AmapWeatherInput): Promise<AmapWeatherResult> {
+      return get<AmapWeatherResult>('/amap/weather', input);
     },
 
     /** Input tips for address autocomplete. */
-    tips(input: AmapTipsInput): Promise<AmapResult> {
-      return get('/amap/tips', input);
+    tips(input: AmapTipsInput): Promise<AmapTip[]> {
+      return get<AmapTip[]>('/amap/tips', input);
     },
   };
 }

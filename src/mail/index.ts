@@ -2,8 +2,8 @@ import { createCloudClient } from '../utils/cloud';
 
 export interface MailInput {
   to: string;
-  title?: string;
-  content?: string;
+  title: string;
+  content: string;
   btnText?: string;
   btnLink?: string | null;
 }
@@ -20,7 +20,7 @@ export interface MailResult {
  * @example
  * ```ts
  * import { createMail } from '@weavefox/weaver';
- * const { messageId } = await createMail().send({ to: 'reader@example.com', title: 'Welcome' });
+ * const { messageId } = await createMail().send({ to: 'reader@example.com', title: 'Welcome', content: 'Thanks for joining.' });
  * ```
  */
 export function createMail() {

@@ -4,7 +4,7 @@ import { CloudError, createOss } from '../../src';
 const filesUrl = 'https://www.weavefox.cn/api/v1/cloud/oss/files';
 const uploaded = {
   id: 'file-1', path: 'notes.txt', url: 'https://example.test/notes.txt',
-  size: 5, mime: 'text/plain', name: 'notes.txt', createdAt: '2026-01-01T00:00:00Z',
+  size: 5, mime: 'text/plain', name: 'notes.txt', createdAt: '2026-01-01T00:00:00Z', appPublicId: null,
 };
 
 function mockFetch(response: Response) {

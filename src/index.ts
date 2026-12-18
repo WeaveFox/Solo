@@ -10,16 +10,26 @@ export type { LlmInput, LlmMessage, LlmRequestOptions, LlmResult } from './llm';
 
 export { createAmap } from './amap';
 export type {
+  AmapDistrict,
   AmapDistrictInput,
   AmapGeocodeInput,
+  AmapGeocodeResult,
+  AmapPath,
+  AmapPathStep,
   AmapPoiAroundInput,
+  AmapPoiItem,
   AmapPoiSearchInput,
-  AmapResult,
   AmapRegeocodeInput,
+  AmapRegeocodeResult,
   AmapRouteInput,
   AmapRouteMode,
+  AmapRouteResult,
+  AmapTip,
   AmapTipsInput,
+  AmapTransitResult,
+  AmapTransitSegment,
   AmapWeatherInput,
+  AmapWeatherResult,
 } from './amap';
 
 export { createModeration } from './moderation';

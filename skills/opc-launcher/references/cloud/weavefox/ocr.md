@@ -23,7 +23,7 @@ Failed HTTP requests throw `CloudError` with `status` and an optional platform `
 |---|---|---|---|---|
 | `image` | body | string | Yes | Image URL or base64 data URI |
 | `scene` | body | string | No | Scene ID: pre-tuned model + prompt for your use case |
-| `prompt` | body | string | No | Custom prompt; auto-supplemented when `scene` is present, or overrides it |
+| `prompt` | body | string | No | Custom prompt; appended to the scene prompt when `scene` is present, otherwise used as-is |
 
 ## Response
 
@@ -44,15 +44,13 @@ Responses never include a model identifier.
 ## Errors
 
 - `image` not a URL / base64 data URI → 400
+- Unsupported `scene` → 400
 - URL rejected by the platform's URL safety rules → 400
 - Content violates policy → 403 `content_filtered`
+- Service temporarily unavailable → 503 `service_unavailable`
 - Upstream recognition failure → 500
 
 ## Scenarios
 
 - Extract text from screenshots, receipts, forms
 - Pair with the `oss` service: upload the image, pass its public URL here
-
-## Metering
-
-counter: a successful call charges 1. Monthly: workspace pool 500 / app 100; qps 5 / qpm 60.

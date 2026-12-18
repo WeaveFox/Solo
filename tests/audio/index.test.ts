@@ -10,7 +10,7 @@ describe('createAudio', () => {
   };
 
   it.each([
-    ['an audio URL', { audio: 'https://example.test/audio.mp3' }],
+    ['an audio URL', { audio: 'https://example.test/audio.mp3', prompt: 'Transcribe the audio' }],
     ['a data URI with options', { audio: 'data:audio/wav;base64,AA==', scene: 'meeting', prompt: 'Keep speaker labels' }],
   ])('transcribes audio from %s', async (_label, input) => {
     await expectPost('/audio/transcriptions', createAudio().transcribe, input, transcription);

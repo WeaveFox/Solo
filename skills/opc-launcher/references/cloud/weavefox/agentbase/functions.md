@@ -1,12 +1,12 @@
 # agentbase — cloud functions (deploy & execute)
 
-Base `/api/open/v1/cloud/apps/{publicId}/agentbase` (management key). Project provisioning is in [overview.md](overview.md).
+All endpoints are management-plane under `/api/open/v1/cloud/apps/{publicId}/agentbase/*` (management key). Project provisioning is in [overview.md](overview.md).
 
 Deploy / update / delete here are **development-time tooling**; generated app code executes functions via the web SDK `functions.createExecution()` — see [Frontend call chain](#frontend-call-chain).
 
 ## List functions
 
-`GET /functions`
+`GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions`
 
 Response:
 
@@ -22,10 +22,13 @@ Response:
 | `functions[].execute` | string | `users` \| `any` |
 | `functions[].live` | boolean | Whether the active deployment is live |
 | `functions[].latestDeploymentStatus` | string | `waiting` \| `processing` \| `building` \| `ready` \| `failed` |
+| `functions[].envVars` | object | Plain environment variables (key → value, values readable) — includes the platform-provided `APPWRITE_ENDPOINT` / `APPWRITE_PROJECT_ID` / `APPWRITE_DATABASE_ID` |
+| `functions[].secretVarNames` | string[] | Names of secret variables (values never returned) — includes the platform-provided `WEAVEFOX_API_KEY` |
+| `functions[].$updatedAt` | string | Last updated time |
 
 ## Deploy a function
 
-`POST /functions`
+`POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions`
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
@@ -53,34 +56,40 @@ Response:
 | `functionName` | string | Function name |
 | `deploymentStatus` | string | `ready` \| `waiting` \| `processing` \| `building` \| `failed` |
 | `isNew` | boolean | `true` = first deploy of this name; `false` = update |
-| `secretVarNames` | string[] | Secrets that will be injected |
+| `secretVarNames` | string[] | Caller-specified secret names that will be injected (platform-provided names are not listed) |
 | `scopes` | string[] | **Fixed platform grant** (rows / documents / users read+write) — not configurable via the deploy API |
 
 `deploymentStatus` semantics:
 
-- `ready` — build finished within the 30 s sync wait (typical for warm redeploys)
-- `waiting` / `processing` / `building` — deploy **accepted**, build still running: **poll `GET /functions`** until `ready` before executing. Cold builds (first deploy, dependency install) often exceed the sync wait — treat a non-`ready` response as "poll later", never as failure
+- `ready` — build finished before the deploy call returned (typical for warm redeploys)
+- `waiting` / `processing` / `building` — deploy **accepted**, build still running: **poll `GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions`** until `ready` before executing. Cold builds (first deploy, dependency install) usually take longer — treat a non-`ready` response as "poll later", never as failure
 - a genuinely failed build (code bug) → HTTP 500 error
-- **Executions hit the previous deployment until the new one reaches `ready`** — after a `waiting`/`building` deploy, do not re-verify changes until the status is `ready` (a probe can silently return the old code)
+- **Executions run against the function's active deployment** — while the new build is `waiting`/`processing`/`building`, executions still hit the previous code; wait for `ready` before re-verifying changes
 
 ## Update function configuration
 
-`PUT /functions/{functionId}`
+`PUT /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}`
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
-| `timeout` | body | number | No | 1–900 s |
-| `execute` | body | string | No | `users` \| `any` |
+| `timeout` | body | number | No | 1–900 s; takes effect immediately |
+| `execute` | body | string | No | `users` \| `any`; takes effect immediately |
+| `envVars` | body | `{key: value \| null}` | No | Plain environment variables — **merged by key**: listed keys are set, a `null` value deletes that key, unlisted keys are untouched |
+| `secretVarNames` | body | `{name: true \| null}` | No | App-secret references — **merged by name**, same shape as `envVars`: `true` adds/refreshes that reference, `null` removes it, unlisted names are untouched (values resolved server-side) |
 
-**Built-in functions cannot be updated or deleted.**
+`timeout` / `execute` alone update configuration in place with no new deployment. Non-empty changes to `envVars` or `secretVarNames` **trigger a redeploy of the current code** — variables are applied to a new deployment, so the change only takes effect after that deployment is ready. Omit a field to leave it untouched. Platform-provided variables (`APPWRITE_ENDPOINT` / `APPWRITE_PROJECT_ID` / `APPWRITE_DATABASE_ID` / `WEAVEFOX_API_KEY`) are visible in `GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions` but cannot be overridden or removed — writes to those names are ignored. Current values are readable via `GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions` (`envVars` returns plain values; `secretVarNames` returns names only).
+
+Response: `{ functionId, functionName, timeout }`; when a redeploy is triggered it also carries `deploymentStatus`, `envVarKeys` (keys written/deleted), and `secretVarNames` (applied name → `true`/`null` map, when supplied).
 
 ## Delete a function
 
-`DELETE /functions/{functionId}`
+`DELETE /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}`
+
+Response: `{ functionId, functionName }`.
 
 ## Execute a function
 
-`POST /functions/{functionId}/execution`
+`POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}/execution`
 
 Synchronous execution — a **short-step primitive** (default function timeout 15 s): keep functions fast and split long work into steps.
 
@@ -101,9 +110,47 @@ Response:
 | `responseBody` | string | Response body returned by the function |
 | `duration` | number | Execution duration (ms) |
 | `errors` | string[] | Execution errors, if any |
-| `logs` | string[] | Function logs (may include engine notices, e.g. SDK SemVer warnings — informational, not errors) |
+| `logs` | string[] | Function logs |
 
 Note: the `headers` execution param **rejects any header starting with `x-appwrite-`** — user identity cannot be forged, so **user-gated routes (`execute: "users"`, admin-label gates) cannot be smoke-tested headless** via this endpoint. Verify headless only what has no user-state dependency; verify the rest from the frontend (functions hardened with `onError` keep the stack reachable in `logs`).
+
+## Execution history
+
+`GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}/executions`
+
+User-triggered executions can be reviewed after the fact — `logs` / `errors` are inline in each item. The response does not include request/response bodies. History retention is platform-defined — treat it as finite.
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `status` | query | string | No | `waiting` \| `processing` \| `completed` \| `failed` \| `scheduled` |
+| `responseStatusCode` | query | number | No | Exact match (e.g. `500` finds failures) |
+| `requestMethod` | query | string | No | `GET` \| `POST` \| `PUT` \| `PATCH` \| `DELETE` |
+| `limit` | query | number | No | 1–20, default 10 |
+| `offset` | query | number | No | Default 0 |
+
+Parameters AND-combine. Response: `{ total, executions: [{ id, status, responseStatusCode, duration, method, path, trigger, createdAt, logs, errors }] }`. Debugging flow: reproduce a failure → list with `status=failed` → read the stack from `errors`.
+
+## Deployment history and rollback
+
+Every deploy keeps its own deployment; the function's `live` code is whichever deployment is active. Listing and switching are management-plane calls:
+
+`GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}/deployments`
+
+Newest first. Response: `{ total, deployments: [{ id, status, activate, entrypoint, sourceSize, buildSize, buildDuration, createdAt }] }`. `activate: true` marks the deployment currently serving traffic.
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | number | No | 1–20, default 10 |
+| `offset` | query | number | No | Default 0 |
+
+`POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}/deployments/{deploymentId}/activate`
+
+Switches the live code to that deployment (rollback = activate an older one); no new deployment is created. Response: `{ functionId, activeDeploymentId, latestDeploymentStatus }`.
+
+Rollback scope and limits:
+
+- **Code only** — environment variables are not rolled back by activation
+- Retention of old deployments is platform-defined — treat the rollback window as finite and keep the source in your own control if you need to go back further than the platform keeps
 
 ## Deployment essentials
 
@@ -149,7 +196,7 @@ The entry receives `{ req, res, log, error }`:
 
 ## Multi-endpoint functions (Hono)
 
-One function serving several routes: use **Hono** (industry-standard Fetch-API router) instead of a hand-written `switch` on the path. Add `"hono": "^4"` to `dependencies` and use the adapter shim below — the current runtime predates the native `req.raw` Web-standard request context, so this shim is the current standard.
+One function serving several routes: use **Hono** (industry-standard Fetch-API router) instead of a hand-written `switch` on the path. Add `"hono": "^4"` to `dependencies` and use the adapter shim below.
 
 ```js
 import { Hono } from 'hono';
@@ -184,13 +231,13 @@ export default async (context) => {
 };
 ```
 
-Deploy declaration (required — the scaffold only preinstalls `node-appwrite@24.0.0` (exact pin; keep major 24 if you import it yourself), it does **not** bundle `hono`):
+Deploy declaration (required — the scaffold only preinstalls `node-appwrite@23.1.0` (exact pin), it does **not** bundle `hono`):
 
 ```json
 { "name": "api", "dependencies": { "hono": "^4" }, "code": "<the code above>", "timeout": 30, "execute": "any" }
 ```
 
-Verified behaviors (all three route styles returned 200: root / path-param / POST JSON body):
+Hono adapter behaviors:
 
 - Routes match the execution `path` (the `path` execution param reaches Hono routing)
 - Injected headers arrive on the request: read them with `c.req.header()` (e.g. `x-appwrite-user-id`)
@@ -209,7 +256,7 @@ Verified behaviors (all three route styles returned 200: root / path-param / POS
 
 ## Quotas
 
-Functions per project (`functions`): default 3; exceeded → 429 (delete functions and retry).
+Functions per project (`functions`): resource-count quota; exceeded → 429 (delete functions and retry). Current cap: query `GET /api/open/v1/cloud/quotas` (see [../index.md](../index.md)).
 
 ## Frontend call chain
 

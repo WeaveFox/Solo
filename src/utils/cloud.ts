@@ -21,12 +21,15 @@ export function createCloudClient(service: string) {
     const response = await fetch(`${CLOUD_URL}${path}`, { ...init, headers, redirect: 'error' });
     if (response.ok) return response;
 
-    const payload: { error?: { message?: string; code?: string } } | null =
-      await response.json().catch(() => null);
+    const payload: {
+      error?: { message?: string; code?: string | number | null; type?: string };
+    } | null = await response.json().catch(() => null);
+    const rawCode = payload?.error?.code;
+    const code = rawCode != null ? String(rawCode) : payload?.error?.type;
     throw new CloudError(
       payload?.error?.message ?? `WeaveFox ${service} request failed (HTTP ${response.status})`,
       response.status,
-      payload?.error?.code,
+      code,
     );
   }
 

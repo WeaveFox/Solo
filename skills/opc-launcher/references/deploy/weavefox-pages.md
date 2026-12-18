@@ -73,7 +73,7 @@ Response:
 
 | Field | Type | Description |
 |---|---|---|
-| `data.versions` | AppVersionDTO[] | Version list (version / releaseNotes / releasedAt / isCurrentRelease …) |
+| `data.versions` | Version object[] | Version list (version / releaseNotes / releasedAt / isCurrentRelease …) |
 | `data.hasMore` | boolean | Whether there is a next page |
 | `data.total` | number | Total count |
 
