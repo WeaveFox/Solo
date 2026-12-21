@@ -120,9 +120,7 @@ This turns `/assets/...` into `./assets/...` so assets load correctly under any 
 
 GitHub Action: `weavefox/pages` (repo `https://github.com/weavefox/pages`) — runs the same five steps on build output, suited to continuous deployment.
 
-Read the hosting binding from `launch.config.json` ([project-binding.md](core/project-binding.md)): use the `hostings[]` entry's `provider` and `config` values (`publicId`, etc.) when calling the deploy API or CLI. The agent chooses the execution method and how values are passed (direct HTTP calls, provider CLI, or a project-local script).
-
-Optional WeaveFox Pages helper: `node <skill-dir>/scripts/deploy-pages.mjs --public-id <publicId> --dist dist --changelog "<notes>"` (Node 18+, requires the `zip` CLI; reads `WEAVEFOX_MANAGEMENT_KEY` from the environment). Pass values from the project binding or any agent-chosen source. If the deploy response contains `securityCheck`, review the issues and rerun with `--security-check-id <id>`.
+Read the hosting binding from `launch.config.json` ([project-binding.md](core/project-binding.md)): use the `hostings[]` entry's `provider` and `config` values (`publicId`, etc.) when calling the deploy API or CLI. The agent chooses the execution method and how values are passed (direct HTTP calls, provider CLI, or a project-local script). If the deploy response contains `securityCheck`, review the issues and redeploy with `securityCheckId`.
 
 ## Preview & rollback
 
