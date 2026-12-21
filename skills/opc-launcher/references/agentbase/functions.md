@@ -68,6 +68,8 @@ Response:
 
 ## Modify deployed code
 
+Use this flow for code or config updates to an existing function; do not rerun full project provisioning for a code-only change.
+
 The API never returns uploaded function code, dependencies, or deployed config — `GET .../functions` exposes metadata only and deployment history exposes build metadata only. Keep each function as a self-contained directory in the project repo:
 
 ```text
@@ -94,10 +96,21 @@ src/functions/<name>/
 To change deployed code:
 
 1. Edit `index.js` (and `package.json` if dependencies change).
-2. Call `POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions` with the **same `name`**, the full `code` from `index.js`, the `dependencies` map from `package.json`, and the config from `function.json`. An exact same-name deploy updates the existing function (`isNew: false`, does not consume new-function quota); a name differing only by case is rejected (400). Always send the full dependency map — omitting it builds the function without those packages.
+2. Call `POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions` with the **same `name`**, the full `code` from `index.js`, the `dependencies` map from `package.json`, and the config from `function.json`. An exact same-name deploy updates the existing function (`isNew: false`, does not consume new-function quota, keeps the same `functionId`). Always send the full dependency map — omitting it builds the function without those packages. A name differing only by case is rejected (400).
 3. Poll `GET .../functions` until `latestDeploymentStatus` is `ready`. Until then executions still hit the active deployment.
 4. For config-only changes, update `function.json` and use `PUT .../functions/{functionId}`; changing `envVars` or `secretVarNames` triggers a redeploy of the current code.
 5. To roll back, activate an existing deployment ([Deployment history and rollback](#deployment-history-and-rollback)).
+6. Verify the updated function from the app with a real logged-in account when its routes require login; `execute: "users"` routes cannot be verified headless.
+7. If the function is renamed or replaced, treat it as a new function: update the project binding and delete the old function if it is no longer needed.
+
+## Function binding
+
+The project binding's `functions` map links frontend calls to deployed functions:
+
+- Key: function name, matching `src/functions/<name>/function.json` `name`
+- Value: deployed `functionId`
+
+Same-name redeploys keep the same `functionId`, so no binding change is needed. Adding, renaming, or deleting a function requires updating the `functions` map; unused functions count against the per-project function quota.
 
 ## Update function configuration
 

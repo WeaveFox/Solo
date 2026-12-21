@@ -64,7 +64,7 @@ At least one body field is required. All fields are optional:
 
 Response `{ "code": 0, "message": "Updated successfully", "data": { ... } }` (updated app object).
 
-SEO-friendly setup: set `name`, `description`, and `newPublicId` before sharing the app URL. Changing `newPublicId` updates the subdomain and therefore `shareUrl` / `previewUrl` (e.g. `my-tool` → `https://my-tool.app.weavefox.cn`). Changing metadata on an already public published app can trigger a content review before the change goes live.
+SEO-friendly setup: set `name`, `description`, and `newPublicId` before sharing the app URL. Changing `newPublicId` updates the subdomain and therefore `shareUrl` / `previewUrl` (e.g. `my-tool` → `https://my-tool.app.weavefox.cn`). A successful change also makes the new value the app's `publicId`: use the `publicId` returned by the PATCH response for every subsequent `/apps/{publicId}/...` or `/cloud/apps/{publicId}/...` call. Changing metadata on an already public published app can trigger a content review before the change goes live.
 
 ## Service index
 
