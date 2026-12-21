@@ -8,8 +8,8 @@ Misconfigured or leaked environment variables are the #1 cause of broken product
   - Next.js: must start with `NEXT_PUBLIC_`
 - **Server-only secrets** (private API keys, webhook signing secrets, admin tokens):
   - **NEVER** prefix with `VITE_` or `NEXT_PUBLIC_`.
-  - Access only inside server routes, Server Actions, or Pages Functions.
-  - If an app is pure static (`dist/` or `out/`) and needs a secret key, do not put the secret in frontend env vars—route that call through a managed cloud service or platform function.
+  - Access only inside Agentbase cloud functions.
+  - If an app is pure static (`dist/` or `out/`) and needs a secret key, do not put the secret in frontend env vars—route that call through an Agentbase cloud function on WeaveFox Cloud, where `WEAVEFOX_API_KEY` is injected.
 
 ## 2. Repository & File Rules
 1. **Never hardcode secrets** in source files, config files, or client bundles.

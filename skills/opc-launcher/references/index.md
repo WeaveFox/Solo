@@ -1,9 +1,70 @@
-# WeaveFox cloud services — common ground
+# WeaveFox Cloud — default stack overview
 
-WeaveFox first-party cloud services: unified key issuing, quotas / rate limiting, and metering. This directory documents the current state; per-service endpoint details live in the sibling `<slug>.md` files.
+WeaveFox Cloud is the default backend for this skill: unified key issuing, quotas / rate limiting, metering, BaaS (agentbase), and one-click Pages hosting. Combine it with [deploy.md](deploy.md) as the default full-stack loop.
 
 - API base: `https://www.weavefox.cn`
 - Management-plane auth: `Authorization: Bearer <management key>` (per-key rate limit default 10/min + per-user 20/min)
+- Default pairing: frontend on WeaveFox Pages ([deploy.md](deploy.md)) + backend on WeaveFox Cloud services
+- Per-service endpoint details live in the sibling `<slug>.md` files
+
+## Default stack composition
+
+1. **WeaveFox Pages app hosting & publish**: create a Pages app (`POST /api/open/v1/apps`), set its name, description, and SEO-friendly subdomain (`newPublicId`) via `PATCH /api/open/v1/apps/{publicId}` (App management), then upload and deploy the frontend artifact — [deploy.md](deploy.md)
+2. **WeaveFox Cloud services on demand**: enable only the services the product needs (`agentbase` for database/auth/functions, plus `llm`, `oss`, `moderation`, `ocr`, `audio`, `images`, `amap`, `mail`, `dingtalk-notify`) through the enable/disable endpoint
+3. **Using enabled services**: call enabled services from agentbase cloud functions — the platform injects the app's service key as `WEAVEFOX_API_KEY` (the SDK reads it automatically; raw HTTP uses it as a Bearer token); static Pages output holds no keys. `tracker` is the exception: it runs in the browser with the injected `window.WFTK`. When `agentbase` is enabled, read [agentbase/overview.md](agentbase/overview.md) for data and auth setup
+4. **Management plane**: use the management key only during development to create/configure apps, enable services, provision structure, and read quotas/logs — never ship it in frontend code
+
+## App management
+
+All app endpoints live under `https://www.weavefox.cn/api/open/v1` and require the management key (Bearer). They use the apps-plane `{ code, data }` envelope.
+
+### Create an app
+
+`POST /apps` (scope `mcp:apps:write`)
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `name` | body | string | Yes | App name, 1–100 chars |
+| `description` | body | string | No | App description, max 500 chars |
+| `agentType` | body | string | Yes | Must be `external` (WeaveFox Pages hosting) |
+
+Response `{ "code": 0, "data": { ... } }` — key fields of the app object:
+
+| Field | Type | Description |
+|---|---|---|
+| `publicId` | string | App ID and subdomain prefix (used by all subsequent app/cloud endpoints) |
+| `name` / `description` | string | App metadata |
+| `shareUrl` | string | Public URL, e.g. `https://{publicId}.app.weavefox.cn` |
+| `previewUrl` | string | Preview URL, e.g. `https://{publicId}.preview.weavefox.cn` |
+| `isPublished` | number | `1` after a version has been deployed, otherwise `0` |
+
+### List apps
+
+`GET /apps` (scope `mcp:apps:read`)
+
+Query params: `page`, `pageSize` (max 100), `keyword` (fuzzy match on name/description), `agentType`, `publicId` (exact match). Response `{ "code": 0, "data": { "list": [...], "total", "page", "pageSize" } }` (each list item has the same app object fields).
+
+### Update app info
+
+`PATCH /apps/{publicId}` (scope `mcp:apps:write`)
+
+At least one body field is required. All fields are optional:
+
+| Parameter | Location | Type | Description |
+|---|---|---|---|
+| `publicId` | path | string | Current app ID |
+| `name` | body | string | New name, 1–100 chars; must not contain URLs |
+| `description` | body | string | New description, max 500 chars; must not contain URLs |
+| `newPublicId` | body | string | New custom subdomain, 6–36 chars, letters/numbers/hyphens only; lowercased automatically; must be unique |
+| `tag` | body | number | App tag, 0–21 |
+| `isPublic` | body | number | `0` = private, `1` = public |
+| `isVisible` | body | number | `0` = hidden from public list, `1` = visible |
+| `customThumbnailUrl` | body | string \| null | Cover image URL; `null` resets to default |
+| `faviconUrl` | body | string \| null | Site favicon URL (in-site upload URL only); `null` clears |
+
+Response `{ "code": 0, "message": "Updated successfully", "data": { ... } }` (updated app object).
+
+SEO-friendly setup: set `name`, `description`, and `newPublicId` before sharing the app URL. Changing `newPublicId` updates the subdomain and therefore `shareUrl` / `previewUrl` (e.g. `my-tool` → `https://my-tool.app.weavefox.cn`). Changing metadata on an already public published app can trigger a content review before the change goes live.
 
 ## Service index
 
@@ -17,7 +78,7 @@ WeaveFox first-party cloud services: unified key issuing, quotas / rate limiting
 | `images` | Image generation/editing | [images.md](images.md) | `/api/v1/cloud/images/generations` `/edits` |
 | `mail` | Email (unified template) | [mail.md](mail.md) | `/api/v1/cloud/mail/messages` |
 | `amap` | 高德地图服务 (AMap): geocoding / POI / routes / weather | [amap.md](amap.md) | `/api/v1/cloud/amap/*` |
-| `dingtalk-notify` | DingTalk notifications (4 forms) | [dingtalk-notify.md](dingtalk-notify.md) | `/api/v1/cloud/dingtalk-notify/*` |
+| `dingtalk-notify` | DingTalk notifications (3 forms) | [dingtalk-notify.md](dingtalk-notify.md) | `/api/v1/cloud/dingtalk-notify/*` |
 | `agentbase` | BaaS database + cloud functions | [agentbase/](agentbase/overview.md) | management plane `/api/open/v1/cloud/apps/{publicId}/agentbase` |
 | `tracker` | User behavior tracking | [tracker.md](tracker.md) | — |
 | `vibe-pay` / `alipay-aipay` / `alipay-open-id` | Registered; no data-plane endpoints documented yet | — | — |
@@ -29,7 +90,7 @@ Two planes: the **management API** (management key) provisions and evolves struc
 Service-specific orchestration for the BaaS ([agentbase/](agentbase/overview.md)):
 
 1. Enable `agentbase` → `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` (provisioning; other agentbase calls return 403 before the service is enabled and 409 before the project is provisioned)
-2. Decide whether the product needs accounts — yes → follow [agentbase/auth.md](agentbase/auth.md) (WeaveFox OAuth2 is the default-recommended login; create the `roles` table when using `label:` roles)
+2. Decide whether the product needs accounts — yes → read [agentbase/auth.md](agentbase/auth.md) (WeaveFox OAuth2 is the default-recommended login; create the `roles` table when using `label:` roles)
 3. Design and create business tables with permissions — [agentbase/tables.md](agentbase/tables.md)
 4. Frontend reads/writes data via the web SDK directly — [agentbase/client-sdk.md](agentbase/client-sdk.md); only privileged logic goes into cloud functions — [agentbase/functions.md](agentbase/functions.md)
 
@@ -39,7 +100,7 @@ Iteration rules:
 - **Permissions** change via `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/permissions`; existing `label:` roles live in the `roles` table — check them before changing role keys
 - **Indexes**: delete then recreate with the same key (no in-place edit)
 - **Data verification** goes through the read-only rows endpoint — never write data through the management API
-- **After management-plane smoke tests, run a frontend canary before shipping** — the management execution param (`path`) and the web SDK param (`xpath`) are different names for the same thing; a smoke-green function can still fail on every call from the frontend (see [agentbase/functions.md](agentbase/functions.md))
+- **After management-plane smoke tests, run a frontend canary before shipping** — the management execution param (`path`) and the web SDK param (`xpath`) are different names for the same thing; a smoke-green function can still fail on every call from the frontend ([agentbase/functions.md](agentbase/functions.md))
 
 Ground rules:
 
@@ -49,17 +110,17 @@ Ground rules:
 
 ## Prerequisites
 
-1. The app must be a **WeaveFox Pages app** — other app shapes are rejected with 403 when enabling cloud services
-2. Hold a **management key** for an account with access to the app (owner, or collaborator with the required read/write access) — create it at the open-platform page `https://www.weavefox.cn/open` → **API Keys** (`/vault/open/api-keys`); the key (form `sk-wf-mcp-v1-…`) is shown only at creation, so save the plaintext then
+1. The app must be a **WeaveFox Pages app** — create one via [App management](#app-management); other app shapes are rejected with 403 when enabling cloud services
+2. Hold a **management key** for an account with access to the app (owner, or collaborator with the required read/write access) — create it at the open-platform page `https://www.weavefox.cn/open` → **API Keys** (`/vault/open/api-keys`); the key (form `sk-wf-mcp-v1-…`) is shown only at creation, so copy it then. Read it from the `WEAVEFOX_MANAGEMENT_KEY` environment variable; if missing, the user copies the key and pastes it into the conversation for this session only. Never store it in the repository. Do not confuse it with the platform-injected service key `WEAVEFOX_API_KEY` inside cloud functions.
 
 ## Enable / disable a service
 
-`PATCH /api/open/v1/cloud/apps/{publicId}/services/{slug}`
+`PATCH /api/open/v1/cloud/apps/{publicId}/services/{slug}` (scope `mcp:apps:write`)
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `publicId` | path | string | Yes | App ID |
-| `slug` | path | string | Yes | Service slug (see the service index) |
+| `slug` | path | string | Yes | Service slug from the service index |
 | `enabled` | body | boolean | Yes | `true` = enable (idempotent), `false` = disable |
 
 Response (same shape for both directions):
@@ -74,11 +135,11 @@ Response (same shape for both directions):
 | `state` | string | `enabled` or `disabled` — the state after this call |
 | `quota` | object | Current quota and usage for this service — same shape as one service entry in [Query quotas](#query-quotas) |
 
-Both directions are idempotent. Enabling makes the service callable by the app; disabling makes data-plane calls fail with 403 until re-enabled. No key material is returned by these endpoints. Inside agentbase cloud functions the app's service key is injected as `WEAVEFOX_API_KEY`, see [agentbase/functions.md](agentbase/functions.md).
+Both directions are idempotent. Enabling makes the service callable by the app; disabling makes data-plane calls fail with 403 until re-enabled. No key material is returned by these endpoints. Inside agentbase cloud functions the app's service key is injected as `WEAVEFOX_API_KEY`, [agentbase/functions.md](agentbase/functions.md).
 
 ## Read service status
 
-`GET /api/open/v1/cloud/apps/{publicId}/services`
+`GET /api/open/v1/cloud/apps/{publicId}/services` (scope `mcp:apps:read`)
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
@@ -100,7 +161,7 @@ Connection details are not returned here — use each service's own endpoint (ag
 
 ## Console resource management
 
-The management plane is **configuration governance + read-only analysis**: it enables/disables services and reads logs, quotas, and resource inventory. Content writes stay on the data plane, where the app holds the service key.
+The management plane is **configuration governance + read-only analysis**: it enables/disables services and reads logs, quotas, and resource inventory. Content writes stay on the data plane, where the app's cloud functions hold the service key.
 
 | Service | Endpoint | Scope | Purpose |
 |---|---|---|---|
@@ -110,7 +171,7 @@ Per-service detail in [oss.md](oss.md).
 
 ## Call logs
 
-`GET /api/open/v1/cloud/logs` — data-plane call logs across services (llm / oss / mail / ...): each call's status code, duration and trace id.
+`GET /api/open/v1/cloud/logs` (scope `mcp:apps:read`) — data-plane call logs across services (llm / oss / mail / ...): each call's status code, duration and trace id.
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
@@ -144,18 +205,18 @@ Content-Type: application/json
 | REST | everything except llm (data plane + management plane) | Resource returned **bare** (2xx); success is expressed by the HTTP status | `{ "error": { "type", "code"?, "message", "param"? } }` (`type` is an error category such as `invalid_request_error` / `authentication_error` / `permission_error` / `not_found_error` / `rate_limit_error` / `insufficient_quota` / `server_error`; service-specific types such as `content_filtered` may also appear) |
 | OpenAI-compatible | llm | chat.completion structure / SSE chunks | `{ "error": { message, type, code } }`; mid-stream errors are SSE data frames + `[DONE]` |
 
-Note: the original apps-plane endpoints (`/api/open/v1` apps / versions / messages) keep the `{ "code", "data" }` envelope — e.g. the Pages deploy flow in [deploy/weavefox-pages.md](../../deploy/weavefox-pages.md).
+Note: the apps-plane endpoints (`/api/open/v1` apps / versions / messages) keep the `{ "code", "data" }` envelope — e.g. the Pages deploy flow in [deploy.md](deploy.md).
 
 ## Error codes
 
 | Code | Meaning | Action |
 |---|---|---|
 | 401 | key invalid/expired | Check the Bearer credential |
-| 403 | Missing scope (service not enabled or disabled) / not a Pages app / app dormant / content blocked (`content_filtered`) / temporarily disabled by the platform or model pool disabled (`service_disabled`, llm & images only) / read-only access on a management-plane write | Call enable; check app status; change the content; request write access |
+| 403 | Missing scope (service not enabled or disabled) / not a Pages app / app dormant / content blocked (`content_filtered`) / temporarily disabled by the platform (`service_disabled`) / read-only access on a management-plane write | Call enable; check app status; change the content; request write access |
 | 404 | Resource not found (e.g. wrong file/function id) or app not found/inaccessible (management plane) | List first, then retry |
 | 409 | agentbase project not provisioned | `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` first |
 | 429 | Rate limited (`rate_limit_error`) or quota exhausted (`insufficient_quota`) | Back off and retry; for quota exhaustion delete resources and retry |
-| 400 | Param validation failed / upstream business failure (invalid AMap coordinates etc.) / retired mail params / URL rejected by safety rules | Fix per the message |
+| 400 | Param validation failed / upstream business failure (invalid AMap coordinates etc.) / unsupported mail params / URL rejected by safety rules | Fix per the message |
 | 413 | Upload too large (oss 100MB) | Compress or split |
 | 503 | Service or dependency temporarily unavailable | Retry |
 | 504 | Upstream timeout (llm 240s) | Retry |
@@ -199,4 +260,4 @@ Response shape:
 
 ## Relationship with MCP
 
-The `@weavefox/cli` (wf CLI) provides an MCP channel for app management and Pages deployment (a tool-based flow). This directory treats the HTTP open API as the single source of truth; CLI/MCP are convenience wrappers — when semantics differ, the HTTP endpoints win.
+The `@weavefox/cli` (wf CLI) provides an MCP channel for app management and Pages deployment (a tool-based flow). The HTTP open API is the single source of truth; CLI/MCP are convenience wrappers — when semantics differ, the HTTP endpoints win.

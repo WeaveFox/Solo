@@ -4,11 +4,11 @@ One app provisions exactly one BaaS **project** (database + cloud functions). Th
 
 > **Compatibility note**: Agentbase exposes an Appwrite-compatible API — its database (tables / columns / indexes), account, and functions APIs map 1:1 to Appwrite's, and the official `appwrite` web SDK and `node-appwrite` server SDK work against it unchanged. Where these docs are thin on SDK usage details, Appwrite's public SDK documentation applies: the method signatures match.
 
-All endpoints are management-plane under `/api/open/v1/cloud/apps/{publicId}/agentbase/*` (management key; errors use the unified error shape, see [index.md](../index.md)).
+All endpoints are management-plane under `/api/open/v1/cloud/apps/{publicId}/agentbase/*` (management key; error shape: [index.md](../index.md)).
 
 **This is the development-time management plane**: provisioning and schema evolution, called by the developer / tooling. Generated app code **never** calls these endpoints — at runtime it talks to the project `endpoint` via the web SDK ([client-sdk.md](client-sdk.md)) and inside functions ([functions.md](functions.md)).
 
-**Mandatory order: enable the service (see [index.md](../index.md)) → `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` → everything else.** Other endpoints return 403 until the service is enabled and 409 until the project is provisioned.
+**Mandatory order: enable the service ([index.md](../index.md)) → `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` → everything else.** Other endpoints return 403 until the service is enabled and 409 until the project is provisioned.
 
 ## Capability boundaries
 
@@ -17,13 +17,13 @@ The schema surface is deliberately **append-only** — there are no delete-table
 - **Tables**: create only; the only mutable part is permissions (no rename, no delete)
 - **Columns**: append-only; new columns must be nullable (existing rows have no value for them)
 - **Indexes**: create + delete (recreate instead of in-place edit)
-- **Rows**: written by the **frontend SDK directly** against the project endpoint under table permissions (RLS) — the core BaaS capability; only privileged logic needs functions. The management API exposes rows **read-only** (inspection via the management key); functions bypass RLS for privileged writes (see [functions.md](functions.md), [auth.md](auth.md))
+- **Rows**: written by the **frontend SDK directly** against the project endpoint under table permissions (RLS) — the core BaaS capability; only privileged logic needs functions. The management API exposes rows **read-only** (inspection via the management key); functions bypass RLS for privileged writes ([functions.md](functions.md), [auth.md](auth.md))
 
 ## Provision the project
 
 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project`
 
-Idempotent: the first call creates the project + default database; later calls return the same connection info. Every call also **grants the caller the `admin` label** (merged, idempotent — see [Users](#users-role-assignment)).
+Idempotent: the first call creates the project + default database; later calls return the same connection info. Every call also **grants the caller the `admin` label** (merged, idempotent — [Users](#users-role-assignment)).
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
@@ -38,15 +38,15 @@ Response:
 | `databaseId` | string | Default database ID |
 | `endpoint` | string | Project API endpoint (for frontend direct connection) |
 
-No credentials are issued — the frontend connects as a guest, constrained by table permissions. For login, users, and role-based access, see [auth.md](auth.md) (recommended patterns).
+No credentials are issued — the frontend connects as a guest, constrained by table permissions. For login, users, and role-based access, [auth.md](auth.md) documents the recommended patterns.
 
-**Frontend SDK requirement**: use the Agentbase web SDK **major 24** (`npm install appwrite@^24`) — older majors do not provide the TablesDB API these docs use.
+**Frontend SDK requirement**: use the Agentbase web SDK **major 24** (`npm install appwrite@^24`), which provides the TablesDB API these docs use.
 
 ## Read connection info
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`
 
-Response: `projectId` / `databaseId` / `endpoint` (same fields as above, without `created`).
+Response: `projectId` / `databaseId` / `endpoint` (without `created`).
 
 ## Read database schema
 
@@ -56,7 +56,7 @@ Response:
 
 | Field | Type | Description |
 |---|---|---|
-| `mutationPolicy` | object | Capability boundary per resource (see below) |
+| `mutationPolicy` | object | Capability boundary per resource |
 | `mutationPolicy.tables` | string | `append-only` |
 | `mutationPolicy.columns` | string | `append-only` |
 | `mutationPolicy.indexes` | string | `create+delete` |
@@ -74,9 +74,9 @@ Returns up to 25 tables, most recently updated first; `total` is the full table 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `name` | body | string | Yes | Table name (≤ 64 chars); the table ID is derived from it (lowercased, non-alphanumerics → `_`) |
-| `columns` | body | `{key, type}[]` | No | Column definitions; types follow the Agentbase column catalog — `string` columns require `size` at creation (see [tables.md](tables.md)) |
-| `indexes` | body | object[] | No | Index definitions (same shape as the index endpoint below) |
-| `permissions` | body | string[] | No | Permission expressions `operation("role")` — format, roles table and auto-grants: see [auth.md](auth.md) |
+| `columns` | body | `{key, type}[]` | No | Column definitions; types follow the Agentbase column catalog — `string` columns require `size` at creation ([tables.md](tables.md)) |
+| `indexes` | body | object[] | No | Index definitions (same shape as the create-index request) |
+| `permissions` | body | string[] | No | Permission expressions `operation("role")` — format, roles table and auto-grants: [auth.md](auth.md) |
 
 Response: the created table object (same shape as a table in the schema response).
 
@@ -96,7 +96,7 @@ Response: the updated table object.
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
-| `permissions` | body | string[] | Yes | Permission expressions `operation("role")` (replaces the current one) — see [auth.md](auth.md) |
+| `permissions` | body | string[] | Yes | Permission expressions `operation("role")` (replaces the current one) — [auth.md](auth.md) |
 
 Response: the updated table object.
 
@@ -139,11 +139,11 @@ Response:
 | `total` | number | Total matching rows |
 | `rows` | object[] | Row data |
 
-Rows are **read-only through this management API** (see `mutationPolicy`); the frontend writes rows via the SDK under table permissions (RLS), and functions bypass RLS for privileged writes.
+Rows are **read-only through this management API** (`mutationPolicy`); the frontend writes rows via the SDK under table permissions (RLS), and functions bypass RLS for privileged writes.
 
 ## Users (role assignment)
 
-Role labels are granted through the management plane (control-plane operation, no app runtime logic involved). Admin rights come from the `admin` label; several users can hold it. `PUT /project` grants it to the provisioning caller (merged, idempotent), so a fresh project starts with one admin; other users start with no labels. Grant or revoke the label via the endpoint below. To act as an admin from the app (e.g. seeding the roles table), log in via the WeaveFox OAuth flow — see [auth.md](auth.md).
+Role labels are granted through the management plane (control-plane operation, no app runtime logic involved). Admin rights come from the `admin` label; several users can hold it. `PUT /project` grants it to the provisioning caller (merged, idempotent), so a fresh project starts with one admin; other users start with no labels. Grant or revoke the label via `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels`. To act as an admin from the app (e.g. seeding the roles table), log in via the WeaveFox OAuth flow — [auth.md](auth.md).
 
 ### List users
 
@@ -169,7 +169,7 @@ Response: `{ total, users: [{ id, name, email, labels, createdAt }] }`. OAuth-li
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
-| `userId` | path | string | Yes | Target user (e.g. from the frontend `account.get()` or the list above) |
+| `userId` | path | string | Yes | Target user (e.g. from the frontend `account.get()` or the users list) |
 | `add` | body | string[] | No* | Labels to grant (e.g. `["admin"]`) |
 | `remove` | body | string[] | No* | Labels to revoke |
 
@@ -188,7 +188,7 @@ Response: `{ total, logs: [{ event, mode, ip, actor, time }] }` — the user's a
 
 ## Quotas
 
-Caps for `projects` (per workspace) and `functions` (per project) are platform-managed; exceeding → 429. Current values: `GET /api/open/v1/cloud/quotas` (see [../index.md](../index.md)).
+Caps for `projects` (per workspace) and `functions` (per project) are platform-managed; exceeding → 429. Current values: `GET /api/open/v1/cloud/quotas` ([../index.md](../index.md)).
 
 ## Connection info
 

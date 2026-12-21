@@ -16,8 +16,8 @@ Send DingTalk robot messages in three message forms, either through a robot webh
 | `singleTitle` / `singleURL` | body | string | No | Single-button jump (`actionCard`) |
 | `atMobiles` | body | string[] | No | @-mention phone numbers (`text` / `markdown`) |
 | `isAtAll` | body | boolean | No | @-everyone (`text` / `markdown`) |
-| `webhookId` | body | string | No | Vault robot reference (see send modes) |
-| `webhook` | body | string | No | Proxy robot webhook (see send modes) |
+| `webhookId` | body | string | No | Vault robot reference (send-mode field) |
+| `webhook` | body | string | No | Proxy robot webhook (send-mode field) |
 | `secret` | body | string | No | Proxy robot signing secret |
 
 ## Text shortcut
@@ -54,7 +54,7 @@ Send DingTalk robot messages in three message forms, either through a robot webh
 | `picUrl` | body | string | No | Card image URL |
 | `messageUrl` | body | string | No | Click-through URL for the whole message block |
 
-All endpoints — unified and shortcuts — accept the send-mode fields `webhookId`, `webhook`, and `secret` (see below); shortcuts use the same semantics and response as the unified endpoint.
+All endpoints — unified and shortcuts — accept the send-mode fields `webhookId`, `webhook`, and `secret`; shortcuts use the same semantics and response as the unified endpoint.
 
 ## Two send modes
 
