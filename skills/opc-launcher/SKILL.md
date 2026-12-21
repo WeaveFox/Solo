@@ -35,7 +35,7 @@ description: >-
 
 - `references/<service>`: Per-service docs for each WeaveFox Cloud service, indexed from `index.md`.
 - `references/deploy.md`: WeaveFox Pages deployment guide (default hosting target).
-- `references/core/`: Shared rules — stack baseline, tech selection, env & secrets, local verification.
+- `references/core/`: Shared rules — stack baseline, tech selection, project binding, env & secrets, local verification.
 - `references/scenarios/`: Stack-agnostic engineering thinking for turning vague product requests into requirements — start with `index.md` (for example, permission control, public app + admin console).
 - `scripts/`: Helper scripts for environment checks and project scaffolding.
 
@@ -43,12 +43,16 @@ description: >-
 
 ### 1. Align Scope & Select Stack
 
-Before writing application code, read `references/scenarios/index.md` and read only the matching scenario doc.
+Before writing application code:
+
+1. **Project state**: check `launch.config.json` in the project root. If present, read `references/core/project-binding.md` and reuse the bound app / backend / functions; continue iterating instead of creating a new app. If missing, treat the project as new.
+2. **Scenario**: read `references/scenarios/index.md` and read only the matching scenario doc.
 
 Clarify only product-level essentials in plain language:
 
 1. **Product & Scenario**: What the product does, who uses it, and whether it needs accounts, persistent data, payments, or admin operations.
 2. **Explicit preferences**: Honor any stack, hosting, or provider choice the user already stated.
+3. **Management key (when needed)**: If the build will create an app, enable cloud services, or deploy, check `WEAVEFOX_MANAGEMENT_KEY` now. If it is missing, request it in one step (`https://www.weavefox.cn/open` → API Keys) and wait for the user before writing application code.
 
 Do not ask the user to choose frameworks, hosting, databases, or deployment modes. Use `references/core/tech-selection.md` to infer the stack from their needs; default to **WeaveFox Cloud + WeaveFox Pages** with a static frontend (Vite by default; Next.js static export when SEO is required). State the choice in one sentence and let them override.
 
@@ -57,13 +61,13 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 ### 2. Build & Integrate Cloud Services
 
 1. Scaffold the project per `references/core/stack-baseline.md` (framework mode, directory layout, build-time red lines) and `references/core/env-and-secrets.md` (env naming & `.env.example` hygiene).
-2. When a feature requires cloud services (database, auth, storage, AI, maps, email, notifications, etc.):
+2. For a new project, write the generated project binding to `launch.config.json` per `references/core/project-binding.md` after app / service provisioning; for an existing project, reuse the existing binding. Frontend and scripts read it directly.
+3. For any backend or cloud-service work, read `references/index.md` first to find the relevant service, then read only the needed service documentation:
 
-- On WeaveFox Cloud, read `references/index.md` first to find the exact service entry.
 - For a single-doc service, read only that `references/<service>` doc.
-- For a multi-doc service, read its `overview.md` first, then read only the specific setup or troubleshooting document needed.
+- For a multi-doc service, read its `overview.md` first, then read only the specific setup, update, or troubleshooting document needed.
 
-3. Keep environment variable names consistent across local and target environments, and never hardcode secrets.
+4. Keep environment variable names consistent across local and target environments, and never hardcode secrets.
 
 ### 3. Verify Locally
 
@@ -82,5 +86,6 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 ## Context Loading Rules
 
 - Never load all files under `references/scenarios/` or all WeaveFox service docs at once.
+- Read `references/core/project-binding.md` when `launch.config.json` exists or before creating a new app.
 - For pure UI or local logic changes, skip `references/deploy.md`.
 - For re-deploying an existing app, jump straight to **4. Deploy to Pages / Hosting** and read only the matching deployment guide.

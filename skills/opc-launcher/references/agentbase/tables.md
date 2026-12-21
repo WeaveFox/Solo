@@ -21,7 +21,6 @@ Design reference for tables created through the management API (endpoint shapes 
 | `email` | | Validated email format |
 | `ip` | | Validated IP address |
 | `url` | | Validated URL |
-| `enum` | `elements: []` | Closed value set |
 | `relationship` | `relatedTableId`, `relationType` (default `oneToOne`), `twoWay`, `twoWayKey`, `onDelete` (default `cascade`) | Cross-table relation |
 
 - Any column accepts `array: true` (array-of-type column) and `default`.
