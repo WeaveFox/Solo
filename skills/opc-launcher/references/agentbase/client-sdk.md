@@ -2,9 +2,9 @@
 
 The frontend talks to the BaaS project directly with the web SDK (**major 24**, `npm install appwrite@^24`): connection info (`endpoint` / `projectId` / `databaseId`) comes from `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`. Row operations are governed by table permissions (RLS) and the caller's session — frontend CRUD is the primary write path; privileged logic belongs in functions ([functions.md](functions.md)).
 
-> **SDK version constraint (hard rule)**: client code **must** use web SDK **major 24** (`npm install appwrite@^24`) — older majors do not provide the TablesDB API used throughout these docs; other majors are not supported. Write data access code exactly as shown in the examples below.
+> **SDK version constraint (hard rule)**: client code **must** use web SDK **major 24** (`npm install appwrite@^24`), which provides the TablesDB API used throughout these docs. Write data access code exactly as shown in the examples.
 
-All methods below use the **object-parameter style** (`{ key: value }`); positional parameters are deprecated in the SDK.
+All SDK methods use the **object-parameter style** (`{ key: value }`).
 
 ## Setup
 

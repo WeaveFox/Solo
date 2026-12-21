@@ -4,45 +4,64 @@ description: >-
   OPC Launcher (OPC 启动器) — the end-to-end "Frontend-as-Fullstack" launch engine for
   solo founders and One-Person Companies (OPCs / 一人公司 / 独立开发者). Takes web products
   from zero to live production without standalone backend overhead: covering scope alignment,
-  scenario blueprints, cloud service integration (WeaveFox Cloud), local verification gates,
-  and one-click Pages/hosting launch across WeaveFox Cloud, Cloudflare, Vercel, and Netlify.
-  Use whenever launching, building, or shipping a web product end-to-end for an OPC, wiring up
-  cloud capabilities, or deploying to Pages/hosting.
+  scenario guidance, WeaveFox Cloud service integration (the default stack), local verification
+  gates, and one-click Pages launch on WeaveFox Pages. Use whenever launching, building, or shipping a web product
+  end-to-end for an OPC, wiring up cloud capabilities, or deploying to Pages/hosting.
 ---
 
 # OPC Launcher
 
-**OPC Launcher（OPC 启动器）** is the end-to-end launch engine for One-Person Companies (OPCs) — built to take a solo founder's idea from initial scaffolding to cloud integration, local verification, and live production deployment through a single, low-friction "Frontend-as-Fullstack" workflow. Load only the reference files required by the current task; never preload entire directories.
+**OPC Launcher（OPC 启动器）** is the end-to-end launch engine for One-Person Companies (OPCs) — built to take a solo founder's idea from initial scaffolding to cloud integration, local verification, and live production deployment through a single, low-friction "Frontend-as-Fullstack" workflow. WeaveFox Cloud is the default stack. Load only the reference files required by the current task; never preload entire directories.
+
+## Working with non-technical users
+
+- Use plain product language; avoid engineering jargon such as RLS, SSR, idempotency, or environment variables.
+- Translate technical terms into business language: permissions → who can see/change, deploy → publish/launch, environment variables → configuration, quotas → usage limits.
+- If the user already has a project, inspect and reuse it; do not scaffold from scratch; add only the missing capabilities.
+- When the user's idea is vague, propose a small MVP (one core flow plus the necessary pages) and proceed; do not ask about features they did not mention.
+- Ask at most 1–2 business questions per stage. When the user cannot answer, choose the safe default and explain the effect briefly.
+- Do not ask whether they need obvious basics (permissions, admin console, user management); include the safe baseline and mention it.
+- Do not present framework, hosting, or provider menus. Choose the default for their needs and let them override if they care.
+- Before enabling metered services (AI, storage, email, notifications), tell the user the current usage limit or budget cap in one sentence.
+- When a requested capability is unavailable, state the limitation plainly and offer the simplest viable alternative.
+- When something fails, tell the user what failed and exactly what they need to do next; do not dump raw error codes or stack traces.
+- Before a multi-step operation (create app, enable services, deploy), summarize the plan in 2–3 plain sentences; proceed automatically unless user action or confirmation is required.
+- Give a one-sentence plain-language progress update at each stage: what is happening and what comes next; do not expose internal files, commands, or parameters.
+- For management operations, read the management key from the `WEAVEFOX_MANAGEMENT_KEY` environment variable. If it is missing, tell the user in one step: open `https://www.weavefox.cn/open` → API Keys, create a key, copy it, and paste it back in the conversation. Use it only for the current session; never write it into the project or commit it.
+- When external setup is required (app creation, secret), give one concrete action and link, then wait for the user.
+- Finish with the live URL and plain-language next steps: admin entry, how to grant admin, and where to manage users/content.
 
 ## Directory Structure
 
-- `references/core/`: Shared rules, four files — `stack-baseline.md` (frontend-as-fullstack stack modes + hard build rules), `tech-selection.md` (Stage 1 tech selection: frontend stack, backend services, hosting target), `env-and-secrets.md` (client/server env isolation & hygiene), `verification-rules.md` (Stage 3 mandatory local checks).
-- `references/scenarios/`: Scenario-specific best practices (for example: landing/tool sites, SaaS/membership, content/directory).
-- `references/cloud/weavefox/`: WeaveFox Cloud documentation for 20+ services (Plan A). Start with `references/cloud/weavefox/index.md`, then read either a single `<service>.md` file or files inside `<service>/` (e.g. `overview.md`, `functions.md`, `auth.md`).
-- `references/cloud/cloudflare.md` / `vercel.md`: Plan B backend services on Cloudflare/Vercel (single-doc; currently placeholders — outline only).
-- `references/deploy/`: Pages and hosting deployment guides for target platforms.
-- `scripts/`: Deterministic helper scripts for environment checks and project scaffolding.
+- `references/<service>`: Per-service docs for each WeaveFox Cloud service, indexed from `index.md`.
+- `references/deploy.md`: WeaveFox Pages deployment guide (default hosting target).
+- `references/core/`: Shared rules — stack baseline, tech selection, env & secrets, local verification.
+- `references/scenarios/`: Stack-agnostic engineering thinking for turning vague product requests into requirements — start with `index.md` (for example, permission control, public app + admin console).
+- `scripts/`: Helper scripts for environment checks and project scaffolding.
 
 ## Workflow Gates
 
 ### 1. Align Scope & Select Stack
 
-Before writing application code, clarify or confirm the essentials concisely:
+Before writing application code, read `references/scenarios/index.md` and read only the matching scenario doc.
 
-1. **Product & Scenario**: Core features, target users, and whether accounts, persistent storage, or payments are required.
-2. **Tech Selection**: Apply `references/core/tech-selection.md` to lock three dimensions from the user's stated needs — frontend stack (framework & mode; hard rules in `stack-baseline.md`), backend services (Plan A WeaveFox Cloud / Plan B Cloudflare-Vercel / none), and hosting target (WeaveFox Pages / Cloudflare Pages / Vercel / Netlify). Honor an explicit user choice immediately; if the user states no special requirements and no stack preference, the default is the WeaveFox line (see the doc's default rule) — state the rationale in one sentence and let the user override.
+Clarify only product-level essentials in plain language:
 
-Read `references/core/stack-baseline.md` for the framework mode decision (Vite static vs. Next.js export/SSR), then read **only the single matching file** under `references/scenarios/` for the chosen scenario.
+1. **Product & Scenario**: What the product does, who uses it, and whether it needs accounts, persistent data, payments, or admin operations.
+2. **Explicit preferences**: Honor any stack, hosting, or provider choice the user already stated.
+
+Do not ask the user to choose frameworks, hosting, databases, or deployment modes. Use `references/core/tech-selection.md` to infer the stack from their needs; default to **WeaveFox Cloud + WeaveFox Pages** with a static frontend (Vite by default; Next.js static export when SEO is required). State the choice in one sentence and let them override.
+
+Read `references/core/stack-baseline.md` for the framework mode decision (Vite static vs. Next.js static export).
 
 ### 2. Build & Integrate Cloud Services
 
 1. Scaffold the project per `references/core/stack-baseline.md` (framework mode, directory layout, build-time red lines) and `references/core/env-and-secrets.md` (env naming & `.env.example` hygiene).
-2. When a feature requires cloud services (database, auth, storage, AI, queues, etc.):
+2. When a feature requires cloud services (database, auth, storage, AI, maps, email, notifications, etc.):
 
-- On WeaveFox Cloud, read `references/cloud/weavefox/index.md` first to find the exact service entry.
-- For a single-doc service, read only that `<service>.md`.
-- For a multi-doc service, read `overview.md` first, then read only the specific setup or troubleshooting document needed.
-- On Cloudflare/Vercel backend services (Plan B hybrid: frontend deploys to any Pages target + backend on that platform), read `references/cloud/cloudflare.md` or `vercel.md`; both are placeholders — surface that limitation honestly instead of guessing capabilities.
+- On WeaveFox Cloud, read `references/index.md` first to find the exact service entry.
+- For a single-doc service, read only that `references/<service>` doc.
+- For a multi-doc service, read its `overview.md` first, then read only the specific setup or troubleshooting document needed.
 
 3. Keep environment variable names consistent across local and target environments, and never hardcode secrets.
 
@@ -55,12 +74,13 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 ### 4. Deploy to Pages / Hosting
 
 1. Run the pre-deploy sync checklist in `references/core/env-and-secrets.md` (§3): `.env.example` ↔ code ↔ platform env values aligned, and no secrets in the static build output.
-2. Read **only the deployment guide** for the selected target platform under `references/deploy/`.
+2. Read the deployment guide: `references/deploy.md` (WeaveFox Pages).
 3. Configure required environment variables, build commands, and output settings for the Pages/hosting target.
 4. Execute the deployment workflow and report the live URL or exact blocking error from real command output.
+5. Hand off in plain language: live URL, admin entry (if applicable), how to grant admin, and where to manage users/content.
 
 ## Context Loading Rules
 
-- Never load all files under `references/scenarios/`, `references/cloud/weavefox/`, or `references/deploy/` at once.
-- For pure UI or local logic changes, skip `references/deploy/`.
+- Never load all files under `references/scenarios/` or all WeaveFox service docs at once.
+- For pure UI or local logic changes, skip `references/deploy.md`.
 - For re-deploying an existing app, jump straight to **4. Deploy to Pages / Hosting** and read only the matching deployment guide.

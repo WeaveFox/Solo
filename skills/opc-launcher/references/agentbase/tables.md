@@ -40,7 +40,7 @@ Design reference for tables created through the management API (endpoint shapes 
 
 ## Permissions
 
-Expressions use the `operation("role")` format — `operation` ∈ `read` / `create` / `update` / `delete`, `role` ∈ `users` (logged-in) / `guests` / `any` / `label:<roleKey>` (validated against the roles table, see [auth.md](auth.md)):
+Expressions use the `operation("role")` format — `operation` ∈ `read` / `create` / `update` / `delete`, `role` ∈ `users` (logged-in) / `guests` / `any` / `label:<roleKey>` (validated against the roles table; [auth.md](auth.md)):
 
 | Expression | Meaning |
 |---|---|
@@ -100,7 +100,7 @@ await tablesDB.createRow({
 
 ## Roles table
 
-If you use `label:` roles, create the `roles` table and grant client roles **read only** — role definitions are not end-user data (seeding and management: see [auth.md](auth.md)).
+If you use `label:` roles, create the `roles` table and grant client roles **read only** — role definitions are not end-user data (seeding and management: [auth.md](auth.md)).
 
 ## Management-channel row access
 

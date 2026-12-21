@@ -17,7 +17,7 @@ const tips = await amap.tips({ keywords: '西湖', city: '杭州' });
 const routes = await amap.route('transit', { origin: '120.155,30.274', destination: '120.149,30.246', city: '杭州' });
 ```
 
-Methods: `geocode`, `regeocode`, `searchPoi`, `searchPoiAround`, `route(mode, …)`, `district`, `weather`, `tips`. Each method returns the normalized payload directly (arrays for list-like actions, objects for single-result actions). `route('transit', …)` requires `city`. HTTP failures throw `CloudError` with `status` and the platform `code` when present. For the full parameter tables use the raw contract below.
+Methods: `geocode`, `regeocode`, `searchPoi`, `searchPoiAround`, `route(mode, …)`, `district`, `weather`, `tips`. Each method returns the normalized payload directly (arrays for list-like actions, objects for single-result actions). `route('transit', …)` requires `city`. HTTP failures throw `CloudError` with `status` and the platform `code` when present. For the full parameter tables use the raw HTTP contract.
 
 ## Actions
 
@@ -48,7 +48,7 @@ Coordinates → address.
 |---|---|---|---|---|
 | `location` | query | string | Yes | `lng,lat` |
 | `extensions` | query | string | No | `base` \| `all` |
-| `radius` / `poitype` / `roadlevel` / `homeorcorp` | query | string | No | See AMap docs |
+| `radius` / `poitype` / `roadlevel` / `homeorcorp` | query | string | No | Per AMap docs |
 
 Response: `{ formattedAddress, addressComponent: { province, city, citycode, district, adcode, township, towncode, neighborhood?, building?, streetNumber? } }`.
 
@@ -57,7 +57,7 @@ Response: `{ formattedAddress, addressComponent: { province, city, citycode, dis
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `keywords` | query | string | Yes | Search keywords |
-| `city` / `citylimit` / `types` / `location` / `radius` / `pageSize` / `pageNum` / `extensions` | query | string | No | See AMap docs |
+| `city` / `citylimit` / `types` / `location` / `radius` / `pageSize` / `pageNum` / `extensions` | query | string | No | Per AMap docs |
 
 Response: array of POI items:
 
@@ -74,7 +74,7 @@ Response: array of POI items:
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `location` | query | string | Yes | Center `lng,lat` |
-| `keywords` / `types` / `radius` / `sortrule` / `pageSize` / `pageNum` / `extensions` | query | string | No | See AMap docs |
+| `keywords` / `types` / `radius` / `sortrule` / `pageSize` / `pageNum` / `extensions` | query | string | No | Per AMap docs |
 
 Response: same POI item array as keyword search.
 
@@ -85,7 +85,7 @@ Response: same POI item array as keyword search.
 | `origin` | query | string | Yes | Start `lng,lat` |
 | `destination` | query | string | Yes | End `lng,lat` |
 | `city` | query | string | transit only | City (transit route requires it) |
-| others | query | string | No | Per-action options, see AMap docs — driving: `waypoints` / `strategy` / `avoidpolygons` / `avoidroad` / `originid` / `destinationid` / `destinationtype` / `province` / `number` / `cartype` / `ferry` / `roadaggregation` / `nosteps` / `extensions`; walking: `origin_id` / `destination_id`; bicycling: none; transit: `strategy` / `nightflag` / `date` / `time` / `cityd` / `extensions` |
+| others | query | string | No | Per-action options (AMap docs) — driving: `waypoints` / `strategy` / `avoidpolygons` / `avoidroad` / `originid` / `destinationid` / `destinationtype` / `province` / `number` / `cartype` / `ferry` / `roadaggregation` / `nosteps` / `extensions`; walking: `origin_id` / `destination_id`; bicycling: none; transit: `strategy` / `nightflag` / `date` / `time` / `cityd` / `extensions` |
 
 Response:
 
@@ -97,7 +97,7 @@ Response:
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `keywords` | query | string | Yes | District name/adcode |
-| `subdistrict` / `extensions` / `filter` / `page` / `offset` | query | string | No | See AMap docs |
+| `subdistrict` / `extensions` / `filter` / `page` / `offset` | query | string | No | Per AMap docs |
 
 Response: array of districts `{ adcode, name, center, level, citycode, polyline?, districts }` (nested `districts` when `subdistrict > 0`).
 
@@ -115,7 +115,7 @@ Response: `{ city, adcode, province, weather, temperature, windDirection, windPo
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `keywords` | query | string | Yes | Input hint keywords |
-| `city` / `citylimit` / `datatype` / `type` / `location` | query | string | No | See AMap docs |
+| `city` / `citylimit` / `datatype` / `type` / `location` | query | string | No | Per AMap docs |
 
 Response: array of tips `{ keywords, address, location, adcode, city, district, typecode }`.
 

@@ -1,10 +1,10 @@
-# Deploy target: WeaveFox Pages
+# Deploy: WeaveFox Pages
 
-Publish frontend build artifacts as a publicly accessible app. Hosting, versioning and access control are managed by WeaveFox — no servers or domains to buy.
+Publish frontend build artifacts as a publicly accessible app. Hosting, versioning and access control are managed by WeaveFox — no servers or domains to buy. This is the default deploy target paired with WeaveFox Cloud services ([index.md](index.md)).
 
 - Base URL: `https://www.weavefox.cn/api/open/v1`
-- Auth: management key (Bearer — create at `https://www.weavefox.cn/open` → `/vault/open/api-keys`); the upload step uses a short-lived token
-- Prerequisite: the app already exists (Pages app; created via the MCP tool `create_app` or the platform)
+- Auth: management key (Bearer — from `WEAVEFOX_MANAGEMENT_KEY` or pasted by the user in the conversation; create at `https://www.weavefox.cn/open` → `/vault/open/api-keys`); the upload step uses a short-lived token
+- Prerequisite: a Pages app; create and configure it via the App management section in [index.md](index.md#app-management) (or the MCP tool `create_app` / platform)
 - Response format: success `{ "code": 0, "data": ... }`, failure `{ "code": number, "message": string }`
 
 ## Workflow
@@ -122,10 +122,10 @@ GitHub Action: `weavefox/pages` (repo `https://github.com/weavefox/pages`) — r
 
 ## Preview & rollback
 
-- Versions are permanent once created; `deploy` switches the live version = natural rollback (redeploy an old version number)
-- Preview domain shape: `https://{publicId}.app.weavefox.cn`
+- Versions are permanent once created; `deploy` switches the live version = natural rollback (redeploy an existing version number)
+- Live URL shape: `https://{publicId}.app.weavefox.cn`; preview URL shape: `https://{publicId}.preview.weavefox.cn`
 
 ## Combination with service plans
 
-- This deploy target is orthogonal to **any** service plan: artifacts backed by WeaveFox cloud services (`references/cloud/weavefox/index.md`) or community providers can both be deployed here
-- Recommended order for the full WeaveFox loop: deploy the frontend first → enable agentbase on the platform → provision the project/tables/functions (backend) → frontend calls the functions
+- This deploy target pairs with WeaveFox Cloud services ([index.md](index.md))
+- Recommended order for the full WeaveFox loop: create and configure the Pages app (name / description / `publicId`) → enable the WeaveFox Cloud services needed by the product → build and deploy the frontend → call enabled services from agentbase cloud functions using the injected `WEAVEFOX_API_KEY`

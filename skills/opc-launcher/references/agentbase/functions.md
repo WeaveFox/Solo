@@ -2,7 +2,7 @@
 
 All endpoints are management-plane under `/api/open/v1/cloud/apps/{publicId}/agentbase/*` (management key). Project provisioning is in [overview.md](overview.md).
 
-Deploy / update / delete here are **development-time tooling**; generated app code executes functions via the web SDK `functions.createExecution()` — see [Frontend call chain](#frontend-call-chain).
+Deploy / update / delete here are **development-time tooling**; generated app code executes functions via the web SDK `functions.createExecution()` — [Frontend call chain](#frontend-call-chain).
 
 ## List functions
 
@@ -44,7 +44,7 @@ Function permissions are **granted by the platform by default** — no configura
 
 `rows.read` / `rows.write` / `documents.read` / `documents.write` / `users.read` / `users.write`
 
-- `documents.*` is the legacy-endpoint alias of `rows.*` (same data; both granted so either API style works)
+- `documents.*` is an alias of `rows.*` (same data; both granted so either API style works)
 - Deliberately **excluded**: structure changes (tables / columns / indexes) and storage
 - The deploy API accepts **no** scope configuration; the response's `scopes` field echoes the fixed grant
 
@@ -64,7 +64,40 @@ Response:
 - `ready` — build finished before the deploy call returned (typical for warm redeploys)
 - `waiting` / `processing` / `building` — deploy **accepted**, build still running: **poll `GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions`** until `ready` before executing. Cold builds (first deploy, dependency install) usually take longer — treat a non-`ready` response as "poll later", never as failure
 - a genuinely failed build (code bug) → HTTP 500 error
-- **Executions run against the function's active deployment** — while the new build is `waiting`/`processing`/`building`, executions still hit the previous code; wait for `ready` before re-verifying changes
+- **Executions run against the function's active deployment** — while the new build is `waiting`/`processing`/`building`, executions still hit the active deployment's code; wait for `ready` before re-verifying changes
+
+## Modify deployed code
+
+The API never returns uploaded function code, dependencies, or deployed config — `GET .../functions` exposes metadata only and deployment history exposes build metadata only. Keep each function as a self-contained directory in the project repo:
+
+```text
+src/functions/<name>/
+├── index.js        # single ESM entry: export default async ({ req, res, log, error }) => {}
+├── package.json    # function dependencies (npm packages)
+└── function.json   # deploy config: timeout, execute, envVars, secretVarNames
+```
+
+`function.json` example:
+
+```json
+{
+  "name": "api",
+  "timeout": 30,
+  "execute": "any",
+  "envVars": { "API_BASE_URL": "https://api.example.com" },
+  "secretVarNames": ["OPENAI_API_KEY"]
+}
+```
+
+`function.json` stores config only — never put secret values in it; `secretVarNames` lists app-secret names, `envVars` is for non-sensitive values.
+
+To change deployed code:
+
+1. Edit `index.js` (and `package.json` if dependencies change).
+2. Call `POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions` with the **same `name`**, the full `code` from `index.js`, the `dependencies` map from `package.json`, and the config from `function.json`. An exact same-name deploy updates the existing function (`isNew: false`, does not consume new-function quota); a name differing only by case is rejected (400). Always send the full dependency map — omitting it builds the function without those packages.
+3. Poll `GET .../functions` until `latestDeploymentStatus` is `ready`. Until then executions still hit the active deployment.
+4. For config-only changes, update `function.json` and use `PUT .../functions/{functionId}`; changing `envVars` or `secretVarNames` triggers a redeploy of the current code.
+5. To roll back, activate an existing deployment ([Deployment history and rollback](#deployment-history-and-rollback)).
 
 ## Update function configuration
 
@@ -145,22 +178,22 @@ Newest first. Response: `{ total, deployments: [{ id, status, activate, entrypoi
 
 `POST /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}/deployments/{deploymentId}/activate`
 
-Switches the live code to that deployment (rollback = activate an older one); no new deployment is created. Response: `{ functionId, activeDeploymentId, latestDeploymentStatus }`.
+Switches the live code to that deployment (rollback = activate an existing deployment); no new deployment is created. Response: `{ functionId, activeDeploymentId, latestDeploymentStatus }`.
 
 Rollback scope and limits:
 
 - **Code only** — environment variables are not rolled back by activation
-- Retention of old deployments is platform-defined — treat the rollback window as finite and keep the source in your own control if you need to go back further than the platform keeps
+- Deployment retention is platform-defined and finite; keep the source in your own control.
 
 ## Deployment essentials
 
 - `dependencies` accepts npm-registry packages only
 - The platform injects automatically: `APPWRITE_ENDPOINT` / `APPWRITE_PROJECT_ID` / `APPWRITE_DATABASE_ID`, plus **`WEAVEFOX_API_KEY` (service key)** — the function uses it to call other cloud services (llm / oss / mail / amap / dingtalk-notify ...); this is the only delivery path for the service key
-- Functions automatically get a fixed whitelist of database/user read-write permissions: rows / documents / **users** read+write (never structure changes or storage) — the basis for user-management and data-writing functions, see [auth.md](auth.md) Pattern 3
+- Functions automatically get a fixed whitelist of database/user read-write permissions: rows / documents / **users** read+write (never structure changes or storage) — the basis for user-management and data-writing functions, [auth.md](auth.md) Pattern 3
 
 ## Security
 
-**Code is scanned before every deploy** — flagged code is rejected with an error listing line numbers, the original code, and fix suggestions. Do not attempt to bypass the scan by rewriting flagged patterns via string concatenation or obfuscation (alias indirection is detected too). Rejected patterns:
+**Code is scanned before every deploy** — flagged code is rejected with an error listing line numbers, the flagged code, and fix suggestions. Do not attempt to bypass the scan by rewriting flagged patterns via string concatenation or obfuscation (alias indirection is detected too). Rejected patterns:
 
 - **Dynamic code execution**: `eval()` / `new Function()` / `process.binding()` — direct calls, unshadowed globals, and one-hop variable aliases (`const e = eval; e(...)`)
 - **Restricted Node modules**: `fs`, `fs/promises`, `fs-extra`, `child_process`, `worker_threads`, `vm`
@@ -196,7 +229,7 @@ The entry receives `{ req, res, log, error }`:
 
 ## Multi-endpoint functions (Hono)
 
-One function serving several routes: use **Hono** (industry-standard Fetch-API router) instead of a hand-written `switch` on the path. Add `"hono": "^4"` to `dependencies` and use the adapter shim below.
+One function serving several routes: use **Hono** (industry-standard Fetch-API router) instead of a hand-written `switch` on the path. Add `"hono": "^4"` to `dependencies` and use the adapter shim.
 
 ```js
 import { Hono } from 'hono';
@@ -234,7 +267,7 @@ export default async (context) => {
 Deploy declaration (required — the scaffold only preinstalls `node-appwrite@23.1.0` (exact pin), it does **not** bundle `hono`):
 
 ```json
-{ "name": "api", "dependencies": { "hono": "^4" }, "code": "<the code above>", "timeout": 30, "execute": "any" }
+{ "name": "api", "dependencies": { "hono": "^4" }, "code": "<index.js source>", "timeout": 30, "execute": "any" }
 ```
 
 Hono adapter behaviors:
@@ -252,13 +285,13 @@ Hono adapter behaviors:
 | Proxy AI / third-party APIs | Call the upstream with the key injected via `secretVarNames` — the key never reaches the frontend |
 | CORS / cross-origin | Target API without CORS support → call it server-side from the function |
 | Server-side data processing | Aggregations, callback persistence, cross-user writes that RLS forbids the frontend — the fixed scope grant covers rows / documents / users |
-| User management / admin routes | `Users` API behind an `admin` label gate — see [auth.md](auth.md) Pattern 3 |
+| User management / admin routes | `Users` API behind an `admin` label gate — [auth.md](auth.md) Pattern 3 |
 
 ## Quotas
 
-Functions per project (`functions`): resource-count quota; exceeded → 429 (delete functions and retry). Current cap: query `GET /api/open/v1/cloud/quotas` (see [../index.md](../index.md)).
+Functions per project (`functions`): resource-count quota; exceeded → 429 (delete functions and retry). Current cap: query `GET /api/open/v1/cloud/quotas` ([../index.md](../index.md)).
 
 ## Frontend call chain
 
-- **Frontend → function**: the static Pages artifact (holds no keys) executes functions with the web SDK `functions.createExecution()` — access gated by the function's `execute` permission. **Param names differ between the two channels**: the web SDK object param for the path is **`xpath`** (`{ functionId, xpath, method (default `POST`), body, headers }`), while the management-plane execution param above is **`path`** — passing `path` to the web SDK is silently ignored and every execution lands on `/`. Query params go inside `xpath`
+- **Frontend → function**: the static Pages artifact (holds no keys) executes functions with the web SDK `functions.createExecution()` — access gated by the function's `execute` permission. **Param names differ between the two channels**: the web SDK object param for the path is **`xpath`** (`{ functionId, xpath, method (default `POST`), body, headers }`), while the management-plane execution param is **`path`** — passing `path` to the web SDK is silently ignored and every execution lands on `/`. Query params go inside `xpath`
 - **Function → cloud services**: `fetch('https://www.weavefox.cn/api/v1/cloud/…', { headers: { Authorization: 'Bearer ' + process.env.WEAVEFOX_API_KEY } })` — per-service endpoints in [index.md](../index.md)

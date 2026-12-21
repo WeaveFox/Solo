@@ -1,0 +1,70 @@
+# Scenario: Payments and orders
+
+## What the user says
+
+- "Let users pay for this."
+- "Create an order and mark it paid after payment."
+- "I want to sell a subscription / one-time product."
+
+Payment is the highest-risk flow in a small product. A single missed notification or duplicate notification can cause wrong access or lost money.
+
+## What this really is
+
+Payments are a state machine, not a button:
+
+- An order is created with a price snapshot and unique order number.
+- The user is sent to the payment provider; the payment result arrives later.
+- The same notification may arrive multiple times, out of order, or late.
+- Access is granted only after the payment is confirmed and recorded once.
+- Refunds, cancellations, and disputes change the order state and the granted access.
+
+The product must never trust the browser saying "payment succeeded".
+
+## Questions to confirm in plain language
+
+- What is being sold: one-time purchase, subscription, credits, or a paid service?
+- What does the buyer receive after payment, and for how long?
+- What happens if payment fails, is cancelled, is duplicated, or is refunded?
+- Can an order be retried? Should the user be able to see order history?
+- Who handles refunds or manual corrections?
+
+Defaults: create the order before payment; confirm the payment result with the payment provider, never from the browser alone; grant access once; keep an order history; make refund/cancel an explicit state change.
+
+## What the agent should default to
+
+- Create the order with the price recorded on the backend; never trust the amount from the browser.
+- Use a unique order number so repeated clicks do not create duplicate orders.
+- Confirm that the payment result really comes from the payment provider; if the result is unclear, ask the provider for the current status.
+- Repeated payment notifications must not grant access twice or charge twice.
+- Only mark an order paid after the payment provider confirms it; never trust the browser redirect alone.
+- Grant access based on the order state, and revoke or expire access on refund/cancel when required.
+- Store the payment provider reference so a paid order can be traced.
+- Record order status changes (created, paid, failed, cancelled, refunded) with time and reason.
+
+## Common traps
+
+- Trusting the browser's "payment success" page.
+- Amount or product price accepted from the client.
+- Duplicate payment notifications grant access twice or create duplicate orders.
+- Payment notification is missed because the request timed out, with no way to find it later.
+- No way to see order history or resolve a "paid but no access" case.
+- Refund changes the payment provider but not the product access.
+- Marking an order paid before provider verification.
+
+## Minimum conceptual model
+
+- **Order**: id, user, product, amount snapshot, status, provider reference, timestamps.
+- **Status flow**: pending → paid → fulfilled; pending → failed / cancelled; paid → refunded.
+- **Payment result**: confirmed from the payment provider; duplicate notifications ignored.
+- **Entitlement**: what the user can use after payment; derived from order status.
+- **Order record**: status changes and manual corrections recorded.
+
+## Done when
+
+- Prices come from the backend; changing the browser amount has no effect.
+- A paid order can be confirmed from the payment provider.
+- Repeated payment notifications do not create duplicate payments or duplicate access.
+- A "paid but not granted" case can be detected and resolved from the order record.
+- Refund/cancel updates the order and the user's access consistently.
+- The user can view their own orders, and cannot view another user's orders.
+- Failed or cancelled payments do not grant access.

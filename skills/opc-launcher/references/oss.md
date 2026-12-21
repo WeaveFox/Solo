@@ -1,6 +1,6 @@
 # oss — object storage
 
-Store, list, and delete files. Data-plane calls (`/api/v1/cloud/oss/*`) use `Authorization: Bearer <service key>`; console calls (`/api/open/v1/cloud/oss/files`) use a management key with `mcp:apps:read`. Errors use the unified error shape (see [index.md](index.md)).
+Store, list, and delete files. Data-plane calls (`/api/v1/cloud/oss/*`) use `Authorization: Bearer <service key>`; console calls (`/api/open/v1/cloud/oss/files`) use a management key with `mcp:apps:read`. Error shape: [index.md](index.md).
 
 Split by intent, not by resource: the **data plane owns content writes** (upload, delete — the app manages its own files); the **management plane is read-only analysis** (list, for audit and usage reconciliation).
 
@@ -20,7 +20,7 @@ const { files, total } = await oss.list({ limit: 20, offset: 0 });
 await oss.remove(uploaded.id);
 ```
 
-Failed HTTP requests throw `CloudError` with `status` and the platform `code` when present. Use the raw contract below if the SDK is unavailable.
+Failed HTTP requests throw `CloudError` with `status` and the platform `code` when present. Use the raw HTTP contract if the SDK is unavailable.
 
 ## Upload a file
 
@@ -51,7 +51,7 @@ Response:
 | `url` | string | Public read URL |
 | `size` | number | Size in bytes |
 | `mime` | string \| null | MIME type |
-| `name` | string \| null | Original file name |
+| `name` | string \| null | File name |
 | `createdAt` | string | Upload time (ISO 8601) |
 
 ## List files
@@ -71,7 +71,7 @@ Response:
 
 | Field | Type | Description |
 |---|---|---|
-| `files` | File object[] | File list, each as the file object above |
+| `files` | File object[] | File list, each with the file object fields |
 | `total` | number | Total file count |
 | `limit` | number | Echo of the requested limit |
 | `offset` | number | Echo of the requested offset |

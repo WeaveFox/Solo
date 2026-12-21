@@ -22,4 +22,4 @@ Run these checks in order before touching deployment commands:
 ## Anti-Hallucination & Reporting Rules
 - **No Unverified Claims**: Do not state "build passed", "verified", or "deployed" unless you executed the command in this session and observed a successful exit code or live URL.
 - **Surface Failures Directly**: If a check or deployment fails, report the exact failing step and root error message, fix it, and re-verify.
-- **Final Delivery Handoff**: Only declare completion after providing the verified live URL (or exact blocker if platform credentials are awaiting user input) plus any required production environment variables.
+- **Final Delivery Handoff**: Only declare completion after providing the verified live URL (or exact blocker if platform credentials are awaiting user input) plus any required production environment variables. Include plain-language next steps: admin entry, how to grant admin, and where to manage users/content when relevant.
