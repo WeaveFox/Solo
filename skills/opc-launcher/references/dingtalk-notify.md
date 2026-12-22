@@ -78,7 +78,7 @@ All endpoints — unified and shortcuts — accept the send-mode fields `webhook
 - Invalid `webhook` address → 400
 - Vault mode with no configured webhook → 400
 - Content violates policy → 400 `content_filtered`
-- Upstream `errcode != 0` → 500 (upstream `errmsg` passed through)
+- Upstream `errcode != 0` → 502 (upstream `errmsg` passed through); upstream timeout → 504
 
 ## Scenarios
 

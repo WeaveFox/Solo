@@ -48,7 +48,7 @@ Responses never include a model identifier.
 - URL rejected by the platform's URL safety rules → 400
 - Content violates policy → 403 `content_filtered`
 - Service temporarily unavailable → 503 `service_unavailable`
-- Upstream recognition failure → 500
+- Upstream recognition failure → 502; upstream timeout → 504
 
 ## Scenarios
 
