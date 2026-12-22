@@ -2,7 +2,7 @@
 
 11 read-only actions over the AMap open API: geocoding, POI search, route planning, districts, weather, input tips. All actions are `GET` on `/api/v1/cloud/amap/<action>`, scope `cloud:amap:<kebab-action>`. The AMap key is held by the platform; callers never handle it.
 
-Responses are **normalized by the platform** into structured camelCase objects (they are not the raw AMap envelope); field meanings follow the [AMap Web Service docs](https://lbs.amap.com/api/webservice/summary) for the corresponding action. Only documented parameters are accepted — unknown query parameters are ignored. Upstream business failure (e.g. invalid coordinates) → 400; upstream request failure → 500.
+Responses are **normalized by the platform** into structured camelCase objects (they are not the raw AMap envelope); field meanings follow the [AMap Web Service docs](https://lbs.amap.com/api/webservice/summary) for the corresponding action. Only documented parameters are accepted — unknown query parameters are ignored. Upstream business failure (e.g. invalid coordinates) → 400; upstream request failure → 502, timeout → 504.
 
 ## Weaver SDK (Recommended)
 
@@ -139,7 +139,7 @@ Response: array of tips `{ keywords, address, location, adcode, city, district, 
 
 - Missing/invalid required query parameter → 400 `invalid_request_error`
 - Upstream business failure (e.g. invalid coordinates) → 400 `invalid_request_error`
-- Platform/upstream request failure → 500
+- Platform/upstream request failure → 502; upstream timeout → 504
 
 ## Scenarios
 

@@ -48,7 +48,7 @@ Requires an **app-bound key** (a workspace key has no source-app semantics → 4
 - Missing source app → 400
 - Invalid `to` / `btnLink` → 400
 - Content violates policy → 400
-- SMTP send failure → 500 (the upstream error message is passed through)
+- SMTP send failure → 502; SMTP timeout → 504 (the upstream error message is passed through)
 
 ## Scenarios
 

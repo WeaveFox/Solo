@@ -79,9 +79,10 @@ SEO-friendly setup: set `name`, `description`, and `newPublicId` before sharing 
 | `mail` | Email (unified template) | [mail.md](mail.md) | `/api/v1/cloud/mail/messages` |
 | `amap` | 高德地图服务 (AMap): geocoding / POI / routes / weather | [amap.md](amap.md) | `/api/v1/cloud/amap/*` |
 | `dingtalk-notify` | DingTalk notifications (3 forms) | [dingtalk-notify.md](dingtalk-notify.md) | `/api/v1/cloud/dingtalk-notify/*` |
+| `vibe-pay` | Vibe Pay payments: products, purchases, quota | [vibe-pay.md](vibe-pay.md) | `/api/v1/cloud/vibe-pay/*` |
 | `agentbase` | BaaS database + cloud functions | [agentbase/](agentbase/overview.md) | management plane `/api/open/v1/cloud/apps/{publicId}/agentbase` |
 | `tracker` | User behavior tracking | [tracker.md](tracker.md) | — |
-| `vibe-pay` / `alipay-aipay` / `alipay-open-id` | Registered; no data-plane endpoints documented yet | — | — |
+| `alipay-aipay` / `alipay-open-id` | Registered; no data-plane endpoints documented yet | — | — |
 
 ## agentbase workflow
 
@@ -219,8 +220,9 @@ Note: the apps-plane endpoints (`/api/open/v1` apps / versions / messages) keep 
 | 400 | Param validation failed / upstream business failure (invalid AMap coordinates etc.) / unsupported mail params / URL rejected by safety rules | Fix per the message |
 | 413 | Upload too large (oss 100MB) | Compress or split |
 | 503 | Service or dependency temporarily unavailable | Retry |
-| 504 | Upstream timeout (llm 240s) | Retry |
-| 500 | Internal error / upstream failure passthrough (mail SMTP, dingtalk errcode≠0) | Fix per the message or retry |
+| 504 | Upstream timeout (LLM 240s, AMap 15s, DingTalk 10s, etc.) | Retry |
+| 502 | Upstream service failed or returned an invalid response (AMap, DingTalk, mail SMTP, LLM, OCR/audio/images, OSS upload, Vibe Pay) | Retry or fix per the message |
+| 500 | Internal error | Retry or report |
 
 ## Query quotas
 

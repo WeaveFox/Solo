@@ -64,7 +64,7 @@ Responses never include a model identifier. The platform resolves the model — 
 - Prompt or generated content violates policy → 403 `content_filtered`
 - Service temporarily unavailable → 503 `service_unavailable`
 - Model pool disabled by platform ops → 403 `service_disabled`
-- Upstream generation failure → 500
+- Upstream generation failure → 502; upstream timeout → 504
 
 ## Scenarios
 

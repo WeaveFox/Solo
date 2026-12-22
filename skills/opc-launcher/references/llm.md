@@ -68,7 +68,7 @@ Errors use the OpenAI error shape `{ "error": { message, type, code } }` (not th
 - Model pool disabled by platform ops → 403 `service_disabled`
 - Rate limited or token quota exhausted → 429
 - Service temporarily unavailable → 503 `service_unavailable`
-- Upstream failure → 500 `api_error`; upstream timeout → 504 `api_error`
+- Upstream failure → 502 `api_error`; upstream timeout → 504 `api_error`
 
 ## Scenarios
 

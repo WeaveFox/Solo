@@ -40,6 +40,7 @@ Constraints:
 - Extensions: images / audio / video / text & documents (txt md csv json xml pdf rtf) / Office & WPS / OpenDocument & iWork / archives (zip rar 7z) / design sources (psd ai eps fig sketch) / fonts (woff woff2 ttf otf); `html` / `js` are not accepted
 - `svg` uploads are served with `Content-Disposition: attachment` — opening the URL downloads the file instead of rendering it (platform policy: svg can embed scripts). Reference svg via `<img>`, which is unaffected
 - Image files that violate content policy are rejected with 403 `content_filtered` and are not stored; if the platform temporarily cannot process an image upload the request fails with 503 `service_unavailable` and the file is not stored
+- Upstream storage failure → 502; upstream timeout → 504; the file is not stored
 
 Response:
 

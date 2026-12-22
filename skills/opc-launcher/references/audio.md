@@ -49,7 +49,7 @@ Responses never include a model identifier.
 - `audio` not a URL / base64 data URI → 400
 - Unsupported `scene` → 400
 - URL rejected by the platform's URL safety rules → 400
-- Upstream transcription failure → 500
+- Upstream transcription failure → 502; upstream timeout → 504
 
 ## Scenarios
 
