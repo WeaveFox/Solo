@@ -46,3 +46,27 @@ export type { ImagesEditInput, ImagesGenerateInput, ImagesResult } from './image
 
 export { createMail } from './mail';
 export type { MailInput, MailResult } from './mail';
+
+export { createVibePay, VibePayPaymentError } from './vibe-pay';
+export type {
+  VibePayBillingMode,
+  VibePayBuyerInput,
+  VibePayCapabilities,
+  VibePayCapabilityStatus,
+  VibePayChargingOption,
+  VibePayConsumeStatus,
+  VibePayConsumption,
+  VibePayConsultResult,
+  VibePayCreatePurchaseInput,
+  VibePayDurationPeriod,
+  VibePayEntryStatus,
+  VibePayOrder,
+  VibePayPaymentStatus,
+  VibePayProduct,
+  VibePayPurchaseCreated,
+  VibePayQuota,
+  VibePayQuotaUnit,
+  VibePayRefreshQuotaInput,
+  VibePayVerifyQuotaInput,
+  VibePayWaitOptions,
+} from './vibe-pay';
