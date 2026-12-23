@@ -16,7 +16,7 @@ Read `stack-baseline.md` for framework modes, directory layout, and hard build r
 
 | Need signal | Backend |
 | :--- | :--- |
-| Accounts / database / storage / AI capabilities without owning backend infra | **WeaveFox Cloud** — read `references/index.md` first |
+| Accounts / database / storage / AI / payment capabilities without owning backend infra | **WeaveFox Cloud** — read `references/index.md` first |
 | No backend needed | None (pure static) |
 
 ## 3. Hosting & publish target

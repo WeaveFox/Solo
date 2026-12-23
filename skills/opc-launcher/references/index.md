@@ -10,7 +10,7 @@ WeaveFox Cloud is the default backend for this skill: unified key issuing, quota
 ## Default stack composition
 
 1. **WeaveFox Pages app hosting & publish**: create a Pages app (`POST /api/open/v1/apps`), set its name, description, and SEO-friendly subdomain (`newPublicId`) via `PATCH /api/open/v1/apps/{publicId}` (App management), then upload and deploy the frontend artifact — [deploy.md](deploy.md)
-2. **WeaveFox Cloud services on demand**: enable only the services the product needs (`agentbase` for database/auth/functions, plus `llm`, `oss`, `moderation`, `ocr`, `audio`, `images`, `amap`, `mail`, `dingtalk-notify`) through the enable/disable endpoint
+2. **WeaveFox Cloud services on demand**: enable only the services the product needs (`agentbase` for database/auth/functions, plus `llm`, `oss`, `moderation`, `ocr`, `audio`, `images`, `amap`, `mail`, `dingtalk-notify`, `vibe-pay`) through the enable/disable endpoint
 3. **Using enabled services**: call enabled services from agentbase cloud functions — the platform injects the app's service key as `WEAVEFOX_API_KEY` (the SDK reads it automatically; raw HTTP uses it as a Bearer token); static Pages output holds no keys. `tracker` is the exception: it runs in the browser with the injected `window.WFTK`. When `agentbase` is enabled, read [agentbase/overview.md](agentbase/overview.md) for data and auth setup
 4. **Management plane**: use the management key only during development to create/configure apps, enable services, provision structure, and read quotas/logs — never ship it in frontend code
 
@@ -79,7 +79,7 @@ SEO-friendly setup: set `name`, `description`, and `newPublicId` before sharing 
 | `mail` | Email (unified template) | [mail.md](mail.md) | `/api/v1/cloud/mail/messages` |
 | `amap` | 高德地图服务 (AMap): geocoding / POI / routes / weather | [amap.md](amap.md) | `/api/v1/cloud/amap/*` |
 | `dingtalk-notify` | DingTalk notifications (3 forms) | [dingtalk-notify.md](dingtalk-notify.md) | `/api/v1/cloud/dingtalk-notify/*` |
-| `vibe-pay` | Vibe Pay payments: products, purchases, quota | [vibe-pay.md](vibe-pay.md) | `/api/v1/cloud/vibe-pay/*` |
+| `vibe-pay` | Alipay product payments (Vibe Pay): purchase orders, order confirmation, quota consumption (product inventory is a console call with the management key — see [vibe-pay.md](vibe-pay.md#console-list-products)) | [vibe-pay.md](vibe-pay.md) | `/api/v1/cloud/vibe-pay/*` |
 | `agentbase` | BaaS database + cloud functions | [agentbase/](agentbase/overview.md) | management plane `/api/open/v1/cloud/apps/{publicId}/agentbase` |
 | `tracker` | User behavior tracking | [tracker.md](tracker.md) | — |
 | `alipay-aipay` / `alipay-open-id` | Registered; no data-plane endpoints documented yet | — | — |
@@ -167,8 +167,9 @@ The management plane is **configuration governance + read-only analysis**: it en
 | Service | Endpoint | Scope | Purpose |
 |---|---|---|---|
 | oss | `GET /api/open/v1/cloud/oss/files?publicId=` | `mcp:apps:read` | File inventory — omit `publicId` for the whole workspace |
+| vibe-pay | `GET /api/open/v1/cloud/vibe-pay/products?publicId=` | `mcp:apps:read` | Product inventory — omit `publicId` for the workspace + personal products; given = that app's sellable products (app owner only) |
 
-Per-service detail in [oss.md](oss.md).
+Per-service detail in [oss.md](oss.md) and [vibe-pay.md](vibe-pay.md#console-list-products).
 
 ## Call logs
 
@@ -215,7 +216,7 @@ Note: the apps-plane endpoints (`/api/open/v1` apps / versions / messages) keep 
 | 401 | key invalid/expired | Check the Bearer credential |
 | 403 | Missing scope (service not enabled or disabled) / not a Pages app / app dormant / content blocked (`content_filtered`) / temporarily disabled by the platform (`service_disabled`) / read-only access on a management-plane write | Call enable; check app status; change the content; request write access |
 | 404 | Resource not found (e.g. wrong file/function id) or app not found/inaccessible (management plane) | List first, then retry |
-| 409 | agentbase project not provisioned | `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` first |
+| 409 | agentbase project not provisioned, or an idempotency key reused with different parameters (vibe-pay) | `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` first; for vibe-pay reuse the original parameters or generate a new `outRequestNo` |
 | 429 | Rate limited (`rate_limit_error`) or quota exhausted (`insufficient_quota`) | Back off and retry; for quota exhaustion delete resources and retry |
 | 400 | Param validation failed / upstream business failure (invalid AMap coordinates etc.) / unsupported mail params / URL rejected by safety rules | Fix per the message |
 | 413 | Upload too large (oss 100MB) | Compress or split |
