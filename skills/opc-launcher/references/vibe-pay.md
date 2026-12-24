@@ -214,7 +214,7 @@ Response:
 
 `POST /api/v1/cloud/vibe-pay/quota/refresh` (scope `cloud:vibe-pay:quota-refresh`)
 
-Final status of a verify call, for recovery after `PROCESSING` or a timeout. Must reuse the verify call's `outRequestNo`; an unknown one returns 404.
+Final status of a verify call, for recovery after `PROCESSING` or a timeout. Must reuse the verify call's `outRequestNo`; an unknown one returns 404. A `outProductId` or `buyerId` that differs from the original verify call returns 409.
 
 Parameters (body):
 
@@ -249,7 +249,7 @@ Parameters (query):
 
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
-| `publicId` | query | string | No | Omit = your workspace products plus your personal products, across apps; given = the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read an app's products: a read-only collaborator gets 403; an unknown or inaccessible app → 404 |
+| `publicId` | query | string | No | Omit = your workspace products plus your personal products, across apps; given = the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read an app's products: a read-only collaborator gets 403; an unknown or inaccessible app, or a project ID given instead of an app ID, → 404 |
 
 Response `{ products: Product[] }`:
 
@@ -350,8 +350,8 @@ Record the products and tiers the app sells in `launch.config.json` under the ba
 | 400 | `invalid_request_error` | — | Fix the parameters; consult on a quota pack also lands here |
 | 401 | `authentication_error` | — | Key missing, invalid, or reset; also when a management key is used on a data-plane call |
 | 403 | `permission_error` / `service_disabled` | — | Service not enabled for the app, app dormant, temporarily disabled by the platform, or a workspace key used instead of an app/project-bound key |
-| 404 | `not_found_error` | — | Order or consumption record does not exist |
-| 409 | `invalid_request_error` | — | `outRequestNo` reused with different parameters — use the original parameters or a new number |
+| 404 | `not_found_error` | — | Order or consumption record does not exist, or `outProductId` is unknown to this key (consult, create and every quota call check it before anything else) |
+| 409 | `invalid_request_error` | — | `outRequestNo` reused with different parameters, or `quota/refresh` called with an `outProductId` / `buyerId` other than the original verify — use the original parameters or a new number |
 | 429 | `rate_limit_error` | — | Per-key rate limit reached — back off and retry |
 | 429 | `insufficient_quota` | — | Balance insufficient, or the monthly call quota is exhausted |
 | 502 | `cloud_service_error` | `upstream_error` | Alipay upstream failure — retry with the same `outRequestNo` |
