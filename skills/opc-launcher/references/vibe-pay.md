@@ -113,7 +113,7 @@ Parameters (body):
 | `outProductId` | body | string (1-128) | Yes | Product ID |
 | `buyerId` | body | string (1-256) | Yes | Buyer ID |
 | `outRequestNo` | body | string (1-128) | Yes | Idempotency key — generate once, persist, reuse on retries |
-| `skuId` | body | string (1-128) | No | Tier ID; omit for single-tier products (the response then carries no `chargingOption`) |
+| `skuId` | body | string (1-128) | No | Tier ID. Pass it on every order: when omitted the order carries no tier (`skuId`, `billingMode`, `quotedAmount` and `chargingOption` come back null), and the platform accepts that even for multi-tier products |
 
 Response:
 
@@ -144,6 +144,7 @@ Response:
 | Field | Type | Description |
 |---|---|---|
 | `id` | string | Record ID |
+| `appId` | string | Internal ID of the app or project the key belongs to |
 | `orderNo` | string | Platform order number |
 | `outRequestNo` | string | Merchant request number |
 | `outProductId` | string | Product ID |
@@ -256,12 +257,12 @@ Response `{ products: Product[] }`:
 | Field | Type | Description |
 |---|---|---|
 | `outProductId` | string | Product ID; used in every data-plane call and recorded in `launch.config.json` |
-| `productName` / `productIconUrl` | string | Display name and icon |
+| `productName` / `productIconUrl` | string | Display name; `productIconUrl` only when the product has an icon |
 | `capabilityStatus` | `ENABLED` \| `DISABLED` \| `NOT_CONFIGURED` \| `CONFIGURING` \| `PENDING` \| `ACTION_REQUIRED` \| `TERMINATED` | Whether the product can be sold; only `ENABLED` products may be offered |
 | `statusVersion` | number | Increments when the product state changes |
 | `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | Buy-once / time pack / quota pack |
 | `quotaUnit` | `COUNT` \| `POINT` | Quota packs only |
-| `reasonMessage` | string \| null | Why the product is not sellable |
+| `reasonMessage` | string | Why the product is not sellable; absent for `ENABLED` products |
 | `chargingOptions[]` | ChargingOption[] | Pricing tiers, see the table below |
 | `configurationUrl` | string | Only on products whose `capabilityStatus` is not `ENABLED`: the Alipay setup page the owner must complete before the product can be sold |
 
@@ -350,11 +351,11 @@ Record the products and tiers the app sells in `launch.config.json` under the ba
 | 400 | `invalid_request_error` | — | Fix the parameters; consult on a quota pack also lands here |
 | 401 | `authentication_error` | — | Key missing, invalid, or reset; also when a management key is used on a data-plane call |
 | 403 | `permission_error` / `service_disabled` | — | Service not enabled for the app, app dormant, temporarily disabled by the platform, or a workspace key used instead of an app/project-bound key |
-| 404 | `not_found_error` | — | Order or consumption record does not exist, or `outProductId` is unknown to this key (consult, create and every quota call check it before anything else) |
+| 404 | `not_found_error` / `cloud_service_error` | — | `not_found_error`: order or consumption record does not exist. `cloud_service_error`: `outProductId` unknown to this key (consult, create and every quota call check it before anything else), or a `quota/refresh` request number that was never verified |
 | 409 | `invalid_request_error` | — | `outRequestNo` reused with different parameters, or `quota/refresh` called with an `outProductId` / `buyerId` other than the original verify — use the original parameters or a new number |
 | 429 | `rate_limit_error` | — | Per-key rate limit reached — back off and retry |
 | 429 | `insufficient_quota` | — | Balance insufficient, or the monthly call quota is exhausted |
-| 502 | `cloud_service_error` | `upstream_error` | Alipay upstream failure — retry with the same `outRequestNo` |
+| 502 | `cloud_service_error` | `upstream_error` | Alipay upstream failure — retry with the same `outRequestNo`. Also returned for an unknown `skuId` (`ILLEGAL_PARAMETERS`): fix the tier, do not retry |
 | 504 | `cloud_service_error` | `upstream_timeout` | Alipay timeout — retry with the same `outRequestNo` |
 
 Time fields are ISO 8601 strings or `yyyy-MM-dd HH:mm:ss`; use the returned value as-is.
