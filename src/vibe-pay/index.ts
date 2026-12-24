@@ -116,8 +116,6 @@ export interface VibePayOrder {
   appId: string;
   outRequestNo: string;
   outProductId: string;
-  /** Hash of buyerId; the raw value is never returned. */
-  buyerKey: string;
   skuId: string | null;
   billingMode: VibePayBillingMode | null;
   quotedAmount: string | null;

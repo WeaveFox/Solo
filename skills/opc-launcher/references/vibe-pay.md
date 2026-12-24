@@ -147,7 +147,6 @@ Response:
 | `orderNo` | string | Platform order number |
 | `outRequestNo` | string | Merchant request number |
 | `outProductId` | string | Product ID |
-| `buyerKey` | string | Hash of `buyerId`; the raw ID is never returned |
 | `skuId` / `billingMode` | string \| null | Purchased tier and product type |
 | `quotedAmount` / `paidAmount` | string \| null | Quoted / actually paid amount |
 | `currency` | string \| null | `CNY` |
