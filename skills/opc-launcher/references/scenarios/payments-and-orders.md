@@ -1,5 +1,7 @@
 # Scenario: Payments and orders
 
+The default payment setup on WeaveFox is the **Vibe Pay** cloud service (Alipay product payments): products, purchase orders, order confirmation, and quota consumption are all provided by the platform. Products and tiers are discovered once at build time through the console product list (management key) and recorded in `launch.config.json`; the running app only uses the service key for transactions. Read [references/vibe-pay.md](../vibe-pay.md) first and use its SDK and payment rules; the principles below still apply to any payment flow and to the parts Vibe Pay does not cover (order history, delivery records, manual corrections).
+
 ## What the user says
 
 - "Let users pay for this."

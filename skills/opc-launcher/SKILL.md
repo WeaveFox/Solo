@@ -27,7 +27,7 @@ description: >-
 - When something fails, tell the user what failed and exactly what they need to do next; do not dump raw error codes or stack traces.
 - Before a multi-step operation (create app, enable services, deploy), summarize the plan in 2–3 plain sentences; proceed automatically unless user action or confirmation is required.
 - Give a one-sentence plain-language progress update at each stage: what is happening and what comes next; do not expose internal files, commands, or parameters.
-- For management operations, read the management key from the `WEAVEFOX_MANAGEMENT_KEY` environment variable. If it is missing, tell the user in one step: open `https://www.weavefox.cn/open` → API Keys, create a key, copy it, and paste it back in the conversation. Use it only for the current session; never write it into the project or commit it.
+- For management operations, read the management key from the `WEAVEFOX_MANAGEMENT_KEY` environment variable. If it is missing, tell the user in one step: open `https://www.weavefox.cn/open` → API Keys, create a key, copy it, and paste it back in the conversation. Use it only for the current session; never write it into the project or commit it. A missing management key is never worked around: do not ask the user for the internal IDs (product, tier, app, function) or raw API output the key would have looked up, and do not switch to another endpoint to avoid it — ask for the key and wait.
 - When external setup is required (app creation, secret), give one concrete action and link, then wait for the user.
 - Finish with the live URL and plain-language next steps: admin entry, how to grant admin, and where to manage users/content.
 
@@ -52,7 +52,7 @@ Clarify only product-level essentials in plain language:
 
 1. **Product & Scenario**: What the product does, who uses it, and whether it needs accounts, persistent data, payments, or admin operations.
 2. **Explicit preferences**: Honor any stack, hosting, or provider choice the user already stated.
-3. **Management key (when needed)**: If the build will create an app, enable cloud services, or deploy, check `WEAVEFOX_MANAGEMENT_KEY` now. If it is missing, request it in one step (`https://www.weavefox.cn/open` → API Keys) and wait for the user before writing application code.
+3. **Management key (when needed)**: If the build will create an app, enable cloud services, look up platform resources by name (for example Vibe Pay products and tiers), or deploy, check `WEAVEFOX_MANAGEMENT_KEY` now. If it is missing, request it in one step (`https://www.weavefox.cn/open` → API Keys) and wait for the user before writing application code; never ask the user to look up those IDs by hand instead.
 
 Do not ask the user to choose frameworks, hosting, databases, or deployment modes. Use `references/core/tech-selection.md` to infer the stack from their needs; default to **WeaveFox Cloud + WeaveFox Pages** with a static frontend (Vite by default; Next.js static export when SEO is required). State the choice in one sentence and let them override.
 

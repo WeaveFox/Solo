@@ -33,13 +33,13 @@ export function createCloudClient(service: string) {
     );
   }
 
-  async function get<T>(path: string, params: CloudQuery = {}): Promise<T> {
+  async function get<T>(path: string, params: CloudQuery = {}, init?: RequestInit): Promise<T> {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null) query.set(key, String(value));
     }
     const search = query.toString();
-    const response = await request(`${path}${search ? `?${search}` : ''}`);
+    const response = await request(`${path}${search ? `?${search}` : ''}`, init);
     return response.json();
   }
 
