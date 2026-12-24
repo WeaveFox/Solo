@@ -55,7 +55,6 @@ function order(overrides: Partial<VibePayOrder> = {}): VibePayOrder {
     appId: '2001',
     outRequestNo: 'order-20261217-0001',
     outProductId: buyer.outProductId,
-    buyerKey: '9f86d***',
     skuId: chargingOption.skuId,
     billingMode: 'QUANTITY',
     quotedAmount: '0.10',
