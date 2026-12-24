@@ -22,15 +22,14 @@ Three product types, distinguished by `billingMode`:
 Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. The service key must be bound to an app/project (a project key from https://www.weavefox.cn/vibe-pay/mine/api-key, or an app key); a workspace key is rejected with 403.
 
 ```js
-import { createVibePay, VibePayPaymentError } from '@weavefox/weaver';
+import { createVibePay } from '@weavefox/weaver';
 
 const vibePay = createVibePay();
 // outProductId and skuId come from launch.config.json (recorded at build time); the runtime never lists products
 const order = await vibePay.createPurchase({ outProductId, buyerId, outRequestNo, skuId });
 // show order.purchaseQrCode as <img src> and order.purchaseUrl as the payment link
+// payment status: the frontend polls queryPurchase through the function every 15 s (see Payment rules)
 
-// Long-lived servers only; inside a cloud function the client polls queryPurchase instead (see Payment rules)
-const paid = await vibePay.waitForPayment(order.outRequestNo); // polls queryPurchase every 15 s, up to 10 min
 const quota = await vibePay.queryQuota({ outProductId, buyerId });
 const consumption = await vibePay.verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason });
 ```
@@ -44,7 +43,7 @@ const consumption = await vibePay.verifyQuota({ outProductId, buyerId, outReques
 | `verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason })` | `POST /quota/verify` |
 | `refreshQuota({ outProductId, buyerId, outRequestNo })` | `POST /quota/refresh` |
 | `getCapabilities()` | `GET /capabilities` |
-| `waitForPayment(outRequestNo, { intervalMs = 15000, timeoutMs = 600000, signal? })` | polls `queryPurchase` |
+| `waitForPayment(outRequestNo, { intervalMs = 15000, timeoutMs = 600000, signal? })` | polls `queryPurchase` for up to 10 minutes — longer than a function's timeout, so the frontend does the polling |
 
 Failed HTTP requests throw `CloudError` with `status` and the platform `code` (the error `type` when no `code` is present). `waitForPayment` resolves with the order once `paymentStatus = PAID`; otherwise it throws `VibePayPaymentError` with `reason` `EXPIRED`, `FAILED` (the order's `entryStatus`), `REFUNDED` (the order's `paymentStatus`), or `TIMEOUT`, and the last order seen in `order`. Transient failures while polling (429 `rate_limit_error`, 502/503/504, network errors) are retried until the timeout; any other error is thrown immediately. Branch on `status` / `code` / `reason`, never on message text. Inputs are checked against the platform limits (lengths of `buyerId`, `outRequestNo`, `skuId`, `consumeReason`; integer `amount` in 1–99999999) before any request is sent; invalid input throws `TypeError`.
 
@@ -337,7 +336,7 @@ Record the products and tiers the app sells in `launch.config.json` under the ba
 - **`buyerId`** is the app's stable buyer ID (1–256 chars). Orders and quota belong to it, so the same buyer must always get the same value. Recommended: integrate Agentbase (Appwrite) login and use the logged-in user's ID, injected as `x-appwrite-user-id` in the function. Without login, a browser-generated ID is acceptable: generate a UUID once, persist it in the browser (for example `localStorage`), and send it with every request — it must be unique per browser and stable across reloads, and clearing browser data loses the purchases tied to it.
 - **`outRequestNo`** is the idempotency key (1–128 chars). Generate it once per new purchase and persist it (orders table or the client's pending-order state); every retry of the same purchase reuses it. Reusing it with different parameters returns 409.
 - **Payment status comes from `purchase/query` only.** `paymentStatus = PAID` is set once the platform confirms the payment with Alipay; there is no callback. `UNKNOWN` means *not confirmed yet*, not unpaid: never tell the user to pay again. When `entryStatus = EXPIRED` the payment link is dead — stop polling and create a new order with a new `outRequestNo`.
-- **Polling**: query every 15 s or more, for at most 10 minutes (the payment link is valid for about 30 minutes). If the order is still `UNKNOWN` after 10 minutes, tell the user the result is still processing and let them check later; do not report a failure. In a cloud function the client drives this loop with `queryPurchase`; the SDK's `waitForPayment` is for long-lived servers only.
+- **Polling**: query every 15 s or more, for at most 10 minutes (the payment link is valid for about 30 minutes). If the order is still `UNKNOWN` after 10 minutes, tell the user the result is still processing and let them check later; do not report a failure. The static frontend drives this loop through the function with `queryPurchase`; the SDK's `waitForPayment` polls for up to 10 minutes and does not fit a cloud function's timeout.
 - **Rate limits**: every data-plane call is rate limited per key; a burst of parallel calls returns 429 `rate_limit_error`. Issue calls one at a time and cache answers that cannot change (an entitlement or a successful deduction).
 - **Quota packs**: do not call `purchase/consult` (it returns 400). Before creating the order, record `queryQuota().remaining` as the baseline; after `PAID`, poll `queryQuota` until `remaining` is above the baseline — that confirms the quota arrived.
 - **One-time / duration packs**: after `PAID`, call `purchase/consult`; `decision = ALLOW` means the entitlement is active and the product may be delivered.
