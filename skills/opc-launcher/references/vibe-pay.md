@@ -1,32 +1,13 @@
 # vibe-pay — Alipay product payments (Vibe Pay)
 
-Sell products through Alipay: create purchase orders, confirm payment, and consume quota packs. Data-plane calls (`/api/v1/cloud/vibe-pay/*`) use `Authorization: Bearer <service key>`; a successful call returns the resource **bare** (2xx). Error shape: [index.md](index.md).
+Sell products through Alipay: create purchase orders, confirm payment, and consume quota packs. Data-plane calls (`/api/v1/cloud/vibe-pay/*`) use `Authorization: Bearer <service key>`; the console product list (`/api/open/v1/cloud/vibe-pay/products`) uses a management key with `mcp:apps:read`. Error shape: [index.md](index.md).
 
 Two keys, split by intent — same pattern as [oss.md](oss.md):
 
 - **Service key** (`WEAVEFOX_API_KEY`, injected into Agentbase cloud functions): the **data plane** — consult, purchase, order query, quota query/verify/refresh. It can only act on products the app already knows and **cannot list products**.
-- **Management key**: the **console product list** `GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`) — build-time discovery of products and tiers; it cannot purchase or consume. The management key itself is covered in [index.md](index.md#prerequisites).
+- **Management key**: the **console product list** — build-time discovery of products and tiers; it cannot purchase or consume. The management key itself is covered in [index.md](index.md#prerequisites).
 
-Products are discovered **once while building the app**: list them with the console endpoint and record what the app sells in `launch.config.json` (step 3 of [Getting started](#getting-started)); the running app never lists products. Re-run discovery and rebuild when tiers or prices change.
-
-## Overview
-
-### Endpoints
-
-| Method | Path | Key | Scope | Purpose |
-|---|---|---|---|---|
-| `GET` | `/api/open/v1/cloud/vibe-pay/products` | Management key | `mcp:apps:read` | [Console: list products](#console-list-products) — build-time discovery |
-| `POST` | `/api/v1/cloud/vibe-pay/purchase/consult` | Service key | `cloud:vibe-pay:purchase-consult` | [Consult a purchase](#consult-a-purchase) |
-| `POST` | `/api/v1/cloud/vibe-pay/purchase/create` | Service key | `cloud:vibe-pay:purchase-create` | [Create a purchase](#create-a-purchase) |
-| `GET` | `/api/v1/cloud/vibe-pay/purchase/query` | Service key | `cloud:vibe-pay:purchase-query` | [Query a purchase](#query-a-purchase) |
-| `POST` | `/api/v1/cloud/vibe-pay/quota/query` | Service key | `cloud:vibe-pay:quota-query` | [Query quota balance](#query-quota-balance) |
-| `POST` | `/api/v1/cloud/vibe-pay/quota/verify` | Service key | `cloud:vibe-pay:quota-verify` | [Verify quota (deduct)](#verify-quota-deduct) |
-| `POST` | `/api/v1/cloud/vibe-pay/quota/refresh` | Service key | `cloud:vibe-pay:quota-refresh` | [Refresh quota verification](#refresh-quota-verification) |
-| `GET` | `/api/v1/cloud/vibe-pay/capabilities` | Service key | `cloud:vibe-pay:capabilities-query` | [Capabilities](#capabilities) |
-
-There is no data-plane product list: products are only available through the console endpoint above.
-
-### Product types
+Products are discovered **once while building the app**: list them with the console endpoint and record what the app sells in `launch.config.json` (see [Console: list products](#console-list-products)); the running app never lists products. Re-run discovery and rebuild when tiers or prices change.
 
 Three product types, distinguished by `billingMode`:
 
@@ -36,9 +17,242 @@ Three product types, distinguished by `billingMode`:
 | `ONE_TIME_DURATION` | Time-limited pack (`durationPeriod`) | `purchase/consult` returns `decision = ALLOW` within `validFrom` / `validUntil` |
 | `QUANTITY` | Quota pack (`quotaAmount` of `quotaUnit`): a balance deducted per use | `quota/query` balance rises; deduct with `quota/verify` |
 
-### Shared objects
+## Weaver SDK (Recommended)
 
-ChargingOption — a pricing tier, returned by the console product list and by `purchase/consult`:
+Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. Outside cloud functions the SDK works from any Node server with a service key in `WEAVEFOX_API_KEY` (a project key created in the console at `/vibe-pay/mine/api-key`, or an app key); the key must be bound to an app/project, a workspace key is rejected with 403.
+
+```js
+import { createVibePay, VibePayPaymentError } from '@weavefox/weaver';
+
+const vibePay = createVibePay();
+// outProductId and skuId come from launch.config.json (recorded at build time); the runtime never lists products
+const order = await vibePay.createPurchase({ outProductId, buyerId, outRequestNo, skuId });
+// show order.purchaseQrCode as <img src> and order.purchaseUrl as the payment link
+
+// Long-lived servers only; inside a cloud function the client polls queryPurchase instead (see Payment rules)
+const paid = await vibePay.waitForPayment(order.outRequestNo); // polls queryPurchase every 15 s, up to 10 min
+const quota = await vibePay.queryQuota({ outProductId, buyerId });
+const consumption = await vibePay.verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason });
+```
+
+| Method | Endpoint |
+|---|---|
+| `consultPurchase({ outProductId, buyerId })` | `POST /purchase/consult` |
+| `createPurchase({ outProductId, buyerId, outRequestNo, skuId? })` | `POST /purchase/create` |
+| `queryPurchase(outRequestNo)` | `GET /purchase/query` |
+| `queryQuota({ outProductId, buyerId })` | `POST /quota/query` |
+| `verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason })` | `POST /quota/verify` |
+| `refreshQuota({ outProductId, buyerId, outRequestNo })` | `POST /quota/refresh` |
+| `getCapabilities()` | `GET /capabilities` |
+| `waitForPayment(outRequestNo, { intervalMs = 15000, timeoutMs = 600000, signal? })` | polls `queryPurchase` |
+
+Failed HTTP requests throw `CloudError` with `status` and the platform `code` (the error `type` when no `code` is present). `waitForPayment` resolves with the order once `paymentStatus = PAID`; otherwise it throws `VibePayPaymentError` with `reason` `EXPIRED`, `FAILED` (the order's `entryStatus`), `REFUNDED` (the order's `paymentStatus`), or `TIMEOUT`, and the last order seen in `order`. Transient failures while polling (429 `rate_limit_error`, 502/503/504, network errors) are retried until the timeout; any other error is thrown immediately. Branch on `status` / `code` / `reason`, never on message text. Inputs are checked against the platform limits (lengths of `buyerId`, `outRequestNo`, `skuId`, `consumeReason`; integer `amount` in 1–99999999) before any request is sent; invalid input throws `TypeError`.
+
+Inside a cloud function the buyer ID is the platform-injected user ID (`x-appwrite-user-id`), never a body field, and a consumption's `outRequestNo` is fixed per delivery (for example `${orderOutRequestNo}-consume`) so retries do not deduct twice. The static frontend creates the order through the function, keeps the `outRequestNo` until the order settles, and polls every 15 s:
+
+```ts
+const outRequestNo = localStorage.getItem('pendingOrder') ?? crypto.randomUUID();
+localStorage.setItem('pendingOrder', outRequestNo);
+
+const execution = await functions.createExecution({
+  functionId, xpath: '/orders', method: 'POST',
+  body: { outRequestNo, skuId }, // XPath param is xpath, not path
+});
+const order = JSON.parse(execution.responseBody);
+// render <img src={order.purchaseQrCode}> and <a href={order.purchaseUrl}>
+
+const timer = setInterval(async () => {
+  const result = await functions.createExecution({ functionId, xpath: `/orders/${outRequestNo}`, method: 'GET' });
+  const { paymentStatus, entryStatus } = JSON.parse(result.responseBody);
+  if (paymentStatus === 'PAID') {
+    clearInterval(timer);
+    localStorage.removeItem('pendingOrder');
+    // consume (quota packs) or consult (one-time packs), then deliver
+  } else if (entryStatus === 'EXPIRED') {
+    clearInterval(timer);
+    localStorage.removeItem('pendingOrder'); // ask the user to order again — a new outRequestNo is generated next time
+  }
+}, 15000);
+```
+
+## Consult a purchase
+
+`POST /api/v1/cloud/vibe-pay/purchase/consult` (scope `cloud:vibe-pay:purchase-consult`)
+
+Access decision for one-time and duration products. Quota packs return 400 `invalid_request_error` — use the quota balance instead.
+
+Parameters (body; unknown fields are rejected with 400):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `outProductId` | body | string (1-128) | Yes | Product ID |
+| `buyerId` | body | string (1-256) | Yes | Buyer ID |
+
+Response (everything except `decision`, `capabilityStatus` and `chargingOptions` may be absent):
+
+| Field | Type | Description |
+|---|---|---|
+| `decision` | `ALLOW` \| `PURCHASE_REQUIRED` \| `DENY` | `ALLOW`: entitlement active; `PURCHASE_REQUIRED`: show the purchase entry; `DENY`: refuse |
+| `reasonCode` | string | Decision reason, e.g. `NO_ENTITLEMENT` |
+| `validFrom` / `validUntil` | string \| null | Entitlement window |
+| `productName` / `productIconUrl` | string | Product display |
+| `capabilityStatus` | `ENABLED` \| `DISABLED` \| … | Product state |
+| `chargingOptions[]` | ChargingOption[] | Pricing tiers — same shape as in [Console: list products](#console-list-products) |
+| `purchaseUrl` / `purchaseQrCode` | string | Payment link and QR image, usable as-is |
+
+## Create a purchase
+
+`POST /api/v1/cloud/vibe-pay/purchase/create` (scope `cloud:vibe-pay:purchase-create`)
+
+Creates the Alipay order for one tier. The same `outRequestNo` returns the original order; the same `outRequestNo` with different parameters returns 409.
+
+Parameters (body):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `outProductId` | body | string (1-128) | Yes | Product ID |
+| `buyerId` | body | string (1-256) | Yes | Buyer ID |
+| `outRequestNo` | body | string (1-128) | Yes | Idempotency key — generate once, persist, reuse on retries |
+| `skuId` | body | string (1-128) | No | Tier ID; omit for single-tier products (the response then carries no `chargingOption`) |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `orderNo` | string | Platform order number (`vp_` + 32 hex chars) |
+| `outRequestNo` | string | Echo of the request number |
+| `purchaseUrl` | string \| null | Alipay payment link |
+| `purchaseQrCode` | string \| null | QR image URL — use directly as `<img src>`, do not re-encode |
+| `expireTime` | string \| null | When the payment link expires (about 30 minutes) |
+| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | `UNKNOWN` at creation; confirm with the query endpoint |
+| `chargingOption` | ChargingOption \| null | The tier purchased; `null` when the order was created without `skuId` |
+
+## Query a purchase
+
+`GET /api/v1/cloud/vibe-pay/purchase/query?outRequestNo=...` (scope `cloud:vibe-pay:purchase-query`)
+
+Returns the order with its current payment status. An order that is not yet confirmed is checked with Alipay during this call. Poll every 15 s or more.
+
+Parameters (query):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `outRequestNo` | query | string | Yes | The request number used to create the purchase |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | Record ID |
+| `orderNo` | string | Platform order number |
+| `outRequestNo` | string | Merchant request number |
+| `outProductId` | string | Product ID |
+| `buyerKey` | string | Hash of `buyerId`; the raw ID is never returned |
+| `skuId` / `billingMode` | string | Purchased tier and product type |
+| `quotedAmount` / `paidAmount` | string \| null | Quoted / actually paid amount |
+| `currency` | string | `CNY` |
+| `entryStatus` | `READY` \| `EXPIRED` \| `FAILED` \| `UNKNOWN` | `EXPIRED`: the link is dead — stop polling and create a new order |
+| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | Confirmed by Alipay; `UNKNOWN` = not confirmed yet, not unpaid. Refund status is not synced yet |
+| `paymentCheckedAt` / `paymentStatusSource` | string \| null | Last Alipay check time and its source (`ALIPAY_QUERY`) |
+| `tradeNo` | string \| null | Alipay trade number |
+| `purchaseUrl` | string \| null | Payment link |
+| `expireTime` / `paidAt` | string \| null | Expiry and payment time |
+| `createdAt` / `updatedAt` | string | Record timestamps |
+
+## Query quota balance
+
+`POST /api/v1/cloud/vibe-pay/quota/query` (scope `cloud:vibe-pay:quota-query`)
+
+Balance of a quota pack for one buyer. The query does not reserve quota; after payment, poll it until `remaining` exceeds the baseline recorded before the purchase.
+
+Parameters (body): `outProductId`, `buyerId` (same as consult).
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `quotaUnit` | `COUNT` \| `POINT` | Unit |
+| `total` / `used` / `remaining` | number | Granted / consumed / remaining |
+| `asOfTime` | string | Time of the balance |
+
+## Verify quota (deduct)
+
+`POST /api/v1/cloud/vibe-pay/quota/verify` (scope `cloud:vibe-pay:quota-verify`)
+
+Atomically deducts `amount` from the buyer's balance. Insufficient balance returns 429 `insufficient_quota`.
+
+Parameters (body):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `outProductId` | body | string (1-128) | Yes | Product ID |
+| `buyerId` | body | string (1-256) | Yes | Buyer ID |
+| `outRequestNo` | body | string (1-128) | Yes | Consumption idempotency key — reuse it for every retry of the same deduction |
+| `amount` | body | integer (1-99999999) | Yes | Amount to deduct |
+| `consumeReason` | body | string (1-256) | Yes | Reason, e.g. `下载《书名》` |
+
+Response:
+
+| Field | Type | Description |
+|---|---|---|
+| `action` | `VERIFY` \| `REFRESH` | Operation |
+| `consumeStatus` | `SUCCEEDED` \| `FAILED` \| `PROCESSING` | Deliver only on `SUCCEEDED`; call refresh on `PROCESSING` |
+| `consumeOrderId` | string \| null | Upstream consumption order number |
+| `consumed` | number | Amount actually deducted |
+| `remaining` | number \| null | Balance after the deduction (at deduction time) — use `quota/query` for the current balance |
+| `reasonCode` | string \| null | Reason when failed or processing |
+| `updateTime` | string | Status time |
+
+## Refresh quota verification
+
+`POST /api/v1/cloud/vibe-pay/quota/refresh` (scope `cloud:vibe-pay:quota-refresh`)
+
+Final status of a verify call, for recovery after `PROCESSING` or a timeout. Must reuse the verify call's `outRequestNo`; an unknown one returns 404.
+
+Parameters (body): `outProductId`, `buyerId`, `outRequestNo`.
+
+Response: same shape as verify, with `action = REFRESH` (or `VERIFY` when the original verification is still what is reported).
+
+## Capabilities
+
+`GET /api/v1/cloud/vibe-pay/capabilities` (scope `cloud:vibe-pay:capabilities-query`)
+
+Capability switches and platform limitations; call it once during integration to detect what is available. The key's rate limits are in [Query quotas](index.md#query-quotas).
+
+| Field | Type | Description |
+|---|---|---|
+| `apiVersion` | string | API version (`1.0`) |
+| `providerConfigured` | boolean | Whether Alipay is configured |
+| `capabilities` | object | `purchaseConsult`, `purchase`, `purchaseRequestQuery`, `entitlementQuery`, `consumption`, `consumptionQuery` — each a boolean (there is no product-list switch: the service key never lists products) |
+| `limitations` | string[] | Platform limitations in plain text |
+
+## Console: list products
+
+`GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)
+
+Lists the products and tiers available to sell — the only product list; there is no data-plane equivalent. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (`/vibe-pay/mine/products`) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
+
+Parameters (query):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | query | string | No | Omit = your workspace products plus your personal products, across apps; given = the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read an app's products: a read-only collaborator gets 403; an unknown or inaccessible app → 404 |
+
+Response `{ products: Product[] }`:
+
+| Field | Type | Description |
+|---|---|---|
+| `outProductId` | string | Product ID; used in every data-plane call and recorded in `launch.config.json` |
+| `productName` / `productIconUrl` | string | Display name and icon |
+| `capabilityStatus` | `ENABLED` \| `DISABLED` \| `NOT_CONFIGURED` \| `CONFIGURING` \| `PENDING` \| `ACTION_REQUIRED` \| `TERMINATED` | Whether the product can be sold; only `ENABLED` products may be offered |
+| `statusVersion` | number | Increments when the product state changes |
+| `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | Buy-once / time pack / quota pack |
+| `quotaUnit` | `COUNT` \| `POINT` | Quota packs only |
+| `reasonMessage` | string \| null | Why the product is not sellable |
+| `chargingOptions[]` | ChargingOption[] | Pricing tiers, see the table below |
+| `configurationUrl` | string | Only on products whose `capabilityStatus` is not `ENABLED`: the Alipay setup page the owner must complete before the product can be sold |
+
+ChargingOption (also returned by `purchase/consult`):
 
 | Field | Type | Description |
 |---|---|---|
@@ -53,11 +267,28 @@ ChargingOption — a pricing tier, returned by the console product list and by `
 | `durationPeriod` | `WEEK` \| `MONTH` \| `QUARTER` \| `YEAR` | Duration packs only |
 | `quotaUnit` / `quotaAmount` | `COUNT` \| `POINT` / number | Quota packs only: unit and included quantity |
 
-## Getting started
+Example:
 
-1. Enable `vibe-pay` for the Pages app: `PATCH /api/open/v1/cloud/apps/{publicId}/services/vibe-pay` with `{ "enabled": true }` (management key — [index.md](index.md#enable--disable-a-service)).
-2. Discover products with the management key: `GET /api/open/v1/cloud/vibe-pay/products?publicId={publicId}` ([Console: list products](#console-list-products)). Omit `publicId` to list every product in your workspace plus your personal products. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (`/vibe-pay/mine/products`) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
-3. Record the products and tiers the app sells in `launch.config.json` under the backend entry's `config.vibePay.products` — not in environment variables ([project-binding.md](core/project-binding.md)). The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer:
+```json
+{
+  "products": [
+    {
+      "outProductId": "55cc3f91-…",
+      "productName": "云谌的电子书",
+      "capabilityStatus": "ENABLED",
+      "statusVersion": 3,
+      "billingMode": "QUANTITY",
+      "quotaUnit": "COUNT",
+      "reasonMessage": null,
+      "chargingOptions": [
+        { "skuId": "S0806000220889805", "planId": "PI0806000220884985", "displayName": "体验", "billingMode": "QUANTITY", "price": "0.10", "currency": "CNY", "priceVersion": 1, "entitlementRule": "QUOTA", "quotaUnit": "COUNT", "quotaAmount": 10 }
+      ]
+    }
+  ]
+}
+```
+
+Record the products and tiers the app sells in `launch.config.json` under the backend entry's `config.vibePay.products` — not in environment variables ([project-binding.md](core/project-binding.md)). The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer:
 
 ```json
 {
@@ -87,42 +318,6 @@ ChargingOption — a pricing tier, returned by the console product list and by `
 }
 ```
 
-### Where the key comes from
-
-- **Deployed app**: after enabling the service, the platform injects the app's service key as `WEAVEFOX_API_KEY` inside Agentbase cloud functions. The SDK reads it automatically; do not add it to `envVars` or `secretVarNames`, and never call Vibe Pay from the browser — the static Pages output holds no keys.
-- **Any other server**: the SDK works from any Node server that has a service key in `WEAVEFOX_API_KEY` — a project key created in the console (`/vibe-pay/mine/api-key`) or an app key. The key must be bound to an app/project; a workspace key is rejected with 403.
-
-## Weaver SDK (Recommended)
-
-Use `createVibePay()` from `@weavefox/weaver` inside the Agentbase cloud function. It is server-only.
-
-```js
-import { createVibePay, VibePayPaymentError } from '@weavefox/weaver';
-
-const vibePay = createVibePay();
-// outProductId and skuId come from launch.config.json (recorded at build time); the runtime never lists products
-const order = await vibePay.createPurchase({ outProductId, buyerId, outRequestNo, skuId });
-// show order.purchaseQrCode as <img src> and order.purchaseUrl as the payment link
-
-// Long-lived servers only; inside a cloud function the client polls queryPurchase instead (see Payment rules)
-const paid = await vibePay.waitForPayment(order.outRequestNo); // polls queryPurchase every 15 s, up to 10 min
-const quota = await vibePay.queryQuota({ outProductId, buyerId });
-const consumption = await vibePay.verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason });
-```
-
-| Method | Endpoint |
-|---|---|
-| `consultPurchase({ outProductId, buyerId })` | `POST /purchase/consult` |
-| `createPurchase({ outProductId, buyerId, outRequestNo, skuId? })` | `POST /purchase/create` |
-| `queryPurchase(outRequestNo)` | `GET /purchase/query` |
-| `queryQuota({ outProductId, buyerId })` | `POST /quota/query` |
-| `verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason })` | `POST /quota/verify` |
-| `refreshQuota({ outProductId, buyerId, outRequestNo })` | `POST /quota/refresh` |
-| `getCapabilities()` | `GET /capabilities` |
-| `waitForPayment(outRequestNo, { intervalMs = 15000, timeoutMs = 600000, signal? })` | polls `queryPurchase` |
-
-Failed HTTP requests throw `CloudError` with `status` and the platform `code` (the error `type` when no `code` is present). `waitForPayment` resolves with the order once `paymentStatus = PAID`; otherwise it throws `VibePayPaymentError` with `reason` `EXPIRED`, `FAILED` (the order's `entryStatus`), `REFUNDED` (the order's `paymentStatus`), or `TIMEOUT`, and the last order seen in `order`. Transient failures while polling (429 `rate_limit_error`, 502/503/504, network errors) are retried until the timeout; any other error is thrown immediately. Branch on `status` / `code` / `reason`, never on message text. Inputs are checked against the platform limits (lengths of `buyerId`, `outRequestNo`, `skuId`, `consumeReason`; integer `amount` in 1–99999999) before any request is sent; invalid input throws `TypeError`.
-
 ## Payment rules
 
 - **`buyerId`** is the app's own stable user ID (1–256 chars): the logged-in user's ID, never an email that can change or a value chosen by the browser. Quota and orders belong to the buyer, so the same user must always use the same value.
@@ -135,207 +330,7 @@ Failed HTTP requests throw `CloudError` with `status` and the platform `code` (t
 - **Quota delivery**: deduct at delivery time with `quota/verify`. Deliver only when `consumeStatus = SUCCEEDED`; when it is `PROCESSING`, call `quota/refresh` with the same `outRequestNo` until it settles. Insufficient balance is HTTP 429 `insufficient_quota`.
 - Products, tiers and prices come from the console product list captured in `launch.config.json` at build time; the service key cannot fetch them. Validate the browser-sent `outProductId` / `skuId` against that whitelist and never accept an amount or product from the browser.
 
-## API reference
-
-### Console: list products
-
-`GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)
-
-Lists the products and tiers available to sell. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code.
-
-Parameters (query):
-
-| Parameter | Location | Type | Required | Description |
-|---|---|---|---|---|
-| `publicId` | query | string | No | Omit = your workspace products plus your personal products, across apps; given = the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read an app's products: a read-only collaborator gets 403; an unknown or inaccessible app → 404 |
-
-Response `{ products: Product[] }`:
-
-| Field | Type | Description |
-|---|---|---|
-| `outProductId` | string | Product ID; used in every data-plane call and recorded in `launch.config.json` |
-| `productName` / `productIconUrl` | string | Display name and icon |
-| `capabilityStatus` | `ENABLED` \| `DISABLED` \| `NOT_CONFIGURED` \| `CONFIGURING` \| `PENDING` \| `ACTION_REQUIRED` \| `TERMINATED` | Whether the product can be sold; only `ENABLED` products may be offered |
-| `statusVersion` | number | Increments when the product state changes |
-| `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | Buy-once / time pack / quota pack |
-| `quotaUnit` | `COUNT` \| `POINT` | Quota packs only |
-| `reasonMessage` | string \| null | Why the product is not sellable |
-| `chargingOptions[]` | ChargingOption[] | Pricing tiers — see [Shared objects](#shared-objects) |
-| `configurationUrl` | string | Only on products whose `capabilityStatus` is not `ENABLED`: the Alipay setup page the owner must complete before the product can be sold |
-
-Example:
-
-```json
-{
-  "products": [
-    {
-      "outProductId": "55cc3f91-…",
-      "productName": "云谌的电子书",
-      "capabilityStatus": "ENABLED",
-      "statusVersion": 3,
-      "billingMode": "QUANTITY",
-      "quotaUnit": "COUNT",
-      "reasonMessage": null,
-      "chargingOptions": [
-        { "skuId": "S0806000220889805", "planId": "PI0806000220884985", "displayName": "体验", "billingMode": "QUANTITY", "price": "0.10", "currency": "CNY", "priceVersion": 1, "entitlementRule": "QUOTA", "quotaUnit": "COUNT", "quotaAmount": 10 }
-      ]
-    }
-  ]
-}
-```
-
-### Consult a purchase
-
-`POST /api/v1/cloud/vibe-pay/purchase/consult` (scope `cloud:vibe-pay:purchase-consult`)
-
-Access decision for one-time and duration products. Quota packs return 400 `invalid_request_error` — use the quota balance instead.
-
-Parameters (body; unknown fields are rejected with 400):
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `outProductId` | string (1-128) | Yes | Product ID |
-| `buyerId` | string (1-256) | Yes | Buyer ID |
-
-Response (everything except `decision`, `capabilityStatus` and `chargingOptions` may be absent):
-
-| Field | Type | Description |
-|---|---|---|
-| `decision` | `ALLOW` \| `PURCHASE_REQUIRED` \| `DENY` | `ALLOW`: entitlement active; `PURCHASE_REQUIRED`: show the purchase entry; `DENY`: refuse |
-| `reasonCode` | string | Decision reason, e.g. `NO_ENTITLEMENT` |
-| `validFrom` / `validUntil` | string \| null | Entitlement window |
-| `productName` / `productIconUrl` | string | Product display |
-| `capabilityStatus` | `ENABLED` \| `DISABLED` \| … | Product state |
-| `chargingOptions[]` | ChargingOption[] | Pricing tiers — see [Shared objects](#shared-objects) |
-| `purchaseUrl` / `purchaseQrCode` | string | Payment link and QR image, usable as-is |
-
-### Create a purchase
-
-`POST /api/v1/cloud/vibe-pay/purchase/create` (scope `cloud:vibe-pay:purchase-create`)
-
-Creates the Alipay order for one tier. The same `outRequestNo` returns the original order; the same `outRequestNo` with different parameters returns 409.
-
-Parameters (body):
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `outProductId` | string (1-128) | Yes | Product ID |
-| `buyerId` | string (1-256) | Yes | Buyer ID |
-| `outRequestNo` | string (1-128) | Yes | Idempotency key — generate once, persist, reuse on retries |
-| `skuId` | string (1-128) | No | Tier ID; omit for single-tier products (the response then carries no `chargingOption`) |
-
-Response:
-
-| Field | Type | Description |
-|---|---|---|
-| `orderNo` | string | Platform order number (`vp_` + 32 hex chars) |
-| `outRequestNo` | string | Echo of the request number |
-| `purchaseUrl` | string \| null | Alipay payment link |
-| `purchaseQrCode` | string \| null | QR image URL — use directly as `<img src>`, do not re-encode |
-| `expireTime` | string \| null | When the payment link expires (about 30 minutes) |
-| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | `UNKNOWN` at creation; confirm with the query endpoint |
-| `chargingOption` | ChargingOption \| null | The tier purchased; `null` when the order was created without `skuId` |
-
-### Query a purchase
-
-`GET /api/v1/cloud/vibe-pay/purchase/query?outRequestNo=...` (scope `cloud:vibe-pay:purchase-query`)
-
-Returns the order with its current payment status. An order that is not yet confirmed is checked with Alipay during this call. Poll every 15 s or more.
-
-Parameters (query):
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `outRequestNo` | string | Yes | The request number used to create the purchase |
-
-Response:
-
-| Field | Type | Description |
-|---|---|---|
-| `id` | string | Record ID |
-| `orderNo` | string | Platform order number |
-| `outRequestNo` | string | Merchant request number |
-| `outProductId` | string | Product ID |
-| `buyerKey` | string | Hash of `buyerId`; the raw ID is never returned |
-| `skuId` / `billingMode` | string | Purchased tier and product type |
-| `quotedAmount` / `paidAmount` | string \| null | Quoted / actually paid amount |
-| `currency` | string | `CNY` |
-| `entryStatus` | `READY` \| `EXPIRED` \| `FAILED` \| `UNKNOWN` | `EXPIRED`: the link is dead — stop polling and create a new order |
-| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | Confirmed by Alipay; `UNKNOWN` = not confirmed yet, not unpaid. Refund status is not synced yet |
-| `paymentCheckedAt` / `paymentStatusSource` | string \| null | Last Alipay check time and its source (`ALIPAY_QUERY`) |
-| `tradeNo` | string \| null | Alipay trade number |
-| `purchaseUrl` | string \| null | Payment link |
-| `expireTime` / `paidAt` | string \| null | Expiry and payment time |
-| `createdAt` / `updatedAt` | string | Record timestamps |
-
-### Query quota balance
-
-`POST /api/v1/cloud/vibe-pay/quota/query` (scope `cloud:vibe-pay:quota-query`)
-
-Balance of a quota pack for one buyer. The query does not reserve quota; after payment, poll it until `remaining` exceeds the baseline recorded before the purchase.
-
-Parameters (body): `outProductId`, `buyerId` (same as consult).
-
-Response:
-
-| Field | Type | Description |
-|---|---|---|
-| `quotaUnit` | `COUNT` \| `POINT` | Unit |
-| `total` / `used` / `remaining` | number | Granted / consumed / remaining |
-| `asOfTime` | string | Time of the balance |
-
-### Verify quota (deduct)
-
-`POST /api/v1/cloud/vibe-pay/quota/verify` (scope `cloud:vibe-pay:quota-verify`)
-
-Atomically deducts `amount` from the buyer's balance. Insufficient balance returns 429 `insufficient_quota`.
-
-Parameters (body):
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `outProductId` | string (1-128) | Yes | Product ID |
-| `buyerId` | string (1-256) | Yes | Buyer ID |
-| `outRequestNo` | string (1-128) | Yes | Consumption idempotency key — reuse it for every retry of the same deduction |
-| `amount` | integer (1-99999999) | Yes | Amount to deduct |
-| `consumeReason` | string (1-256) | Yes | Reason, e.g. `下载《书名》` |
-
-Response:
-
-| Field | Type | Description |
-|---|---|---|
-| `action` | `VERIFY` \| `REFRESH` | Operation |
-| `consumeStatus` | `SUCCEEDED` \| `FAILED` \| `PROCESSING` | Deliver only on `SUCCEEDED`; call refresh on `PROCESSING` |
-| `consumeOrderId` | string \| null | Upstream consumption order number |
-| `consumed` | number | Amount actually deducted |
-| `remaining` | number \| null | Balance after the deduction — not the live balance; query `quota/query` for that |
-| `reasonCode` | string \| null | Reason when failed or processing |
-| `updateTime` | string | Status time |
-
-### Refresh quota verification
-
-`POST /api/v1/cloud/vibe-pay/quota/refresh` (scope `cloud:vibe-pay:quota-refresh`)
-
-Final status of a verify call, for recovery after `PROCESSING` or a timeout. Must reuse the verify call's `outRequestNo`; an unknown one returns 404.
-
-Parameters (body): `outProductId`, `buyerId`, `outRequestNo`.
-
-Response: same shape as verify, with `action = REFRESH` (or `VERIFY` when the original verification is still what is reported).
-
-### Capabilities
-
-`GET /api/v1/cloud/vibe-pay/capabilities` (scope `cloud:vibe-pay:capabilities-query`)
-
-Capability switches and platform limitations; call it once during integration to detect what is available. The key's rate limits are in [Query quotas](index.md#query-quotas).
-
-| Field | Type | Description |
-|---|---|---|
-| `apiVersion` | string | API version (`1.0`) |
-| `providerConfigured` | boolean | Whether Alipay is configured |
-| `capabilities` | object | `purchaseConsult`, `purchase`, `purchaseRequestQuery`, `entitlementQuery`, `consumption`, `consumptionQuery` — each a boolean (there is no product-list switch: the service key never lists products) |
-| `limitations` | string[] | Platform limitations in plain text |
-
-### Errors
+## Errors
 
 | HTTP | `error.type` | `error.code` | What to do |
 |---|---|---|---|
@@ -351,79 +346,8 @@ Capability switches and platform limitations; call it once during integration to
 
 Time fields are ISO 8601 strings or `yyyy-MM-dd HH:mm:ss`; use the returned value as-is.
 
-### Scenarios
+## Scenarios
 
 - Paid digital content, memberships, usage packs, and point packs
 - Purchase flow: console product list → `purchase/consult` → `purchase/create` → `purchase/query` polling
 - Quota flow: `quota/query` → server-side `quota/verify` → `quota/refresh` when the result is `PROCESSING`
-
-## Minimal example: function creates the order, frontend polls
-
-One Hono multi-route function (see the adapter shim in [agentbase/functions.md](agentbase/functions.md#multi-endpoint-functions-hono)) wraps the SDK. The buyer ID is the platform-injected user ID, never a body field.
-
-```js
-import { Hono } from 'hono';
-import { createVibePay } from '@weavefox/weaver';
-
-const app = new Hono();
-const vibePay = createVibePay();
-// Product IDs from launch.config.json, baked in at build time — never taken from the browser
-const products = { 'ebook-quota': '<outProductId>' };
-
-app.post('/orders', async (c) => {
-  const { outRequestNo, skuId } = await c.req.json();
-  const order = await vibePay.createPurchase({
-    outProductId: products['ebook-quota'],
-    buyerId: c.req.header('x-appwrite-user-id'),
-    outRequestNo,
-    skuId,
-  });
-  return c.json(order); // purchaseQrCode + purchaseUrl + expireTime for the payment page
-});
-
-app.get('/orders/:outRequestNo', async (c) => {
-  const order = await vibePay.queryPurchase(c.req.param('outRequestNo'));
-  return c.json(order);
-});
-
-app.post('/orders/:outRequestNo/consume', async (c) => {
-  const { outRequestNo } = c.req.param();
-  const consumption = await vibePay.verifyQuota({
-    outProductId: products['ebook-quota'],
-    buyerId: c.req.header('x-appwrite-user-id'),
-    outRequestNo: `${outRequestNo}-consume`, // stable per delivery, so retries do not deduct twice
-    amount: 1,
-    consumeReason: '下载电子书',
-  });
-  return c.json(consumption); // deliver only when consumeStatus === 'SUCCEEDED'
-});
-
-// ...onError + adapter shim as in agentbase/functions.md
-```
-
-Frontend (static, no keys): generate `outRequestNo` once per purchase and keep it until the order settles, then poll every 15 s.
-
-```ts
-const outRequestNo = localStorage.getItem('pendingOrder') ?? crypto.randomUUID();
-localStorage.setItem('pendingOrder', outRequestNo);
-
-const execution = await functions.createExecution({
-  functionId, xpath: '/orders', method: 'POST',
-  body: { outRequestNo, skuId }, // XPath param is xpath, not path
-});
-const order = JSON.parse(execution.responseBody);
-// render <img src={order.purchaseQrCode}> and <a href={order.purchaseUrl}>
-
-const timer = setInterval(async () => {
-  const result = await functions.createExecution({ functionId, xpath: `/orders/${outRequestNo}`, method: 'GET' });
-  const { paymentStatus, entryStatus } = JSON.parse(result.responseBody);
-  if (paymentStatus === 'PAID') {
-    clearInterval(timer);
-    localStorage.removeItem('pendingOrder');
-    // call /orders/:outRequestNo/consume, then deliver on consumeStatus === 'SUCCEEDED'
-  } else if (entryStatus === 'EXPIRED') {
-    clearInterval(timer);
-    localStorage.removeItem('pendingOrder'); // ask the user to order again — a new outRequestNo is generated next time
-  }
-}, 15000);
-```
