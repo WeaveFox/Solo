@@ -19,7 +19,7 @@ Three product types, distinguished by `billingMode`:
 
 ## Weaver SDK (Recommended)
 
-Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. Outside cloud functions the SDK works from any Node server with a service key in `WEAVEFOX_API_KEY` (a project key created in the console at `/vibe-pay/mine/api-key`, or an app key); the key must be bound to an app/project, a workspace key is rejected with 403.
+Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. Outside cloud functions the SDK works from any Node server with a service key in `WEAVEFOX_API_KEY` (a project key created in the console at `/vibe-pay/mine/api-key`, or an app key); the key must be bound to an app/project — a workspace key is rejected with 403.
 
 ```js
 import { createVibePay, VibePayPaymentError } from '@weavefox/weaver';
@@ -148,14 +148,16 @@ Response:
 | `outRequestNo` | string | Merchant request number |
 | `outProductId` | string | Product ID |
 | `buyerKey` | string | Hash of `buyerId`; the raw ID is never returned |
-| `skuId` / `billingMode` | string | Purchased tier and product type |
+| `skuId` / `billingMode` | string \| null | Purchased tier and product type |
 | `quotedAmount` / `paidAmount` | string \| null | Quoted / actually paid amount |
-| `currency` | string | `CNY` |
+| `currency` | string \| null | `CNY` |
 | `entryStatus` | `READY` \| `EXPIRED` \| `FAILED` \| `UNKNOWN` | `EXPIRED`: the link is dead — stop polling and create a new order |
 | `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | Confirmed by Alipay; `UNKNOWN` = not confirmed yet, not unpaid. Refund status is not synced yet |
 | `paymentCheckedAt` / `paymentStatusSource` | string \| null | Last Alipay check time and its source (`ALIPAY_QUERY`) |
 | `tradeNo` | string \| null | Alipay trade number |
 | `purchaseUrl` | string \| null | Payment link |
+| `purchaseQrCode` | string \| null | QR image URL — use directly as `<img src>`, do not re-encode |
+| `chargingOption` | ChargingOption \| null | The tier purchased |
 | `expireTime` / `paidAt` | string \| null | Expiry and payment time |
 | `createdAt` / `updatedAt` | string | Record timestamps |
 
@@ -165,7 +167,12 @@ Response:
 
 Balance of a quota pack for one buyer. The query does not reserve quota; after payment, poll it until `remaining` exceeds the baseline recorded before the purchase.
 
-Parameters (body): `outProductId`, `buyerId` (same as consult).
+Parameters (body):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `outProductId` | body | string (1-128) | Yes | Product ID |
+| `buyerId` | body | string (1-256) | Yes | Buyer ID |
 
 Response:
 
@@ -195,7 +202,7 @@ Response:
 
 | Field | Type | Description |
 |---|---|---|
-| `action` | `VERIFY` \| `REFRESH` | Operation |
+| `action` | `VERIFY` | Operation |
 | `consumeStatus` | `SUCCEEDED` \| `FAILED` \| `PROCESSING` | Deliver only on `SUCCEEDED`; call refresh on `PROCESSING` |
 | `consumeOrderId` | string \| null | Upstream consumption order number |
 | `consumed` | number | Amount actually deducted |
@@ -209,7 +216,13 @@ Response:
 
 Final status of a verify call, for recovery after `PROCESSING` or a timeout. Must reuse the verify call's `outRequestNo`; an unknown one returns 404.
 
-Parameters (body): `outProductId`, `buyerId`, `outRequestNo`.
+Parameters (body):
+
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `outProductId` | body | string (1-128) | Yes | Product ID |
+| `buyerId` | body | string (1-256) | Yes | Buyer ID |
+| `outRequestNo` | body | string (1-128) | Yes | The request number used by the verify call being refreshed |
 
 Response: same shape as verify, with `action = REFRESH` (or `VERIFY` when the original verification is still what is reported).
 
@@ -263,7 +276,7 @@ ChargingOption (also returned by `purchase/consult`):
 | `price` | string | Price in yuan, e.g. `"0.10"` |
 | `currency` | string | `CNY` |
 | `priceVersion` | number | Price version |
-| `entitlementRule` | string | `PERPETUAL` / `QUOTA` / ... |
+| `entitlementRule` | string | `PERPETUAL` / `FIXED_DURATION` / `QUOTA` |
 | `durationPeriod` | `WEEK` \| `MONTH` \| `QUARTER` \| `YEAR` | Duration packs only |
 | `quotaUnit` / `quotaAmount` | `COUNT` \| `POINT` / number | Quota packs only: unit and included quantity |
 
