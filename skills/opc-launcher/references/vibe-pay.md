@@ -242,7 +242,7 @@ Capability switches and platform limitations; call it once during integration to
 
 `GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)
 
-Lists the products and tiers available to sell — the only product list; there is no data-plane equivalent. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (https://www.weavefox.cn/vibe-pay/mine) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
+Lists the products and tiers available to sell — the only product list; there is no data-plane equivalent. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (https://www.weavefox.cn/vibe-pay/mine/products) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
 
 Parameters (query):
 
