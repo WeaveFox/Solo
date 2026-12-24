@@ -5,9 +5,9 @@ Sell products through Alipay: create purchase orders, confirm payment, and consu
 Two keys, split by intent — same pattern as [oss.md](oss.md):
 
 - **Service key** (`WEAVEFOX_API_KEY`, injected into Agentbase cloud functions): the **data plane** — consult, purchase, order query, quota query/verify/refresh. It can only act on products the app already knows and **cannot list products**.
-- **Management key** (`WEAVEFOX_MANAGEMENT_KEY`, development time only): the **console product list** `GET /api/open/v1/cloud/vibe-pay/products` (`mcp:apps:read`). It discovers products and tiers; it cannot purchase or consume. How the management key is obtained and used is defined once in [index.md](index.md#prerequisites).
+- **Management key**: the **console product list** `GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`) — build-time discovery of products and tiers; it cannot purchase or consume. The management key itself is covered in [index.md](index.md#prerequisites).
 
-Product discovery happens **once while building the app**: call the console list with the management key, record what the app sells in `launch.config.json`, and never call it from the running app. Re-run discovery and rebuild when tiers or prices change. If `WEAVEFOX_MANAGEMENT_KEY` is not set in your environment, request it from the user as described in [index.md](index.md#prerequisites) and wait; never ask the owner to look up `outProductId` or `skuId` by hand or to run the list call for you — discovery is the agent's job once the key is provided.
+Products are discovered **once while building the app**: list them with the console endpoint and record what the app sells in `launch.config.json` (step 3 of [Getting started](#getting-started)); the running app never lists products. Re-run discovery and rebuild when tiers or prices change.
 
 ## Overview
 
@@ -24,7 +24,7 @@ Product discovery happens **once while building the app**: call the console list
 | `POST` | `/api/v1/cloud/vibe-pay/quota/refresh` | Service key | `cloud:vibe-pay:quota-refresh` | [Refresh quota verification](#refresh-quota-verification) |
 | `GET` | `/api/v1/cloud/vibe-pay/capabilities` | Service key | `cloud:vibe-pay:capabilities-query` | [Capabilities](#capabilities) |
 
-There is no data-plane product list: the service key never lists products, so the console list above is the only discovery path.
+There is no data-plane product list: products are only available through the console endpoint above.
 
 ### Product types
 
@@ -57,7 +57,7 @@ ChargingOption — a pricing tier, returned by the console product list and by `
 
 1. Enable `vibe-pay` for the Pages app: `PATCH /api/open/v1/cloud/apps/{publicId}/services/vibe-pay` with `{ "enabled": true }` (management key — [index.md](index.md#enable--disable-a-service)).
 2. Discover products with the management key: `GET /api/open/v1/cloud/vibe-pay/products?publicId={publicId}` ([Console: list products](#console-list-products)). Omit `publicId` to list every product in your workspace plus your personal products. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (`/vibe-pay/mine/products`) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
-3. Record the products and tiers the app sells in `launch.config.json` under the backend entry's `config.vibePay.products` — not in environment variables ([project-binding.md](core/project-binding.md)). The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer. Quota packs return 400 from `purchase/consult`, so this is the only way the app learns their tiers:
+3. Record the products and tiers the app sells in `launch.config.json` under the backend entry's `config.vibePay.products` — not in environment variables ([project-binding.md](core/project-binding.md)). The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer:
 
 ```json
 {
@@ -90,7 +90,7 @@ ChargingOption — a pricing tier, returned by the console product list and by `
 ### Where the key comes from
 
 - **Deployed app**: after enabling the service, the platform injects the app's service key as `WEAVEFOX_API_KEY` inside Agentbase cloud functions. The SDK reads it automatically; do not add it to `envVars` or `secretVarNames`, and never call Vibe Pay from the browser — the static Pages output holds no keys.
-- **Any other server**: the SDK works from any Node server that has a service key in `WEAVEFOX_API_KEY` — a project key created in the console (`/vibe-pay/mine/api-key`) or an app key. The key must be bound to an app/project (`sk-wf-app-v1-…`); a workspace key is rejected with 403. The SDK always calls `https://www.weavefox.cn/api/v1/cloud`; there is no base-URL override.
+- **Any other server**: the SDK works from any Node server that has a service key in `WEAVEFOX_API_KEY` — a project key created in the console (`/vibe-pay/mine/api-key`) or an app key. The key must be bound to an app/project; a workspace key is rejected with 403.
 
 ## Weaver SDK (Recommended)
 
@@ -127,9 +127,9 @@ Failed HTTP requests throw `CloudError` with `status` and the platform `code` (t
 
 - **`buyerId`** is the app's own stable user ID (1–256 chars): the logged-in user's ID, never an email that can change or a value chosen by the browser. Quota and orders belong to the buyer, so the same user must always use the same value.
 - **`outRequestNo`** is the idempotency key (1–128 chars). Generate it once per new purchase and persist it (orders table or the client's pending-order state); every retry of the same purchase reuses it. Reusing it with different parameters returns 409.
-- **Payment status comes from `purchase/query` only.** `paymentStatus = PAID` is written after the platform confirms with Alipay — there is no callback to receive. `UNKNOWN` means *not confirmed yet*, not unpaid: never tell the user to pay again. When `entryStatus = EXPIRED` the payment link is dead — stop polling and create a new order with a new `outRequestNo`.
-- **Polling**: query every 15 s or more, for at most 10 minutes (the payment link is valid for about 30 minutes). If the order is still `UNKNOWN` after 10 minutes, tell the user the result is still processing and let them check later; do not report a failure. In a cloud function the client drives this loop with `queryPurchase` (functions time out long before 10 minutes); the SDK's `waitForPayment` is for long-lived servers only.
-- **Rate limits and metering**: every data-plane call is metered and rate limited per key; a burst of parallel calls (for example one `quota/refresh` per chapter at once) returns 429 `rate_limit_error`. Issue platform calls one at a time, cache answers that cannot change (an entitlement or a successful deduction), and never fan out per-item checks on page load.
+- **Payment status comes from `purchase/query` only.** `paymentStatus = PAID` is set once the platform confirms the payment with Alipay; there is no callback. `UNKNOWN` means *not confirmed yet*, not unpaid: never tell the user to pay again. When `entryStatus = EXPIRED` the payment link is dead — stop polling and create a new order with a new `outRequestNo`.
+- **Polling**: query every 15 s or more, for at most 10 minutes (the payment link is valid for about 30 minutes). If the order is still `UNKNOWN` after 10 minutes, tell the user the result is still processing and let them check later; do not report a failure. In a cloud function the client drives this loop with `queryPurchase`; the SDK's `waitForPayment` is for long-lived servers only.
+- **Rate limits**: every data-plane call is rate limited per key; a burst of parallel calls returns 429 `rate_limit_error`. Issue calls one at a time and cache answers that cannot change (an entitlement or a successful deduction).
 - **Quota packs**: do not call `purchase/consult` (it returns 400). Before creating the order, record `queryQuota().remaining` as the baseline; after `PAID`, poll `queryQuota` until `remaining` is above the baseline — that confirms the quota arrived.
 - **One-time / duration packs**: after `PAID`, call `purchase/consult`; `decision = ALLOW` means the entitlement is active and the product may be delivered.
 - **Quota delivery**: deduct at delivery time with `quota/verify`. Deliver only when `consumeStatus = SUCCEEDED`; when it is `PROCESSING`, call `quota/refresh` with the same `outRequestNo` until it settles. Insufficient balance is HTTP 429 `insufficient_quota`.
@@ -141,12 +141,13 @@ Failed HTTP requests throw `CloudError` with `status` and the platform `code` (t
 
 `GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)
 
-One endpoint, two depths — same convention as [quotas](index.md#query-quotas):
+Lists the products and tiers available to sell. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code.
 
-- **no `publicId`** → the caller's workspace products plus personal products, across apps
-- **`?publicId={publicId}`** → the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read them: a read-only collaborator gets 403; an unknown or inaccessible app → 404
+Parameters (query):
 
-This is the **only** product-list endpoint. It is read-only, is not metered against the service quota, and works whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code.
+| Parameter | Location | Type | Required | Description |
+|---|---|---|---|---|
+| `publicId` | query | string | No | Omit = your workspace products plus your personal products, across apps; given = the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read an app's products: a read-only collaborator gets 403; an unknown or inaccessible app → 404 |
 
 Response `{ products: Product[] }`:
 
@@ -161,6 +162,27 @@ Response `{ products: Product[] }`:
 | `reasonMessage` | string \| null | Why the product is not sellable |
 | `chargingOptions[]` | ChargingOption[] | Pricing tiers — see [Shared objects](#shared-objects) |
 | `configurationUrl` | string | Only on products whose `capabilityStatus` is not `ENABLED`: the Alipay setup page the owner must complete before the product can be sold |
+
+Example:
+
+```json
+{
+  "products": [
+    {
+      "outProductId": "55cc3f91-…",
+      "productName": "云谌的电子书",
+      "capabilityStatus": "ENABLED",
+      "statusVersion": 3,
+      "billingMode": "QUANTITY",
+      "quotaUnit": "COUNT",
+      "reasonMessage": null,
+      "chargingOptions": [
+        { "skuId": "S0806000220889805", "planId": "PI0806000220884985", "displayName": "体验", "billingMode": "QUANTITY", "price": "0.10", "currency": "CNY", "priceVersion": 1, "entitlementRule": "QUOTA", "quotaUnit": "COUNT", "quotaAmount": 10 }
+      ]
+    }
+  ]
+}
+```
 
 ### Consult a purchase
 
@@ -218,7 +240,7 @@ Response:
 
 `GET /api/v1/cloud/vibe-pay/purchase/query?outRequestNo=...` (scope `cloud:vibe-pay:purchase-query`)
 
-Returns the platform's record of the order. An unconfirmed order triggers one immediate Alipay query during this call. Poll every 15 s or more.
+Returns the order with its current payment status. An order that is not yet confirmed is checked with Alipay during this call. Poll every 15 s or more.
 
 Parameters (query):
 
@@ -304,7 +326,7 @@ Response: same shape as verify, with `action = REFRESH` (or `VERIFY` when the or
 
 `GET /api/v1/cloud/vibe-pay/capabilities` (scope `cloud:vibe-pay:capabilities-query`)
 
-Capability switches and platform limitations; call it once during integration to detect what is available. The service is metered per call (`unit: calls`); read the per-key `qps` / `qpm` and monthly quota from [Query quotas](index.md#query-quotas) instead of hardcoding them.
+Capability switches and platform limitations; call it once during integration to detect what is available. The key's rate limits are in [Query quotas](index.md#query-quotas).
 
 | Field | Type | Description |
 |---|---|---|
@@ -318,11 +340,11 @@ Capability switches and platform limitations; call it once during integration to
 | HTTP | `error.type` | `error.code` | What to do |
 |---|---|---|---|
 | 400 | `invalid_request_error` | — | Fix the parameters; consult on a quota pack also lands here |
-| 401 | `authentication_error` | — | Key missing, invalid, or reset; also when a management key is used on a data-plane call (management keys only call the console endpoints) |
-| 403 | `permission_error` / `service_disabled` | — | Service not enabled for the app (scope missing), app dormant, temporarily disabled by the platform, or a workspace key used instead of an app/project-bound key |
-| 404 | `not_found_error` | — | Order or consumption record does not exist; a product missing from the owner's inventory comes back as `cloud_service_error` with the message 未找到该商品的初始化记录 |
+| 401 | `authentication_error` | — | Key missing, invalid, or reset; also when a management key is used on a data-plane call |
+| 403 | `permission_error` / `service_disabled` | — | Service not enabled for the app, app dormant, temporarily disabled by the platform, or a workspace key used instead of an app/project-bound key |
+| 404 | `not_found_error` | — | Order or consumption record does not exist |
 | 409 | `invalid_request_error` | — | `outRequestNo` reused with different parameters — use the original parameters or a new number |
-| 429 | `rate_limit_error` | — | Per-key rate limit (`qps` or `qpm`) reached — back off and retry |
+| 429 | `rate_limit_error` | — | Per-key rate limit reached — back off and retry |
 | 429 | `insufficient_quota` | — | Balance insufficient, or the monthly call quota is exhausted |
 | 502 | `cloud_service_error` | `upstream_error` | Alipay upstream failure — retry with the same `outRequestNo` |
 | 504 | `cloud_service_error` | `upstream_timeout` | Alipay timeout — retry with the same `outRequestNo` |
