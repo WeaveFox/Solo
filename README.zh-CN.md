@@ -17,6 +17,7 @@
 [![构建](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml)
 [![npm 版本](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![npm 下载量](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
+[![测试覆盖率](https://coveralls.io/repos/github/WeaveFox/Weaver/badge.svg)](https://coveralls.io/github/WeaveFox/Weaver)
 [![开源协议](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
 [官网](https://weaver.weavefox.ai) · [文档示例](https://weaver.weavefox.ai/docs) · [服务市场](https://weaver.weavefox.ai/services) · [Agent Skill](https://weaver.weavefox.ai/agent-skill)

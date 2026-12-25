@@ -17,6 +17,7 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 [![build](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml)
 [![npm version](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![npm downloads](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
+[![Coverage Status](https://coveralls.io/repos/github/WeaveFox/Weaver/badge.svg)](https://coveralls.io/github/WeaveFox/Weaver)
 [![license](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
 [Website](https://weaver.weavefox.ai) · [Docs & Examples](https://weaver.weavefox.ai/docs) · [Services Marketplace](https://weaver.weavefox.ai/services) · [Agent Skill](https://weaver.weavefox.ai/agent-skill)
