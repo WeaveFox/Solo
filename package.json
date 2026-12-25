@@ -1,7 +1,7 @@
 {
-  "name": "@weavefox/weaver",
+  "name": "@weavefox/solo",
   "version": "0.1.0",
-  "description": "A framework for Vibe Coding full-stack applications, from development to launch for OPCer.",
+  "description": "Build solo. Ship live. Get paid. A framework for Vibe Coding full-stack applications, from development to launch for OPCer.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -26,5 +26,8 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
-  "repository": "git@github.com:WeaveFox/Weaver.git"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WeaveFox/Solo.git"
+  }
 }

@@ -239,7 +239,7 @@ function assertRequestNo(value: unknown): void {
  *
  * @example
  * ```ts
- * import { createVibePay } from '@weavefox/weaver';
+ * import { createVibePay } from '@weavefox/solo';
  * const vibePay = createVibePay();
  * const order = await vibePay.createPurchase({ outProductId, buyerId, outRequestNo });
  * const status = await vibePay.queryPurchase(order.outRequestNo); // poll this every 15 s until PAID

@@ -2,12 +2,12 @@
 
 Generate images from a text prompt, or edit images from a reference image + prompt.
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
 Enable `images` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
 
 ```js
-import { createImages } from '@weavefox/weaver';
+import { createImages } from '@weavefox/solo';
 
 const images = createImages();
 const { urls } = await images.generate({ prompt: 'A mountain at sunrise' });

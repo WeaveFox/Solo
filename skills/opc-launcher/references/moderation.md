@@ -2,12 +2,12 @@
 
 Check text and/or images for policy-violating content (e.g. political, pornographic, or other restricted material) before you publish or display it.
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
 Enable `moderation` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
 
 ```js
-import { createModeration } from '@weavefox/weaver';
+import { createModeration } from '@weavefox/solo';
 
 const moderation = createModeration();
 const { safe } = await moderation.check({ text: 'Hello world' });

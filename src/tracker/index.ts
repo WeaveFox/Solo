@@ -8,7 +8,7 @@ type TrackingWindow = Window & {
  * Calls do nothing when the injected tracker is absent.
  * @example
  * ```ts
- * import { createTracker } from '@weavefox/weaver';
+ * import { createTracker } from '@weavefox/solo';
  * createTracker().track('signup_click', { source: 'header' });
  * ```
  */

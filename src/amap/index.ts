@@ -161,7 +161,7 @@ export type AmapRouteResult = AmapPath[] | AmapTransitResult;
  *
  * @example
  * ```ts
- * import { createAmap } from '@weavefox/weaver';
+ * import { createAmap } from '@weavefox/solo';
  * const geocodes = await createAmap().geocode({ address: '浙江省杭州市' });
  * ```
  */
