@@ -1,7 +1,7 @@
 README.zh-CN.md
   s_293bda105b2ee8::t_ed6cdc983bc8d1 5,11,13-15,19,27,49,55,87
 README.md
-  s_293bda105b2ee8::t_ed6cdc983bc8d1 5,11,13-15,19,27,49,55,85
+  s_293bda105b2ee8::t_98110093544b69 5,11,13-15,19,27,49,55,85
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -17,9 +17,5 @@ README.md
       },
       "human_author": "hustcc <i@hust.cc>"
     }
-  },
-  "trace_turns": {
-    "t_ed6cdc983bc8d1": 1,
-    "t_f61fcfc45fdcec": 7
   }
 }
