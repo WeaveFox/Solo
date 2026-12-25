@@ -1,0 +1,22 @@
+README.zh-CN.md
+  s_293bda105b2ee8::t_a0578d7e9de427 4,24,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "ae28b335a6d5c4af981552c800131b0435350cb9",
+  "prompts": {},
+  "sessions": {
+    "s_293bda105b2ee8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aba6-3873-70e2-8a02-43f09058727b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_0b67e52b70db4c": 2
+  }
+}
