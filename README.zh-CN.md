@@ -19,8 +19,6 @@
 [![npm 下载量](https://img.shields.io/npm/dm/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
 [![开源协议](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
-[官网](https://solo.weavefox.ai) · [文档示例](https://solo.weavefox.ai/docs) · [服务市场](https://solo.weavefox.ai/services) · [Agent Skill](https://solo.weavefox.ai/agent-skill)
-
 <a href="https://solo.weavefox.ai">
   <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/1VthTIztbtQAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="Solo：Build solo. Ship live. Get paid." />
 </a>

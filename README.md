@@ -19,8 +19,6 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 [![npm downloads](https://img.shields.io/npm/dm/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
 [![license](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
-[Website](https://solo.weavefox.ai) · [Docs & Examples](https://solo.weavefox.ai/docs) · [Services Marketplace](https://solo.weavefox.ai/services) · [Agent Skill](https://solo.weavefox.ai/agent-skill)
-
 <a href="https://solo.weavefox.ai">
   <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/2JSIT6hhRBsAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="Solo: Build solo. Ship live. Get paid." />
 </a>
