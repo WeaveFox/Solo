@@ -1,0 +1,31 @@
+skills/opc-launcher/references/index.md
+  s_63172410f6c554::t_0428e05ec5b22a 114,127
+skills/opc-launcher/SKILL.md
+  s_63172410f6c554::t_8357bb55842ee7 24
+  s_63172410f6c554::t_0428e05ec5b22a 31,48
+skills/opc-launcher/references/deploy.md
+  s_63172410f6c554::t_0428e05ec5b22a 12,111
+skills/opc-launcher/references/vibe-pay.md
+  s_63172410f6c554::t_8357bb55842ee7 248,256
+  s_63172410f6c554::t_0428e05ec5b22a 243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "348abee22f1aa7ebc022f271fa692a3e8d950510",
+  "prompts": {},
+  "sessions": {
+    "s_63172410f6c554": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2abc6-f020-7aa0-9ba5-3fbacf9d67aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yuntan.yg <yuntan.yg@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0428e05ec5b22a": 17,
+    "t_8357bb55842ee7": 17
+  }
+}
