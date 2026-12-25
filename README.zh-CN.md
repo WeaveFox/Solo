@@ -19,8 +19,6 @@
 [![npm 下载量](https://img.shields.io/npm/dm/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
 [![开源协议](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
-[官网](https://solo.weavefox.ai) · [文档示例](https://solo.weavefox.ai/docs) · [服务市场](https://solo.weavefox.ai/services) · [Agent Skill](https://solo.weavefox.ai/agent-skill)
-
 <a href="https://solo.weavefox.ai">
   <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/1VthTIztbtQAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="Solo：Build solo. Ship live. Get paid." />
 </a>
@@ -60,8 +58,6 @@ npx skills add https://github.com/WeaveFox/Solo --skill opc-launcher
 执行完成之后，AI 会返回给你一个 WeaveFox 部署服务提供的免费应用地址，公网可访问。
 
 ### 👩🏻‍💻 使用 SDK 开发
-
-一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
 
 > [!WARNING]
 > 一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
