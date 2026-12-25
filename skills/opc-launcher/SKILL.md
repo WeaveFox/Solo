@@ -28,7 +28,7 @@ description: >-
 - When something fails, tell the user what failed and exactly what they need to do next; do not dump raw error codes or stack traces.
 - Before a multi-step operation (create app, enable services, deploy), summarize the plan in 2–3 plain sentences; proceed automatically unless user action or confirmation is required.
 - Give a one-sentence plain-language progress update at each stage: what is happening and what comes next; do not expose internal files, commands, or parameters.
-- Prefer the [official WeaveFox CLI and OpenAPI](references/index.md#cli-and-access) for platform operations. Use the console only for steps the authorized tools cannot perform. Never ask for secrets in chat or look up a service key in browser storage.
+- Before platform work, [discover the available tools and identity](references/index.md#cli-and-access). Reuse authorized host tools when available, otherwise prefer the official WeaveFox CLI and OpenAPI. Use the console only for uncovered steps. Never ask for secrets in chat or extract credentials from the browser.
 - When external setup is needed, provide a direct link and one concrete action. Continue work independent of that setup. When the user says “配置好了”, recheck the pending step and resume without recreating resources.
 - Report the verified outcome. Distinguish a preview from a verified public site. Include admin steps only where applicable.
 
@@ -45,14 +45,14 @@ description: >-
 
 Before writing application code:
 
-1. **Project state**: locate the target app directory, including within a monorepo, and inspect its `launch.config.json`. Follow [project binding](references/core/project-binding.md) to reuse existing resources and add only missing ones. Check for an existing remote app before provisioning.
+1. **Project state**: locate the target app directory, including within a monorepo. Inspect [existing bindings](references/core/project-binding.md) before provisioning. Keep local-only tasks independent of cloud access.
 2. **Scenario**: read `references/scenarios/index.md` and read only the matching scenario doc.
 
 Clarify only product-level essentials in plain language:
 
 1. **Product & Scenario**: What the product does, who uses it, and whether it needs accounts, persistent data, payments, or admin operations.
 2. **Explicit preferences**: Honor any stack, hosting, or provider choice the user already stated.
-3. **Voluntary support**: route “打赏 / 赞赏 / 请作者喝咖啡 / 支持作者 / tip the creator” to [VibePay](references/scenarios/payments-and-orders.md#voluntary-support) by default. Keep free content free. Discover products early. Prompt the owner to configure a missing product. Ask for a personal QR code only if the user explicitly chooses that method.
+3. **Voluntary support**: route “打赏 / 赞赏 / 请作者喝咖啡 / 支持作者 / tip the creator” to [VibePay](references/scenarios/payments-and-orders.md#voluntary-support) by default. Keep free content free. Reuse a matching product, or follow [creation and recovery](references/vibe-pay.md#create-or-resume-a-product) when setup is needed. Ask for a personal QR code only if the user explicitly chooses that method.
 4. **Management access**: check access before provisioning, inventory or publishing. Pause only operations that need missing authorization. Never replace a failed inventory query with an assumption that no product exists.
 
 Do not ask the user to choose frameworks, hosting, databases, or deployment modes. Use `references/core/tech-selection.md` to infer the stack from their needs; default to **WeaveFox Cloud + WeaveFox Pages** with a static frontend (Vite by default; Next.js static export when SEO is required). State the choice in one sentence and let them override.
@@ -62,7 +62,7 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 ### 2. Build & Integrate Cloud Services
 
 1. Scaffold the project per `references/core/stack-baseline.md` (framework mode, directory layout, build-time red lines) and `references/core/env-and-secrets.md` (env naming & `.env.example` hygiene).
-2. For a new project, write the generated project binding to `launch.config.json` per `references/core/project-binding.md` after app / service provisioning; for an existing project, reuse the existing binding. Frontend and scripts read it directly.
+2. Persist returned non-secret identifiers in the project's [existing binding format](references/core/project-binding.md). Reuse them on subsequent runs.
 3. For any backend or cloud-service work, read `references/index.md` first to find the relevant service, then read only the needed service documentation:
 
 - For a single-doc service, read only that `references/<service>` doc.
@@ -79,7 +79,7 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 ### 4. Deploy to Pages / Hosting
 
 1. Run the pre-deploy sync checklist in `references/core/env-and-secrets.md` (§3): `.env.example` ↔ code ↔ platform env values aligned, and no secrets in the static build output.
-2. Read the deployment guide: `references/deploy.md` (WeaveFox Pages).
+2. For a requested release, follow the [Pages deployment path](references/deploy.md#choose-the-deployment-path) supported by this environment. Skip services the app does not use.
 3. Configure required environment variables, build commands, and output settings for the Pages/hosting target.
 4. Execute the deployment workflow and report the live URL or exact blocking error from real command output.
 5. Follow [release verification](references/deploy.md#release-verification). A successful upload or an assigned URL alone does not establish public availability. Clean up temporary access as agreed, including on failure.
@@ -87,6 +87,6 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 ## Context Loading Rules
 
 - Never load all files under `references/scenarios/` or all WeaveFox service docs at once.
-- Read `references/core/project-binding.md` when `launch.config.json` exists or before creating a new app.
+- Read `references/core/project-binding.md` when `launch.config.json` or a host binding exists, or before creating a new app.
 - For pure UI or local logic changes, skip `references/deploy.md`.
 - For a redeploy, reuse bindings, verify changed artifacts and follow the deployment guide.

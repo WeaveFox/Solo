@@ -9,7 +9,9 @@ WeaveFox Cloud is the default backend for this skill: unified key issuing, quota
 
 ## Default stack composition
 
-1. **WeaveFox Pages app hosting & publish**: create a Pages app (`POST /api/open/v1/apps`), set its name, description, and SEO-friendly subdomain (`newPublicId`) via `PATCH /api/open/v1/apps/{publicId}` (App management), then upload and deploy the frontend artifact — [deploy.md](deploy.md)
+Check [available tools and access](#cli-and-access) first. The stack below describes direct OpenAPI integrations. For a host-managed app, keep its existing identity, SDK and deployment contract.
+
+1. **WeaveFox Pages**: resolve the [target app](core/project-binding.md) first. Create it only when missing. Configure requested metadata and follow the [deployment guide](deploy.md) when the user requests publication.
 2. **WeaveFox Cloud services on demand**: enable only the services the product needs (`agentbase` for database/auth/functions, plus `llm`, `oss`, `moderation`, `ocr`, `audio`, `images`, `amap`, `mail`, `dingtalk-notify`, `vibe-pay`) through the enable/disable endpoint
 3. **Using enabled services**: call enabled services from agentbase cloud functions — the platform injects the app's service key as `WEAVEFOX_API_KEY` (the SDK reads it automatically; raw HTTP uses it as a Bearer token); static Pages output holds no keys. `tracker` is the exception: it runs in the browser with the injected `window.WFTK`. When `agentbase` is enabled, read [agentbase/overview.md](agentbase/overview.md) for data and auth setup
 4. **Management plane**: use the management key only during development to create/configure apps, enable services, provision structure, and read quotas/logs — never ship it in frontend code
@@ -111,21 +113,28 @@ Ground rules:
 
 ## CLI and access
 
-Prefer the [official WeaveFox CLI](https://github.com/WeaveFox/weavefox-cli) (`wf`, package `@weavefox/cli`) or an existing authorized WeaveFox MCP connection. Run `wf tools --json` to discover available tools and argument schemas, then use `wf call <toolName> --args '<json>' --json` for a matching operation. If the CLI is unavailable or a tool is missing, use the documented [WeaveFox OpenAPI](https://www.weavefox.cn/api/open/v1/readme) directly. Reuse the same authorization scope. A permission error requires resolving access before proceeding.
+Choose a route **per operation**. Start with read-only discovery. A file on disk, a successful tool listing or a browser login does not establish access to an app.
+
+1. **Host tools.** Inspect the current session's tool catalog and schemas. If an authorized host manages this project, use its advertised operations and the matching host guidance (for example `runtime-services` or `pages`). Look for `builder_apps`, `app_services`, `appbase` and `pages_publish` only where exposed. Verify the action as well as the tool name. Keep host credentials in the host.
+2. **Official CLI / MCP.** Reuse a connected WeaveFox MCP server or check for [`wf`](https://github.com/WeaveFox/weavefox-cli) with `command -v wf`. Inspect `wf --help` and `wf tools --json`. Call only advertised tools using `wf call <toolName> --args '<json>' --json`. If listed, `wf call wf_get_me --json` can verify the account. Inspect the actual result for errors. Never assume a login method or a combined deployment command exists.
+3. **OpenAPI.** For missing operations, use the documented [WeaveFox OpenAPI](https://www.weavefox.cn/api/open/v1/readme) with management access to the same target. Check the account, workspace and bound app before switching channels. For example, cloud functions may require HTTP even when Pages tools are available over MCP.
+4. **Console.** Give a direct link and one next step only for work that needs the user or lacks a supported operation. If a request is denied, fix authorization for that target. Do not switch identities or create duplicate resources. After a timeout, check the result of the last write before retrying.
 
 | Operation | Preferred path |
 |---|---|
 | App lookup, quotas and enabled services | Management endpoints in this file |
-| Products, status and price tiers | [VibePay inventory](vibe-pay.md#support-product-discovery) with a management key |
+| Products, status and price tiers | [VibePay discovery](vibe-pay.md#support-product-discovery) via host tools or management access |
 | Create or update Pages app, enable services, provision Agentbase, deploy/test functions | [App management](#app-management), [Agentbase](agentbase/overview.md), [functions](agentbase/functions.md) |
 | Build, scan, package, upload, create version, deploy, probe URL | [Pages workflow](deploy.md) |
-| Product creation, Alipay setup, standalone key issuance, app secrets | Use the relevant console when no documented authorized tool covers the step. Do not infer endpoints from private browser traffic. |
+| Product creation | [Create or resume](vibe-pay.md#create-or-resume-a-product) through an authorized tool when available. Leave merchant confirmation and pricing to the owner. |
 
 ## Prerequisites
 
 1. The app must be a **WeaveFox Pages app** — create one via [App management](#app-management); other app shapes are rejected with 403 when enabling cloud services
-2. Use an authorized management credential for the intended account and workspace. Reuse an authenticated CLI session or read `WEAVEFOX_MANAGEMENT_KEY` for direct OpenAPI calls. The official CLI also accepts a management credential via `WEAVEFOX_API_KEY` in its own process. Cloud functions use that same variable name for a **service key**, which cannot manage apps or discover inventory. Keep the two contexts separate. If access is missing, direct the user to [API Keys](https://www.weavefox.cn/vault/open/api-keys) to configure it locally. Keep secrets out of chat, arguments, logs, browser bundles and source control.
+2. Reuse the host's authenticated session for its own tools. For external management operations, use the official CLI's configured credentials or `WEAVEFOX_MANAGEMENT_KEY` for direct HTTP. If the installed client supports login and renewal, let it manage them. Otherwise direct the user to [API Keys](https://www.weavefox.cn/vault/open/api-keys) to configure missing management access locally. Never request a key for an operation already covered by the host.
 3. Respect the approved purpose and lifetime. A temporary key authorized for inventory alone does not authorize deployment. For a temporary key covering an entire launch, reuse it through the agreed steps and disable it when done or handing off, including after failures. Remove its temporary file and verify cleanup. Leave pre-existing credentials untouched. After a timeout, reconcile the named resource before retrying a create action.
+
+The CLI can also read a **management credential** from `WEAVEFOX_API_KEY` in its own process. Cloud functions use that same name for a platform-injected **service key**. Do not load a runtime environment into the CLI or propagate CLI credentials into a build or function. Neither a runtime service key nor an end user's sign-in grants management access. Keep credentials out of chat, arguments, logs and source control.
 
 ## Enable / disable a service
 

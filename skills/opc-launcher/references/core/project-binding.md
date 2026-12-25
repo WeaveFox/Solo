@@ -1,10 +1,14 @@
 # Project Binding (`launch.config.json`)
 
-`launch.config.json` is the committed project binding written by the app setup / provisioning flow. It determines whether the project is new or existing and is the single source of truth for non-secret project identifiers used at build and deploy time.
+For standalone Solo projects, `launch.config.json` is the committed source of non-secret project identifiers. The schema below applies to this format.
 
 ## Project state
 
-Check `launch.config.json` before any setup or provisioning work:
+Inspect the target app root before setup or provisioning. An authorized host may maintain its own binding, such as `weavefox.json` with a top-level `publicId`. Use its documented workflow and preserve that format. Do not create a parallel file or migrate a project just because a host tool is installed. If both files exist, compare the target Pages IDs and workspace before writing. Resolve conflicts with the owner. Never assume an Appwrite project ID or VibePay project ID is the Pages `publicId`.
+
+When the host offers `builder_apps` for a new app, persist its app creation `requestId` before submitting. Reuse the same request ID on retry, and use only the returned `publicId` for subsequent operations. Do not send host-only fields to the public OpenAPI.
+
+For standalone projects, inspect `launch.config.json`:
 
 - **Missing** → check the intended app directory and look up matching remote apps in the authorized workspace. Confirm ambiguous ownership or identity. Create a new app only when no intended app exists.
 - **Backend present, empty hostings** → retain the existing services and product mapping. Resolve the Pages app as above and append its binding. Merge future updates without overwriting unrelated products or function IDs.

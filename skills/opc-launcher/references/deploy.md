@@ -2,18 +2,32 @@
 
 Publish frontend build artifacts as a publicly accessible app. Hosting, versioning and access control are managed by WeaveFox — no servers or domains to buy. This is the default deploy target paired with WeaveFox Cloud services ([index.md](index.md)).
 
-- Base URL: `https://www.weavefox.cn/api/open/v1`
-- Auth: [management access](index.md#cli-and-access) for provisioning and publishing. The upload step uses a short-lived token.
-- Prerequisite: a Pages app; create and configure it via the App management section in [index.md](index.md#app-management) (or the MCP tool `create_app` / platform). If you change `newPublicId`, the returned `publicId` replaces the old one — use it for all subsequent version and deploy calls. The app's `publicId` is read from `launch.config.json` ([project-binding.md](core/project-binding.md)).
-- Inspect both HTTP status and the response envelope. A nonzero `code` signals failure even on HTTP 2xx. Preserve `message` and `data.securityCheck` without logging secrets.
+## Choose the deployment path
+
+Publish only when requested. Resolve the [binding](core/project-binding.md) and [authorized tools](index.md#cli-and-access) for the intended account and app. Use one publisher for a given artifact.
+
+| Available capability | How to publish |
+|---|---|
+| Authorized host with `pages_publish` | Follow the host's Pages guidance. Pass the verified `publicId` and clean build directory according to its schema. The tool handles upload and version creation. Check the returned version and outcome before taking any further action. |
+| Official CLI or connected MCP | Inspect actual tool schemas. When available, use `wf_list_apps`, `wf_list_versions`, `wf_get_upload_token`, `wf_pages_create_version` and `wf_deploy_version` for their respective operations. If binary upload is missing, use step ② with the returned upload token. Pass the resulting artifact URL to the version tool. |
+| Direct OpenAPI | Follow the HTTP steps below against `https://www.weavefox.cn/api/open/v1`. Use management access except for the upload itself. Inspect both HTTP status and the response envelope. A nonzero `code` signals failure even on HTTP 2xx. |
+
+Do not run the full HTTP workflow after a host tool or CI has already published. If any write returns an uncertain result, reconcile the existing app, deployment or version before retrying. On a blocking security finding, fix the cause and rebuild. Do not bypass a failed check.
 
 ## Resume before uploading
 
-Use the [official CLI or OpenAPI](index.md#cli-and-access) to read the bound app and its versions (`GET /apps?publicId={publicId}` and `GET /apps/{publicId}/versions`). Check `isPublished` and compare the version marked `isCurrentRelease` with the intended version. Follow pagination when needed. After a timeout, reuse an existing version if its artifact matches. When no hosting is bound, look up existing apps by name and resolve ambiguous matches with the owner. Preserve payment settings and function IDs when adding hosting.
+If no app is bound, check for an existing match before [creating an app](index.md#app-management). After a requested rename, persist the returned `publicId` for all subsequent operations.
 
-For Pages with payments, provision Agentbase and VibePay for the target app, deploy the payment function and check the live tier with the guest web SDK before publishing. Keep local server code and keys outside the static archive. Local `/api` routes need an online equivalent.
+Read the bound app and versions through the chosen tool or `GET /apps?publicId={publicId}` and `GET /apps/{publicId}/versions`. Check `isPublished` and compare the version marked `isCurrentRelease` with the intended version. Follow pagination when needed. Reuse a matching uploaded version after a timeout. If the intended version is already live, verify it directly.
 
-## Workflow
+## Prepare the release
+
+1. **Inspect dependencies.** Static-only sites can skip cloud provisioning. For apps with services, check current bindings and quotas. Enable only required missing services in the target app. Verify the [VibePay binding](vibe-pay.md#verify-the-binding) for paid flows. Keep an existing managed runtime when it provides the required calls. Give local-only `/api` routes a deployed equivalent.
+2. **Deploy changed functions when needed.** Reuse the existing project and list functions first. With a host exposing `appbase`, inspect its function operations and follow its deploy/status contract. On OpenAPI use the [Agentbase project](agentbase/overview.md) and [function deployment](agentbase/functions.md) procedures. Save returned function IDs. Check the submitted deployment until active or failed, respecting rate limits and a bounded wait. An older live function can still answer while a new one builds. If the outcome remains unknown, report it and stop the dependent release.
+3. **Verify through the actual client.** Use the intended guest or signed-in path and a read-only operation. For Appwrite, use `xpath` in the web SDK and `path` in management executions. Verify the expected response, including the real tier for payment flows, without creating an order. A successful management call alone does not verify client access.
+4. **Build the frontend with the final IDs.** Repeat affected [local checks](core/verification-rules.md) after any binding change. Exclude backend source, credentials and merchant configuration links from the static artifact. Then publish through the selected path and perform [release verification](#release-verification).
+
+## OpenAPI workflow
 
 ### ① Get an upload token
 
@@ -128,16 +142,11 @@ This turns `/assets/...` into `./assets/...` so assets load correctly under any 
 
 ## CI/CD
 
-GitHub Action: `weavefox/pages` (repo `https://github.com/weavefox/pages`) — runs the same five steps on build output, suited to continuous deployment.
+The [official Pages GitHub Action](https://github.com/weavefox/pages) handles artifact upload, version creation and deployment. Verify the release separately.
 
-Read the hosting binding from `launch.config.json` ([project-binding.md](core/project-binding.md)): use the `hostings[]` entry's `provider` and `config` values (`publicId`, etc.) when calling the deploy API or CLI. The agent chooses the execution method and how values are passed (direct HTTP calls, provider CLI, or a project-local script). If the deploy response contains `securityCheck`, review the issues and redeploy with `securityCheckId`.
+Use the target [hosting binding](core/project-binding.md) in CI. If the deploy response contains `securityCheck`, review the issues. Only use `securityCheckId` for the same version when the platform permits confirmation and the user has accepted the specific findings.
 
 ## Preview & rollback
 
 - Versions are permanent once created; `deploy` switches the live version = natural rollback (redeploy an existing version number)
 - Live URL shape: `https://{publicId}.app.weavefox.cn`; preview URL shape: `https://{publicId}.preview.weavefox.cn`
-
-## Combination with service plans
-
-- This deploy target pairs with WeaveFox Cloud services ([index.md](index.md))
-- Configure the Pages app and enable required services. Deploy and verify cloud functions using the injected `WEAVEFOX_API_KEY` before shipping the frontend that calls them.

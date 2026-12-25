@@ -2,12 +2,12 @@
 
 Sell products through Alipay: create purchase orders, confirm payment, and consume quota packs. Data-plane calls (`/api/v1/cloud/vibe-pay/*`) use `Authorization: Bearer <service key>`; the console product list (`/api/open/v1/cloud/vibe-pay/products`) uses a management key with `mcp:apps:read`. Error shape: [index.md](index.md).
 
-Two keys, split by intent — same pattern as [oss.md](oss.md):
+Start with [product discovery](#support-product-discovery). In a host-managed project, use the host's payment SDK and account tools when provided. The two keys below apply to standalone Solo integrations.
 
 - **Service key** (`WEAVEFOX_API_KEY`, injected into Agentbase cloud functions): the **data plane** — consult, purchase, order query, quota query/verify/refresh. It can only act on products the app already knows and **cannot list products**.
 - **Management key**: the **console product list** — build-time discovery of products and tiers; it cannot purchase or consume. The management key itself is covered in [index.md](index.md#prerequisites).
 
-Products are discovered **once while building the app**: list them with the console endpoint and record what the app sells in `launch.config.json` (see [Console: list products](#console-list-products)); the running app never lists products. Re-run discovery and rebuild when tiers or prices change.
+For standalone Solo, record verified offerings in `launch.config.json` at build time. The running app never lists management inventory. Re-run discovery and rebuild when tiers or prices change.
 
 Three product types, distinguished by `billingMode`:
 
@@ -240,28 +240,42 @@ Capability switches and platform limitations; call it once during integration to
 
 ## Support product discovery
 
-Check [official CLI capabilities](index.md#cli-and-access) for a product inventory tool. If unavailable, call the [read-only OpenAPI endpoint](#console-list-products) below with a management key. Use the bound Pages app's `publicId` when available. Otherwise treat workspace results as provisional and recheck against the target app before enabling checkout. Match `productName` and inspect `capabilityStatus`, `billingMode` and `chargingOptions` before choosing a tier.
+Use the [available tools](index.md#cli-and-access) for the bound app. If the host advertises `app_services` with `vibe_pay_list_products`, use it with the verified `publicId`. Otherwise use an advertised inventory tool or the [read-only OpenAPI endpoint](#console-list-products). Treat workspace results as provisional until checked for the target app. Check any saved `outProductId` first, then match product name and purpose. Include inactive products and check all relevant pages before concluding there is no match.
 
 | Result | Agent action |
 |---|---|
-| Missing authorization, 401/403, network error, or unexpected response | Resolve [management access](index.md#cli-and-access) or retry the failed read. Product status is unknown. |
-| No relevant product | Give the owner the [我的商品](https://www.weavefox.cn/vibe-pay/mine/products) link and prompt below. Never bind an unrelated product just because it is the only one. |
+| Missing authorization, 401/403, network error, unexpected response or relevant `queryFailed: true` | Resolve [access](index.md#cli-and-access) or retry the failed read. Do not create a replacement while product identity or status is unknown. |
+| No relevant product | Follow [creation and recovery](#create-or-resume-a-product). Never bind an unrelated product just because it is the only one. |
 | Multiple plausible matches | Ask for a choice by name, price and billing mode. Do not ask for internal IDs. |
-| Product exists but is not enabled | Use its platform-provided `reasonMessage` and trusted `configurationUrl` if available. Finish Alipay setup or wait for review as appropriate. Avoid duplicate products. |
+| Product exists but is not enabled | Resume that product using its ID. Explain the returned `reasonMessage` and provide the owner's configuration step or pending status. |
 | Enabled but no suitable tier | Point the owner to the product's pricing settings. Do not invent a local price. |
-| Enabled and suitable | Confirm billing mode, CNY tier, price and identity against the requested use. Merge the selected product into the binding, preserving other products, hostings and function IDs. Rebuild and redeploy affected components when changing tiers. |
+| Enabled and suitable | Verify the requested billing mode, actual SKU, CNY price and application access. Follow the [binding checks](#verify-the-binding) below. |
 
-Example owner prompt for missing one-time support:
+## Create or resume a product
+
+For a new product, first confirm no match, the intended name and billing mode, and authorization for creation. A request to inspect inventory is read-only. Check the current tool schema for **creation**, independently of list access. If a prior request or product ID exists, reconcile it first.
+
+- **Host creation available.** For a host advertising `app_services(action="vibe_pay_create_product")`, use its verified app identity. Before submitting, persist a new product-specific UUID as `requestId` in the host's product record (for example `weavefox.json.vibePay.products[]`). Pass `publicId` and a `product` containing `requestId`, `productName` and the agreed `pricingModeList`. For one-time support the list is `[{"billingMode":"ONE_TIME"}]`. The owner sets prices in the returned configuration flow. Do not send a price, owner ID or invented product ID.
+- **Interrupted creation.** Merge the returned `outProductId` into the same record. After timeout or conflict, recheck inventory and reconcile the original request. Only retry the same creation with the same request ID and parameters when supported. Do not issue another create through a different channel. If the ID is known, resume configuration instead.
+- **Existing product.** Use the provider's configuration entry or, if advertised, `vibe_pay_resume_configuration` with the same `publicId` and `outProductId`. Share the returned setup link only with the owner. Never publish configuration links or merchant QR codes in checkout.
+- **No creation tool.** The public inventory endpoint below is read-only. Use the console prompt only if the product is missing and no authorized creation operation exists. Adapt the wording to the agreed billing mode.
 
 > 建议用 VibePay 收取一次性赞赏，内容继续免费。请到 [我的商品](https://www.weavefox.cn/vibe-pay/mine/products) 添加赞赏商品，选择一次性买断，设置金额，完成支付宝配置并上架。完成后告诉我“配置好了”，我会重新查询并接入，无需提供收款码。
 
-On “配置好了”, query again. Report the verified product, amount and any remaining setup. A Pages deployment uses the platform-injected app key. A standalone server can use a project key from [项目管理](https://www.weavefox.cn/vibe-pay/mine/api-key). Do not require a standalone payment project just to deploy Pages. Keep these order scopes distinct.
+## Verify the binding
+
+On “配置好了”, query the same product using `vibe_pay_query_product` if advertised, otherwise refresh the authorized inventory. Verify `capabilityStatus = ENABLED` and an appropriate `chargingOptions` entry before offering payment. Product creation, merchant setup and app authorization are separate steps.
+
+- **Host-managed app.** If `app_services` uses `productIds` for `enable`, read the current service binding with `list` first. The supplied list replaces the current scope. Preserve existing authorized IDs when adding the selected product, skip unchanged writes and verify the result. If current scope is unknown, resolve it before writing.
+- **Standalone Solo.** Merge only the selected verified tiers into the existing [project binding](core/project-binding.md). Preserve unrelated products, hosting and function IDs. Use the injected app service key on Pages. A project key from [项目管理](https://www.weavefox.cn/vibe-pay/mine/api-key) is an option for an independent server, never a prerequisite for Pages.
+
+Verify the effective offer through the application's runtime. Report the actual product, price and outstanding steps. Rebuild affected components after a tier change and publish only when requested.
 
 ## Console: list products
 
 `GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)
 
-Lists the products and tiers available to sell — the only product list; there is no data-plane equivalent. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (https://www.weavefox.cn/vibe-pay/mine/products) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
+This management endpoint lists products and tiers even before the service is enabled for the app. A failed list request does not imply an empty inventory. For missing or inactive products, follow [creation and recovery](#create-or-resume-a-product).
 
 Parameters (query):
 
@@ -319,7 +333,7 @@ Example:
 }
 ```
 
-Record the products and tiers the app sells in `launch.config.json` under the backend entry's `config.vibePay.products` — not in environment variables ([project-binding.md](core/project-binding.md)). The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer:
+For standalone Solo, record the products and tiers in [`launch.config.json`](core/project-binding.md) under the backend entry's `config.vibePay.products`. The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer:
 
 ```json
 {
