@@ -2,12 +2,12 @@
 
 Extract text from an image; the platform picks the best model and prompt for the scene.
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
 Enable `ocr` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
 
 ```js
-import { createOcr } from '@weavefox/weaver';
+import { createOcr } from '@weavefox/solo';
 
 const ocr = createOcr();
 const { text } = await ocr.recognize({ image: imageUrl });

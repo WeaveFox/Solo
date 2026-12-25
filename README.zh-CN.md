@@ -15,8 +15,8 @@
 覆盖从开发到上线的全过程，让 Vibe Coding 应用变得可靠，稳定、可变现。
 
 [![构建](https://github.com/WeaveFox/Solo/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Solo/actions/workflows/build.yml)
-[![npm 版本](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
-[![npm 下载量](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
+[![npm 版本](https://img.shields.io/npm/v/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
+[![npm 下载量](https://img.shields.io/npm/dm/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
 [![开源协议](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
 [官网](https://solo.weavefox.ai) · [文档示例](https://solo.weavefox.ai/docs) · [服务市场](https://solo.weavefox.ai/services) · [Agent Skill](https://solo.weavefox.ai/agent-skill)
@@ -67,13 +67,13 @@ npx skills add https://github.com/WeaveFox/Solo --skill opc-launcher
 > 一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
 
 ```bash
-npm install @weavefox/weaver
+npm install @weavefox/solo
 ```
 
 在已开通 OSS 的 Agentbase 云函数中，可以直接列出文件。服务密钥由 WeaveFox 自动注入：
 
 ```typescript
-import { createOss } from '@weavefox/weaver';
+import { createOss } from '@weavefox/solo';
 
 const oss = createOss();
 

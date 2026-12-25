@@ -2,12 +2,12 @@
 
 OpenAI-compatible chat endpoint, including SSE streaming.
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
-Enable LLM for the app, then use `createLlm()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call LLM from the browser.
+Enable LLM for the app, then use `createLlm()` from `@weavefox/solo` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call LLM from the browser.
 
 ```js
-import { createLlm } from '@weavefox/weaver';
+import { createLlm } from '@weavefox/solo';
 
 const llm = createLlm();
 const input = { messages: [{ role: 'user', content: 'Say hello' }] };

@@ -23,7 +23,7 @@ export interface AudioResult {
  *
  * @example
  * ```ts
- * import { createAudio } from '@weavefox/weaver';
+ * import { createAudio } from '@weavefox/solo';
  * const { text } = await createAudio().transcribe({ audio: audioUrl, prompt: 'Transcribe the audio' });
  * ```
  */

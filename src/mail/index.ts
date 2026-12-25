@@ -19,7 +19,7 @@ export interface MailResult {
  *
  * @example
  * ```ts
- * import { createMail } from '@weavefox/weaver';
+ * import { createMail } from '@weavefox/solo';
  * const { messageId } = await createMail().send({ to: 'reader@example.com', title: 'Welcome', content: 'Thanks for joining.' });
  * ```
  */

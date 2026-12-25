@@ -36,7 +36,7 @@ export interface LlmRequestOptions {
  *
  * @example
  * ```ts
- * import { createLlm } from '@weavefox/weaver';
+ * import { createLlm } from '@weavefox/solo';
  * const { choices } = await createLlm().chat({
  *   messages: [{ role: 'user', content: 'Say hello' }],
  * });

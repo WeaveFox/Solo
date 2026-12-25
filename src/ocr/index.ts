@@ -22,7 +22,7 @@ export interface OcrResult {
  *
  * @example
  * ```ts
- * import { createOcr } from '@weavefox/weaver';
+ * import { createOcr } from '@weavefox/solo';
  * const { text } = await createOcr().recognize({ image: imageUrl });
  * ```
  */

@@ -2,12 +2,12 @@
 
 Transcribe audio to text.
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
 Enable `audio` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
 
 ```js
-import { createAudio } from '@weavefox/weaver';
+import { createAudio } from '@weavefox/solo';
 
 const audio = createAudio();
 const { text } = await audio.transcribe({ audio: audioUrl, prompt: 'Transcribe the audio' });

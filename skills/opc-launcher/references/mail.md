@@ -2,12 +2,12 @@
 
 Send an email rendered through the platform's unified template (the app name and app share link are injected automatically).
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
 Enable `mail` for the app. Use the SDK in an Agentbase cloud function; it reads the injected app-bound `WEAVEFOX_API_KEY` automatically.
 
 ```js
-import { createMail } from '@weavefox/weaver';
+import { createMail } from '@weavefox/solo';
 
 const mail = createMail();
 const { messageId } = await mail.send({ to: 'reader@example.com', title: 'Welcome', content: 'Thanks for joining.' });

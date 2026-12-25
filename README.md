@@ -8,7 +8,6 @@
 
 <div align="center">
 
-
 # Solo, [Build solo. Ship live. Get paid.](https://solo.weavefox.ai) ✨
 
 🐠 Frontend is Fullstack, AI-native. A full-stack Vibe Coding framework for OPCs (one-person companies).
@@ -16,8 +15,8 @@
 Covers the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable.
 
 [![build](https://github.com/WeaveFox/Solo/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Solo/actions/workflows/build.yml)
-[![npm version](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
-[![npm downloads](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
+[![npm version](https://img.shields.io/npm/v/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
+[![npm downloads](https://img.shields.io/npm/dm/@weavefox/solo.svg)](https://www.npmjs.com/package/@weavefox/solo)
 [![license](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
 [Website](https://solo.weavefox.ai) · [Docs & Examples](https://solo.weavefox.ai/docs) · [Services Marketplace](https://solo.weavefox.ai/services) · [Agent Skill](https://solo.weavefox.ai/agent-skill)
@@ -66,13 +65,13 @@ When it finishes, the AI returns a free app URL hosted on WeaveFox's deployment 
 > Generally not recommended. The SDK's API is designed AI-first, which is not necessarily convenient for humans.
 
 ```bash
-npm install @weavefox/weaver
+npm install @weavefox/solo
 ```
 
 In an Agentbase cloud function with OSS enabled, list files using the service key injected by WeaveFox:
 
 ```typescript
-import { createOss } from '@weavefox/weaver';
+import { createOss } from '@weavefox/solo';
 
 const oss = createOss();
 

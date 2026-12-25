@@ -4,12 +4,12 @@ Store, list, and delete files. Data-plane calls (`/api/v1/cloud/oss/*`) use `Aut
 
 Split by intent, not by resource: the **data plane owns content writes** (upload, delete — the app manages its own files); the **management plane is read-only analysis** (list, for audit and usage reconciliation).
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
-Enable OSS for the app, then use `createOss()` from `@weavefox/weaver` inside the Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call OSS from the browser.
+Enable OSS for the app, then use `createOss()` from `@weavefox/solo` inside the Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call OSS from the browser.
 
 ```js
-import { createOss } from '@weavefox/weaver';
+import { createOss } from '@weavefox/solo';
 
 const oss = createOss();
 

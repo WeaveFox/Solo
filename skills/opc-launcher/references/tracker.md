@@ -1,13 +1,13 @@
 # tracker: user behavior
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
 Browser only, not cloud functions. WeaveFox injects `window.WFTK`; calls do nothing without it.
 
 ### Button Click
 
 ```js
-import { createTracker } from '@weavefox/weaver';
+import { createTracker } from '@weavefox/solo';
 
 const tracker = createTracker();
 document.getElementById('signup-btn')?.addEventListener('click', () => {

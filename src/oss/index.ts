@@ -30,7 +30,7 @@ export interface OssListResult {
  *
  * @example
  * ```ts
- * import { createOss } from '@weavefox/weaver';
+ * import { createOss } from '@weavefox/solo';
  * const { files } = await createOss().list();
  * ```
  */

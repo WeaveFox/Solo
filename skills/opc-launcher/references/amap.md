@@ -4,12 +4,12 @@
 
 Responses are **normalized by the platform** into structured camelCase objects (they are not the raw AMap envelope); field meanings follow the [AMap Web Service docs](https://lbs.amap.com/api/webservice/summary) for the corresponding action. Only documented parameters are accepted — unknown query parameters are ignored. Upstream business failure (e.g. invalid coordinates) → 400; upstream request failure → 502, timeout → 504.
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
-Enable AMap for the app, then use `createAmap()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call AMap from the browser. The AMap key is held by the platform.
+Enable AMap for the app, then use `createAmap()` from `@weavefox/solo` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call AMap from the browser. The AMap key is held by the platform.
 
 ```js
-import { createAmap } from '@weavefox/weaver';
+import { createAmap } from '@weavefox/solo';
 
 const amap = createAmap();
 const geocodes = await amap.geocode({ address: '浙江省杭州市西湖区', city: '杭州' });

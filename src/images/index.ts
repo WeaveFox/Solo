@@ -24,7 +24,7 @@ export interface ImagesResult {
  *
  * @example
  * ```ts
- * import { createImages } from '@weavefox/weaver';
+ * import { createImages } from '@weavefox/solo';
  * const { urls } = await createImages().generate({ prompt: 'A mountain at sunrise' });
  * ```
  */

@@ -17,12 +17,12 @@ Three product types, distinguished by `billingMode`:
 | `ONE_TIME_DURATION` | Time-limited pack (`durationPeriod`) | `purchase/consult` returns `decision = ALLOW` within `validFrom` / `validUntil` |
 | `QUANTITY` | Quota pack (`quotaAmount` of `quotaUnit`): a balance deducted per use | `quota/query` balance rises; deduct with `quota/verify` |
 
-## Weaver SDK (Recommended)
+## Solo SDK (Recommended)
 
-Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/weaver` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. The service key must be bound to an app/project (a project key from https://www.weavefox.cn/vibe-pay/mine/api-key, or an app key); a workspace key is rejected with 403.
+Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/solo` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. The service key must be bound to an app/project (a project key from https://www.weavefox.cn/vibe-pay/mine/api-key, or an app key); a workspace key is rejected with 403.
 
 ```js
-import { createVibePay } from '@weavefox/weaver';
+import { createVibePay } from '@weavefox/solo';
 
 const vibePay = createVibePay();
 // outProductId and skuId come from launch.config.json (recorded at build time); the runtime never lists products

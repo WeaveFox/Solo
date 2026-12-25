@@ -13,7 +13,7 @@ export interface ModerationResult {
  *
  * @example
  * ```ts
- * import { createModeration } from '@weavefox/weaver';
+ * import { createModeration } from '@weavefox/solo';
  * const { safe } = await createModeration().check({ text: 'Hello world' });
  * ```
  */
