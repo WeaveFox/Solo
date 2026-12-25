@@ -111,7 +111,7 @@ Ground rules:
 
 ## CLI and access
 
-Prefer existing authorized CLI or MCP connections. With `wf` (@weavefox/cli), inspect `wf tools --json` and use `wf call <toolName> --args '<json>' --json` for advertised tools and schemas. `wfs` (WeaveFox Studio) is a separate CLI. Use the documented Open API from a script for gaps. Browser login alone does not authenticate an API client.
+Prefer the [official WeaveFox CLI](https://github.com/WeaveFox/weavefox-cli) (`wf`, package `@weavefox/cli`) or an existing authorized WeaveFox MCP connection. Run `wf tools --json` to discover available tools and argument schemas, then use `wf call <toolName> --args '<json>' --json` for a matching operation. If the CLI is unavailable or a tool is missing, use the documented [WeaveFox OpenAPI](https://www.weavefox.cn/api/open/v1/readme) directly. Reuse the same authorization scope. A permission error requires resolving access before proceeding.
 
 | Operation | Preferred path |
 |---|---|
@@ -121,21 +121,10 @@ Prefer existing authorized CLI or MCP connections. With `wf` (@weavefox/cli), in
 | Build, scan, package, upload, create version, deploy, probe URL | [Pages workflow](deploy.md) |
 | Product creation, Alipay setup, standalone key issuance, app secrets | Use the relevant console when no documented authorized tool covers the step. Do not infer endpoints from private browser traffic. |
 
-Run the bundled read-only checks from the app directory with Node 22. Set `SKILL_DIR` to the actual skill directory. Use `--config path/to/launch.config.json` for a subproject.
-
-```sh
-node "$SKILL_DIR/scripts/preflight.mjs" check
-node "$SKILL_DIR/scripts/preflight.mjs" products --name "商品全名"
-node "$SKILL_DIR/scripts/preflight.mjs" status
-node "$SKILL_DIR/scripts/preflight.mjs" live --expect "本应用独有的 HTML 标题"
-```
-
-`check` reports configuration presence only. `products` without a name lists inventory. With an exact name it evaluates one-time support candidates. Confirm the intended product and tier before binding. `status` compares app publication state with the current version on the returned page. Compare it to the intended version. If `hasMore` is true, the current version may be on another page. `live` checks anonymous HTML. Verify key interactions separately. Exit 1 indicates an unresolved check (inspect the JSON status), exit 2 a configuration or request error.
-
 ## Prerequisites
 
 1. The app must be a **WeaveFox Pages app** — create one via [App management](#app-management); other app shapes are rejected with 403 when enabling cloud services
-2. Use an authorized management credential for the intended account and workspace. The helper reads `WEAVEFOX_MANAGEMENT_KEY` or `WEAVEFOX_MANAGEMENT_KEY_FILE` (a private file outside the repo, mode 600 on POSIX). If unavailable, point the user to [API Keys](https://www.weavefox.cn/vault/open/api-keys) to configure access locally. Keep secrets out of chat, arguments, logs, browser bundles and source control. The platform-injected service key `WEAVEFOX_API_KEY` cannot manage apps or discover inventory.
+2. Use an authorized management credential for the intended account and workspace. Reuse an authenticated CLI session or read `WEAVEFOX_MANAGEMENT_KEY` for direct OpenAPI calls. The official CLI also accepts a management credential via `WEAVEFOX_API_KEY` in its own process. Cloud functions use that same variable name for a **service key**, which cannot manage apps or discover inventory. Keep the two contexts separate. If access is missing, direct the user to [API Keys](https://www.weavefox.cn/vault/open/api-keys) to configure it locally. Keep secrets out of chat, arguments, logs, browser bundles and source control.
 3. Respect the approved purpose and lifetime. A temporary key authorized for inventory alone does not authorize deployment. For a temporary key covering an entire launch, reuse it through the agreed steps and disable it when done or handing off, including after failures. Remove its temporary file and verify cleanup. Leave pre-existing credentials untouched. After a timeout, reconcile the named resource before retrying a create action.
 
 ## Enable / disable a service

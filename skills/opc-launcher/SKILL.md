@@ -21,14 +21,14 @@ description: >-
 - If the user already has a project, inspect and reuse it; do not scaffold from scratch; add only the missing capabilities.
 - When the user's idea is vague, propose a small MVP (one core flow plus the necessary pages) and proceed; do not ask about features they did not mention.
 - Ask at most 1–2 business questions per stage. When the user cannot answer, choose the safe default and explain the effect briefly.
-- Match access controls to the scope. A free tutorial with optional support can remain anonymous and needs no custom admin console.
+- Match access controls to the scope. Free content with voluntary support can remain accessible without login or a custom admin console.
 - Do not present framework, hosting, or provider menus. Choose the default for their needs and let them override if they care.
 - Before enabling metered services (AI, storage, email, notifications), tell the user the current usage limit or budget cap in one sentence.
 - When a requested capability is unavailable, state the limitation plainly and offer the simplest viable alternative.
 - When something fails, tell the user what failed and exactly what they need to do next; do not dump raw error codes or stack traces.
 - Before a multi-step operation (create app, enable services, deploy), summarize the plan in 2–3 plain sentences; proceed automatically unless user action or confirmation is required.
 - Give a one-sentence plain-language progress update at each stage: what is happening and what comes next; do not expose internal files, commands, or parameters.
-- Prefer authorized CLI, MCP or documented HTTP calls. See [CLI and access](references/index.md#cli-and-access) for credential handling and console-only steps. Never ask for secrets in chat or look up a service key in browser storage.
+- Prefer the [official WeaveFox CLI and OpenAPI](references/index.md#cli-and-access) for platform operations. Use the console only for steps the authorized tools cannot perform. Never ask for secrets in chat or look up a service key in browser storage.
 - When external setup is needed, provide a direct link and one concrete action. Continue work independent of that setup. When the user says “配置好了”, recheck the pending step and resume without recreating resources.
 - Report the verified outcome. Distinguish a preview from a verified public site. Include admin steps only where applicable.
 
@@ -38,7 +38,6 @@ description: >-
 - `references/deploy.md`: WeaveFox Pages deployment guide (default hosting target).
 - `references/core/`: Shared rules — stack baseline, tech selection, project binding, env & secrets, local verification.
 - `references/scenarios/`: Stack-agnostic engineering thinking for turning vague product requests into requirements — start with `index.md` (for example, permission control, public app + admin console).
-- `scripts/preflight.mjs`: Read-only checks for the current binding, VibePay inventory and anonymous public access. Run with Node 22 from the target app directory.
 
 ## Workflow Gates
 
@@ -46,7 +45,7 @@ description: >-
 
 Before writing application code:
 
-1. **Project state**: set `SKILL_DIR` to this skill's directory and run `node "$SKILL_DIR/scripts/preflight.mjs" check` in the target app directory (including subprojects). Follow [project binding](references/core/project-binding.md) to reuse existing resources and add only missing ones. Missing local bindings alone do not establish that no remote app exists.
+1. **Project state**: locate the target app directory, including within a monorepo, and inspect its `launch.config.json`. Follow [project binding](references/core/project-binding.md) to reuse existing resources and add only missing ones. Check for an existing remote app before provisioning.
 2. **Scenario**: read `references/scenarios/index.md` and read only the matching scenario doc.
 
 Clarify only product-level essentials in plain language:

@@ -9,7 +9,7 @@ Publish frontend build artifacts as a publicly accessible app. Hosting, versioni
 
 ## Resume before uploading
 
-Read the bound app's publishing state and versions first with `node "$SKILL_DIR/scripts/preflight.mjs" status`. Reuse the selected version after an interrupted upload or timeout if it already exists and matches the intended artifact. Check existing apps by name before creating a new one when there is no hosting binding. Resolve ambiguous matches with the owner. Preserve payment settings and existing function IDs when adding hosting.
+Use the [official CLI or OpenAPI](index.md#cli-and-access) to read the bound app and its versions (`GET /apps?publicId={publicId}` and `GET /apps/{publicId}/versions`). Check `isPublished` and compare the version marked `isCurrentRelease` with the intended version. Follow pagination when needed. After a timeout, reuse an existing version if its artifact matches. When no hosting is bound, look up existing apps by name and resolve ambiguous matches with the owner. Preserve payment settings and function IDs when adding hosting.
 
 For Pages with payments, provision Agentbase and VibePay for the target app, deploy the payment function and check the live tier with the guest web SDK before publishing. Keep local server code and keys outside the static archive. Local `/api` routes need an online equivalent.
 
@@ -108,7 +108,7 @@ Response:
 
 ## Release verification
 
-Require an explicit success result and confirm the intended version is current. Run `node "$SKILL_DIR/scripts/preflight.mjs" live --expect "独有的静态页面文本"` without logged-in cookies. Verify assets, a primary route and public API flows. A redirect to sign-in, generic platform page, HTTP 404, or preview is not a verified public URL. If verification fails, report the blocker and next action.
+Require an explicit success result and confirm the intended version is current. Make an anonymous HTTP GET to the production `shareUrl` without credentials or cookies. Check the response status, redirect destination and app-specific content. For client-rendered pages, verify the rendered app in a signed-out browser. Verify assets, a primary route and public API flows. If visitors see sign-in, a generic platform page or a 404, report the blocker and next action.
 
 ## Artifact requirements
 

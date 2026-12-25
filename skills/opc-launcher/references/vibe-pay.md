@@ -240,12 +240,12 @@ Capability switches and platform limitations; call it once during integration to
 
 ## Support product discovery
 
-Run `node "$SKILL_DIR/scripts/preflight.mjs" products` from the app directory. Use `--name "商品全名"` to narrow the result. The helper uses the console API below, reads the bound Pages app when available, and makes no changes. Workspace results are provisional. Recheck with the bound app before enabling checkout.
+Check [official CLI capabilities](index.md#cli-and-access) for a product inventory tool. If unavailable, call the [read-only OpenAPI endpoint](#console-list-products) below with a management key. Use the bound Pages app's `publicId` when available. Otherwise treat workspace results as provisional and recheck against the target app before enabling checkout. Match `productName` and inspect `capabilityStatus`, `billingMode` and `chargingOptions` before choosing a tier.
 
 | Result | Agent action |
 |---|---|
 | Missing authorization, 401/403, network error, or unexpected response | Resolve [management access](index.md#cli-and-access) or retry the failed read. Product status is unknown. |
-| No relevant product | Give the owner the [我的商品](https://www.weavefox.cn/vibe-pay/mine) link and prompt below. Never bind an unrelated product just because it is the only one. |
+| No relevant product | Give the owner the [我的商品](https://www.weavefox.cn/vibe-pay/mine/products) link and prompt below. Never bind an unrelated product just because it is the only one. |
 | Multiple plausible matches | Ask for a choice by name, price and billing mode. Do not ask for internal IDs. |
 | Product exists but is not enabled | Use its platform-provided `reasonMessage` and trusted `configurationUrl` if available. Finish Alipay setup or wait for review as appropriate. Avoid duplicate products. |
 | Enabled but no suitable tier | Point the owner to the product's pricing settings. Do not invent a local price. |
@@ -253,7 +253,7 @@ Run `node "$SKILL_DIR/scripts/preflight.mjs" products` from the app directory. U
 
 Example owner prompt for missing one-time support:
 
-> 建议用 VibePay 收取自愿赞赏，课程继续免费。请到 [我的商品](https://www.weavefox.cn/vibe-pay/mine) 添加这门课的商品，选择一次性买断，设置赞赏金额，完成支付宝配置并上架。完成后告诉我“配置好了”，我会重新查询并接入，无需提供收款码。
+> 建议用 VibePay 收取一次性赞赏，内容继续免费。请到 [我的商品](https://www.weavefox.cn/vibe-pay/mine/products) 添加赞赏商品，选择一次性买断，设置金额，完成支付宝配置并上架。完成后告诉我“配置好了”，我会重新查询并接入，无需提供收款码。
 
 On “配置好了”, query again. Report the verified product, amount and any remaining setup. A Pages deployment uses the platform-injected app key. A standalone server can use a project key from [项目管理](https://www.weavefox.cn/vibe-pay/mine/api-key). Do not require a standalone payment project just to deploy Pages. Keep these order scopes distinct.
 
