@@ -1,0 +1,42 @@
+skills/opc-launcher/references/deploy.md
+  s_63172410f6c554::t_2e6f24fa6bb3a9 5-15,23,25-30,147
+  s_63172410f6c554::t_918fd7c822352a 19-21,145
+skills/opc-launcher/references/index.md
+  s_63172410f6c554::t_416f30edc141aa 14,116-121,126,129,134,137
+  s_63172410f6c554::t_918fd7c822352a 12-13
+  s_63172410f6c554::t_58ddecc46e5a77 138
+skills/opc-launcher/SKILL.md
+  s_63172410f6c554::t_416f30edc141aa 31,48,55,65,82,90
+skills/opc-launcher/references/core/project-binding.md
+  s_63172410f6c554::t_416f30edc141aa 3,7-11
+skills/opc-launcher/references/vibe-pay.md
+  s_63172410f6c554::t_918fd7c822352a 256,336
+  s_63172410f6c554::t_4199cf0d5ea58a 5,10,243,247-248,250,252,254,257-261,265-272,278
+  s_63172410f6c554::t_ac69f599a7b393 255
+skills/opc-launcher/references/scenarios/payments-and-orders.md
+  s_63172410f6c554::t_4199cf0d5ea58a 3,9-10
+skills/opc-launcher/references/core/verification-rules.md
+  s_63172410f6c554::t_2e6f24fa6bb3a9 6,9,12,15,21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "48fb603463154b7e30316ac673adacc19f1b0f08",
+  "prompts": {},
+  "sessions": {
+    "s_63172410f6c554": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2abc6-f020-7aa0-9ba5-3fbacf9d67aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yuntan.yg <yuntan.yg@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2e6f24fa6bb3a9": 24,
+    "t_416f30edc141aa": 24,
+    "t_4199cf0d5ea58a": 24,
+    "t_918fd7c822352a": 24
+  }
+}
