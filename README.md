@@ -1,28 +1,29 @@
 <img src="https://gw.alipayobjects.com/zos/antfincdn/R8sN%24GNdh6/language.svg" width="18" alt="Switch between English and Chinese"> **English** | [简体中文](./README.zh-CN.md)
 
 <div align="center">
-  <a href="https://weaver.weavefox.ai">
-    <img height="156" align="center" src="./weavefox.svg" alt="Weaver, a framework for Vibe Coding full-stack applications, covering the entire journey from development to launch.">
+  <a href="https://solo.weavefox.ai">
+    <img height="156" align="center" src="./weavefox.svg" alt="Solo, a full-stack Vibe Coding framework for one-person companies.">
   </a>
 </div>
 
 <div align="center">
 
-# Weaver, [Frontend is Fullstack, AI-native.](https://weaver.weavefox.ai) ✨
+
+# Solo, [Build solo. Ship live. Get paid.](https://solo.weavefox.ai) ✨
 
 🐠 Frontend is Fullstack, AI-native. A full-stack Vibe Coding framework for OPCs (one-person companies).
 
 Covers the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable.
 
-[![build](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Weaver/actions/workflows/build.yml)
+[![build](https://github.com/WeaveFox/Solo/actions/workflows/build.yml/badge.svg)](https://github.com/WeaveFox/Solo/actions/workflows/build.yml)
 [![npm version](https://img.shields.io/npm/v/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![npm downloads](https://img.shields.io/npm/dm/@weavefox/weaver.svg)](https://www.npmjs.com/package/@weavefox/weaver)
 [![license](https://img.shields.io/badge/license-MIT-6950a1.svg)](./LICENSE)
 
-[Website](https://weaver.weavefox.ai) · [Docs & Examples](https://weaver.weavefox.ai/docs) · [Services Marketplace](https://weaver.weavefox.ai/services) · [Agent Skill](https://weaver.weavefox.ai/agent-skill)
+[Website](https://solo.weavefox.ai) · [Docs & Examples](https://solo.weavefox.ai/docs) · [Services Marketplace](https://solo.weavefox.ai/services) · [Agent Skill](https://solo.weavefox.ai/agent-skill)
 
-<a href="https://weaver.weavefox.ai">
-  <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/GJTnRYJP9nkAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="Frontend is Fullstack, AI-native. A framework for Vibe Coding full-stack applications, covering the entire journey from development to launch, making Vibe Coding applications reliable, stable, and monetizable." />
+<a href="https://solo.weavefox.ai">
+  <img src="https://mdn.alipayobjects.com/huamei_4qpv3u/afts/img/2JSIT6hhRBsAAAAAgCAAAAgAeocTAQFr/fmt.avif" width="100%" alt="Solo: Build solo. Ship live. Get paid." />
 </a>
 
 </div>
@@ -44,18 +45,18 @@ Covers the entire journey from development to launch, making Vibe Coding applica
 Ask your AI assistant to install the Skill:
 
 ```text
-Install the opc-launcher Skill from https://github.com/WeaveFox/Weaver.
+Install the opc-launcher Skill from https://github.com/WeaveFox/Solo.
 ```
 
 Or run this command in your terminal:
 
 ```bash
-npx skills add https://github.com/WeaveFox/Weaver --skill opc-launcher
+npx skills add https://github.com/WeaveFox/Solo --skill opc-launcher
 ```
 
 Then ask your AI assistant to build the application you want:
 
-> Use the WeaveFox `opc-launcher` Skill to build a TODO List app with a database and a login system, where each user has their own TODO list. Once development is complete, deploy it to WeaveFox and give me the accessible URL.
+> Use the WeaveFox Solo `opc-launcher` Skill to build a TODO List app with a database and a login system, where each user has their own TODO list. Once development is complete, deploy it to WeaveFox and give me the accessible URL.
 
 When it finishes, the AI returns a free app URL hosted on WeaveFox's deployment service, accessible from the public internet.
 
@@ -80,7 +81,7 @@ const { files } = await oss.list({ limit: 20 });
 
 ## Real-World Cases
 
-A collection of OPC applications built with Weaver, for your inspiration.
+A collection of OPC applications built with Solo, for your inspiration.
 
 | Application                      | Description                                          |
 | -------------------------------- | ---------------------------------------------------- |
