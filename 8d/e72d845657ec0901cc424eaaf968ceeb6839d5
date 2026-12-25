@@ -1,0 +1,31 @@
+skills/opc-launcher/references/deploy.md
+  s_fb6dac2ce9d9dd::t_0494bfc36c4592 23-24,26-27,79,97-98,134-138
+  s_fb6dac2ce9d9dd::t_6c07304436614e 19,21,25,133
+  s_fb6dac2ce9d9dd::t_60fa5eb7e142d9 22
+skills/opc-launcher/references/core/project-binding.md
+  s_fb6dac2ce9d9dd::t_0494bfc36c4592 14,21-23,25
+  s_fb6dac2ce9d9dd::t_6c07304436614e 24
+  s_fb6dac2ce9d9dd::t_8235c7cb1ea61f 26
+skills/opc-launcher/references/scenarios/payments-and-orders.md
+  s_fb6dac2ce9d9dd::t_0494bfc36c4592 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "8de72d845657ec0901cc424eaaf968ceeb6839d5",
+  "prompts": {},
+  "sessions": {
+    "s_fb6dac2ce9d9dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ac42-ea94-73e0-8d3e-00262702bad7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yuntan.yg <yuntan.yg@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0494bfc36c4592": 2,
+    "t_6c07304436614e": 2
+  }
+}
