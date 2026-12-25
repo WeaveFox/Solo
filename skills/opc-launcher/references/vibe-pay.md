@@ -238,6 +238,25 @@ Capability switches and platform limitations; call it once during integration to
 | `capabilities` | object | `purchaseConsult`, `purchase`, `purchaseRequestQuery`, `entitlementQuery`, `consumption`, `consumptionQuery` — each a boolean (there is no product-list switch: the service key never lists products) |
 | `limitations` | string[] | Platform limitations in plain text |
 
+## Support product discovery
+
+Run `node "$SKILL_DIR/scripts/preflight.mjs" products` from the app directory. Use `--name "商品全名"` to narrow the result. The helper uses the console API below, reads the bound Pages app when available, and makes no changes. Workspace results are provisional. Recheck with the bound app before enabling checkout.
+
+| Result | Agent action |
+|---|---|
+| Missing authorization, 401/403, network error, or unexpected response | Resolve [management access](index.md#cli-and-access) or retry the failed read. Product status is unknown. |
+| No relevant product | Give the owner the [我的商品](https://www.weavefox.cn/vibe-pay/mine) link and prompt below. Never bind an unrelated product just because it is the only one. |
+| Multiple plausible matches | Ask for a choice by name, price and billing mode. Do not ask for internal IDs. |
+| Product exists but is not enabled | Use its platform-provided `reasonMessage` and trusted `configurationUrl` if available. Finish Alipay setup or wait for review as appropriate. Avoid duplicate products. |
+| Enabled but no suitable tier | Point the owner to the product's pricing settings. Do not invent a local price. |
+| Enabled and suitable | Confirm billing mode, CNY tier, price and identity against the requested use. Merge the selected product into the binding, preserving other products, hostings and function IDs. Rebuild and redeploy affected components when changing tiers. |
+
+Example owner prompt for missing one-time support:
+
+> 建议用 VibePay 收取自愿赞赏，课程继续免费。请到 [我的商品](https://www.weavefox.cn/vibe-pay/mine) 添加这门课的商品，选择一次性买断，设置赞赏金额，完成支付宝配置并上架。完成后告诉我“配置好了”，我会重新查询并接入，无需提供收款码。
+
+On “配置好了”, query again. Report the verified product, amount and any remaining setup. A Pages deployment uses the platform-injected app key. A standalone server can use a project key from [项目管理](https://www.weavefox.cn/vibe-pay/mine/api-key). Do not require a standalone payment project just to deploy Pages. Keep these order scopes distinct.
+
 ## Console: list products
 
 `GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)

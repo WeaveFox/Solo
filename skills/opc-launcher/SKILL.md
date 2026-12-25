@@ -6,7 +6,8 @@ description: >-
   from zero to live production without standalone backend overhead: covering scope alignment,
   scenario guidance, WeaveFox Cloud service integration (the default stack), local verification
   gates, and one-click Pages launch on WeaveFox Pages. Use whenever launching, building, or shipping a web product
-  end-to-end for an OPC, wiring up cloud capabilities, or deploying to Pages/hosting.
+  end-to-end for an OPC, wiring up cloud capabilities, adding payments or voluntary
+  support (VibePay, 打赏、赞赏、赞助作者、请作者喝咖啡), or deploying to WeaveFox Pages.
 ---
 
 # OPC Launcher
@@ -20,16 +21,16 @@ description: >-
 - If the user already has a project, inspect and reuse it; do not scaffold from scratch; add only the missing capabilities.
 - When the user's idea is vague, propose a small MVP (one core flow plus the necessary pages) and proceed; do not ask about features they did not mention.
 - Ask at most 1–2 business questions per stage. When the user cannot answer, choose the safe default and explain the effect briefly.
-- Do not ask whether they need obvious basics (permissions, admin console, user management); include the safe baseline and mention it.
+- Match access controls to the scope. A free tutorial with optional support can remain anonymous and needs no custom admin console.
 - Do not present framework, hosting, or provider menus. Choose the default for their needs and let them override if they care.
 - Before enabling metered services (AI, storage, email, notifications), tell the user the current usage limit or budget cap in one sentence.
 - When a requested capability is unavailable, state the limitation plainly and offer the simplest viable alternative.
 - When something fails, tell the user what failed and exactly what they need to do next; do not dump raw error codes or stack traces.
 - Before a multi-step operation (create app, enable services, deploy), summarize the plan in 2–3 plain sentences; proceed automatically unless user action or confirmation is required.
 - Give a one-sentence plain-language progress update at each stage: what is happening and what comes next; do not expose internal files, commands, or parameters.
-- For management operations, read the management key from the `WEAVEFOX_MANAGEMENT_KEY` environment variable. If it is missing, tell the user in one step: open `https://www.weavefox.cn/open` → API Keys, create a key, copy it, and paste it back in the conversation. Use it only for the current session; never write it into the project or commit it. A missing management key is never worked around: do not ask the user for the internal IDs (product, tier, app, function) or raw API output the key would have looked up, and do not switch to another endpoint to avoid it — ask for the key and wait.
-- When external setup is required (app creation, secret), give one concrete action and link, then wait for the user.
-- Finish with the live URL and plain-language next steps: admin entry, how to grant admin, and where to manage users/content.
+- Prefer authorized CLI, MCP or documented HTTP calls. See [CLI and access](references/index.md#cli-and-access) for credential handling and console-only steps. Never ask for secrets in chat or look up a service key in browser storage.
+- When external setup is needed, provide a direct link and one concrete action. Continue work independent of that setup. When the user says “配置好了”, recheck the pending step and resume without recreating resources.
+- Report the verified outcome. Distinguish a preview from a verified public site. Include admin steps only where applicable.
 
 ## Directory Structure
 
@@ -37,7 +38,7 @@ description: >-
 - `references/deploy.md`: WeaveFox Pages deployment guide (default hosting target).
 - `references/core/`: Shared rules — stack baseline, tech selection, project binding, env & secrets, local verification.
 - `references/scenarios/`: Stack-agnostic engineering thinking for turning vague product requests into requirements — start with `index.md` (for example, permission control, public app + admin console).
-- `scripts/`: Helper scripts for environment checks and project scaffolding.
+- `scripts/preflight.mjs`: Read-only checks for the current binding, VibePay inventory and anonymous public access. Run with Node 22 from the target app directory.
 
 ## Workflow Gates
 
@@ -45,14 +46,15 @@ description: >-
 
 Before writing application code:
 
-1. **Project state**: check `launch.config.json` in the project root. If present, read `references/core/project-binding.md` and reuse the bound app / backend / functions; continue iterating instead of creating a new app. If missing, treat the project as new.
+1. **Project state**: set `SKILL_DIR` to this skill's directory and run `node "$SKILL_DIR/scripts/preflight.mjs" check` in the target app directory (including subprojects). Follow [project binding](references/core/project-binding.md) to reuse existing resources and add only missing ones. Missing local bindings alone do not establish that no remote app exists.
 2. **Scenario**: read `references/scenarios/index.md` and read only the matching scenario doc.
 
 Clarify only product-level essentials in plain language:
 
 1. **Product & Scenario**: What the product does, who uses it, and whether it needs accounts, persistent data, payments, or admin operations.
 2. **Explicit preferences**: Honor any stack, hosting, or provider choice the user already stated.
-3. **Management key (when needed)**: If the build will create an app, enable cloud services, look up platform resources by name (for example Vibe Pay products and tiers), or deploy, check `WEAVEFOX_MANAGEMENT_KEY` now. If it is missing, request it in one step (`https://www.weavefox.cn/open` → API Keys) and wait for the user before writing application code; never ask the user to look up those IDs by hand instead.
+3. **Voluntary support**: route “打赏 / 赞赏 / 请作者喝咖啡 / 支持作者 / tip the creator” to [VibePay](references/scenarios/payments-and-orders.md#voluntary-support) by default. Keep free content free. Discover products early. Prompt the owner to configure a missing product. Ask for a personal QR code only if the user explicitly chooses that method.
+4. **Management access**: check access before provisioning, inventory or publishing. Pause only operations that need missing authorization. Never replace a failed inventory query with an assumption that no product exists.
 
 Do not ask the user to choose frameworks, hosting, databases, or deployment modes. Use `references/core/tech-selection.md` to infer the stack from their needs; default to **WeaveFox Cloud + WeaveFox Pages** with a static frontend (Vite by default; Next.js static export when SEO is required). State the choice in one sentence and let them override.
 
@@ -81,11 +83,11 @@ Read `references/core/stack-baseline.md` for the framework mode decision (Vite s
 2. Read the deployment guide: `references/deploy.md` (WeaveFox Pages).
 3. Configure required environment variables, build commands, and output settings for the Pages/hosting target.
 4. Execute the deployment workflow and report the live URL or exact blocking error from real command output.
-5. Hand off in plain language: live URL, admin entry (if applicable), how to grant admin, and where to manage users/content.
+5. Follow [release verification](references/deploy.md#release-verification). A successful upload or an assigned URL alone does not establish public availability. Clean up temporary access as agreed, including on failure.
 
 ## Context Loading Rules
 
 - Never load all files under `references/scenarios/` or all WeaveFox service docs at once.
 - Read `references/core/project-binding.md` when `launch.config.json` exists or before creating a new app.
 - For pure UI or local logic changes, skip `references/deploy.md`.
-- For re-deploying an existing app, jump straight to **4. Deploy to Pages / Hosting** and read only the matching deployment guide.
+- For a redeploy, reuse bindings, verify changed artifacts and follow the deployment guide.

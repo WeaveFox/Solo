@@ -6,7 +6,8 @@
 
 Check `launch.config.json` before any setup or provisioning work:
 
-- **Missing** → new project: create the app, enable services, provision resources, then write this file.
+- **Missing** → check the intended app directory and look up matching remote apps in the authorized workspace. Confirm ambiguous ownership or identity. Create a new app only when no intended app exists.
+- **Backend present, empty hostings** → retain the existing services and product mapping. Resolve the Pages app as above and append its binding. Merge future updates without overwriting unrelated products or function IDs.
 - **Present with valid `hostings[]` and `backends[]`** → existing project: reuse the bound app / backend / functions and continue iterating or deploying new versions. Never create a duplicate app.
 - **Present but incomplete or invalid** → stop and repair the file or report the problem; do not treat the project as new.
 - **Present but inaccessible with the current credentials** → report the permission issue; do not create a new app.

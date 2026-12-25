@@ -109,10 +109,34 @@ Ground rules:
 - When auth is enabled, re-check every table's permissions before shipping — mis-granted permissions leak data
 - Secret values never transit the API: reference secrets by name (`secretVarNames`) and confirm the exact name with the user first
 
+## CLI and access
+
+Prefer existing authorized CLI or MCP connections. With `wf` (@weavefox/cli), inspect `wf tools --json` and use `wf call <toolName> --args '<json>' --json` for advertised tools and schemas. `wfs` (WeaveFox Studio) is a separate CLI. Use the documented Open API from a script for gaps. Browser login alone does not authenticate an API client.
+
+| Operation | Preferred path |
+|---|---|
+| App lookup, quotas and enabled services | Management endpoints in this file |
+| Products, status and price tiers | [VibePay inventory](vibe-pay.md#support-product-discovery) with a management key |
+| Create or update Pages app, enable services, provision Agentbase, deploy/test functions | [App management](#app-management), [Agentbase](agentbase/overview.md), [functions](agentbase/functions.md) |
+| Build, scan, package, upload, create version, deploy, probe URL | [Pages workflow](deploy.md) |
+| Product creation, Alipay setup, standalone key issuance, app secrets | Use the relevant console when no documented authorized tool covers the step. Do not infer endpoints from private browser traffic. |
+
+Run the bundled read-only checks from the app directory with Node 22. Set `SKILL_DIR` to the actual skill directory. Use `--config path/to/launch.config.json` for a subproject.
+
+```sh
+node "$SKILL_DIR/scripts/preflight.mjs" check
+node "$SKILL_DIR/scripts/preflight.mjs" products --name "商品全名"
+node "$SKILL_DIR/scripts/preflight.mjs" status
+node "$SKILL_DIR/scripts/preflight.mjs" live --expect "本应用独有的 HTML 标题"
+```
+
+`check` reports configuration presence only. `products` without a name lists inventory. With an exact name it evaluates one-time support candidates. Confirm the intended product and tier before binding. `status` compares app publication state with the current version on the returned page. Compare it to the intended version. If `hasMore` is true, the current version may be on another page. `live` checks anonymous HTML. Verify key interactions separately. Exit 1 indicates an unresolved check (inspect the JSON status), exit 2 a configuration or request error.
+
 ## Prerequisites
 
 1. The app must be a **WeaveFox Pages app** — create one via [App management](#app-management); other app shapes are rejected with 403 when enabling cloud services
-2. Hold a **management key** for an account with access to the app (owner, or collaborator with the required read/write access) — create it at the open-platform page `https://www.weavefox.cn/open` → **API Keys** (`/vault/open/api-keys`); the key (form `sk-wf-mcp-v1-…`) is shown only at creation, so copy it then. Read it from the `WEAVEFOX_MANAGEMENT_KEY` environment variable; if missing, the user copies the key and pastes it into the conversation for this session only. Never store it in the repository. Do not confuse it with the platform-injected service key `WEAVEFOX_API_KEY` inside cloud functions.
+2. Use an authorized management credential for the intended account and workspace. The helper reads `WEAVEFOX_MANAGEMENT_KEY` or `WEAVEFOX_MANAGEMENT_KEY_FILE` (a private file outside the repo, mode 600 on POSIX). If unavailable, point the user to [API Keys](https://www.weavefox.cn/vault/open/api-keys) to configure access locally. Keep secrets out of chat, arguments, logs, browser bundles and source control. The platform-injected service key `WEAVEFOX_API_KEY` cannot manage apps or discover inventory.
+3. Respect the approved purpose and lifetime. A temporary key authorized for inventory alone does not authorize deployment. For a temporary key covering an entire launch, reuse it through the agreed steps and disable it when done or handing off, including after failures. Remove its temporary file and verify cleanup. Leave pre-existing credentials untouched. After a timeout, reconcile the named resource before retrying a create action.
 
 ## Enable / disable a service
 

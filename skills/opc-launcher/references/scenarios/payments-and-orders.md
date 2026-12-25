@@ -2,6 +2,16 @@
 
 The default payment setup on WeaveFox is the **Vibe Pay** cloud service (Alipay product payments): products, purchase orders, order confirmation, and quota consumption are all provided by the platform. Products and tiers are discovered once at build time through the console product list (management key) and recorded in `launch.config.json`; the running app only uses the service key for transactions. Read [references/vibe-pay.md](../vibe-pay.md) first and use its SDK and payment rules; the principles below still apply to any payment flow and to the parts Vibe Pay does not cover (order history, delivery records, manual corrections).
 
+## Voluntary support
+
+When users request 打赏、赞赏、支持作者、请我喝咖啡 or tips, default to **VibePay** on WeaveFox unless they chose a different provider or have an existing integration to keep. Describe the actual payment flow briefly. The provider creates an Alipay link and dynamic QR code for the order. No personal collection image is needed.
+
+1. Keep reading, progress, exercises and completion independent of payment. A dismissible support entry after completion is enough. Do not turn support into a mandatory unlock or add accounts solely for tips.
+2. Before requesting anything, check the binding and follow [product discovery](../vibe-pay.md#support-product-discovery). If setup is missing, **tell the owner** how to configure the product early and continue the free portion. Hide or disable checkout until verified. Never display simulated success or a fake payment code to visitors.
+3. Match the intent to a real offering. A dedicated `ONE_TIME` product can model one-time support when appropriate. If consultation returns `ALLOW`, thank the existing supporter. Preserve the buyer identity. For arbitrary amounts or repeated tips, explain the current product limits before committing to a design. Do not generate new buyer identities to bypass an entitlement or repurpose a quota pack.
+4. Render the actual tier price and billing terms. One tier needs one unambiguous button, multiple valid tiers need a choice. Keep opening the dialog read-only. Create an order only after explicit selection. Use [payment rules](../vibe-pay.md#payment-rules) for order recovery and confirmation.
+5. Test with mocks first, then verify the live product and price through the deployed guest flow without starting an order. Distinguish a verified price from a verified transaction. Never initiate a live order or payment merely to smoke-test a site.
+
 ## What the user says
 
 - "Let users pay for this."

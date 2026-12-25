@@ -3,9 +3,15 @@
 Publish frontend build artifacts as a publicly accessible app. Hosting, versioning and access control are managed by WeaveFox — no servers or domains to buy. This is the default deploy target paired with WeaveFox Cloud services ([index.md](index.md)).
 
 - Base URL: `https://www.weavefox.cn/api/open/v1`
-- Auth: management key (Bearer — from `WEAVEFOX_MANAGEMENT_KEY` or pasted by the user in the conversation; create at `https://www.weavefox.cn/open` → `/vault/open/api-keys`); the upload step uses a short-lived token
+- Auth: [management access](index.md#cli-and-access) for provisioning and publishing. The upload step uses a short-lived token.
 - Prerequisite: a Pages app; create and configure it via the App management section in [index.md](index.md#app-management) (or the MCP tool `create_app` / platform). If you change `newPublicId`, the returned `publicId` replaces the old one — use it for all subsequent version and deploy calls. The app's `publicId` is read from `launch.config.json` ([project-binding.md](core/project-binding.md)).
-- Response format: success `{ "code": 0, "data": ... }`, failure `{ "code": number, "message": string }`
+- Inspect both HTTP status and the response envelope. A nonzero `code` signals failure even on HTTP 2xx. Preserve `message` and `data.securityCheck` without logging secrets.
+
+## Resume before uploading
+
+Read the bound app's publishing state and versions first with `node "$SKILL_DIR/scripts/preflight.mjs" status`. Reuse the selected version after an interrupted upload or timeout if it already exists and matches the intended artifact. Check existing apps by name before creating a new one when there is no hosting binding. Resolve ambiguous matches with the owner. Preserve payment settings and existing function IDs when adding hosting.
+
+For Pages with payments, provision Agentbase and VibePay for the target app, deploy the payment function and check the live tier with the guest web SDK before publishing. Keep local server code and keys outside the static archive. Local `/api` routes need an online equivalent.
 
 ## Workflow
 
@@ -100,6 +106,10 @@ Response:
 | `data.securityCheck.issues[].recommendation` | string | Fix suggestion |
 | `data.securityCheck.issues[].resource` | object | Affected resource location (filePath, lineNumber …) |
 
+## Release verification
+
+Require an explicit success result and confirm the intended version is current. Run `node "$SKILL_DIR/scripts/preflight.mjs" live --expect "独有的静态页面文本"` without logged-in cookies. Verify assets, a primary route and public API flows. A redirect to sign-in, generic platform page, HTTP 404, or preview is not a verified public URL. If verification fails, report the blocker and next action.
+
 ## Artifact requirements
 
 - A zip archive (standard static-site output) or a **single HTML file**, **5MB max** (uncompressed total ≤ 15MB)
@@ -130,4 +140,4 @@ Read the hosting binding from `launch.config.json` ([project-binding.md](core/pr
 ## Combination with service plans
 
 - This deploy target pairs with WeaveFox Cloud services ([index.md](index.md))
-- Recommended order for the full WeaveFox loop: create and configure the Pages app (name / description / `publicId`) → enable the WeaveFox Cloud services needed by the product → build and deploy the frontend → call enabled services from agentbase cloud functions using the injected `WEAVEFOX_API_KEY`
+- Configure the Pages app and enable required services. Deploy and verify cloud functions using the injected `WEAVEFOX_API_KEY` before shipping the frontend that calls them.
