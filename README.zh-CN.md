@@ -61,8 +61,6 @@ npx skills add https://github.com/WeaveFox/Solo --skill opc-launcher
 
 ### 👩🏻‍💻 使用 SDK 开发
 
-一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
-
 > [!WARNING]
 > 一般不建议这个做，SDK 的 API 设计上是 `AI First`，对于人来使用的话， 不一定方便。
 

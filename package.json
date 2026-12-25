@@ -8,26 +8,53 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "weavefox.svg"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "test": "vitest run"
   },
-  "license": "MIT",
-  "devDependencies": {
-    "tsup": "^9.0.0",
-    "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+  "keywords": [
+    "solo",
+    "weavefox",
+    "vibe-coding",
+    "fullstack",
+    "ai",
+    "agent-skill",
+    "baas",
+    "opc"
+  ],
+  "homepage": "https://solo.weavefox.ai",
+  "bugs": {
+    "url": "https://github.com/WeaveFox/Solo/issues"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WeaveFox/Solo.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "author": "WeaveFox",
+  "devDependencies": {
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
