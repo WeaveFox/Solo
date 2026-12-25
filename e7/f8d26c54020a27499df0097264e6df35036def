@@ -1,0 +1,40 @@
+skills/opc-launcher/SKILL.md
+  s_63172410f6c554::t_73276fc0e7f911 9-10,24,31-33,41,49,56-57,86,93
+skills/opc-launcher/references/scenarios/index.md
+  s_63172410f6c554::t_73276fc0e7f911 11
+tests/opc-launcher/preflight.test.mjs
+  s_63172410f6c554::t_73276fc0e7f911 1-101
+skills/opc-launcher/references/deploy.md
+  s_63172410f6c554::t_73276fc0e7f911 6,8-14,109-112,143
+skills/opc-launcher/references/core/project-binding.md
+  s_63172410f6c554::t_73276fc0e7f911 9-10
+skills/opc-launcher/references/scenarios/payments-and-orders.md
+  s_63172410f6c554::t_73276fc0e7f911 5-14
+skills/opc-launcher/references/vibe-pay.md
+  s_63172410f6c554::t_73276fc0e7f911 241-259
+skills/opc-launcher/references/index.md
+  s_63172410f6c554::t_73276fc0e7f911 112-134,138-139
+skills/opc-launcher/scripts/preflight.mjs
+  s_63172410f6c554::t_73276fc0e7f911 1-147
+skills/opc-launcher/references/core/verification-rules.md
+  s_63172410f6c554::t_73276fc0e7f911 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "e7f8d26c54020a27499df0097264e6df35036def",
+  "prompts": {},
+  "sessions": {
+    "s_63172410f6c554": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2abc6-f020-7aa0-9ba5-3fbacf9d67aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "yuntan.yg <yuntan.yg@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_73276fc0e7f911": 12
+  }
+}
