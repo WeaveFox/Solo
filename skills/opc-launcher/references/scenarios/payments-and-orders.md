@@ -10,7 +10,7 @@ When users request 打赏、赞赏、支持作者、请我喝咖啡 or tips, def
 2. If setup is missing, [create or resume the product](../vibe-pay.md#create-or-resume-a-product) when supported. Tell the owner which setup remains and continue the free portion. Hide or disable checkout until verified. Never display simulated success or a fake payment code to visitors.
 3. Match the intent to a real offering. A dedicated `ONE_TIME` product can model one-time support when appropriate. If consultation returns `ALLOW`, thank the existing supporter. Preserve the buyer identity. For arbitrary amounts or repeated tips, explain the current product limits before committing to a design. Do not generate new buyer identities to bypass an entitlement or repurpose a quota pack.
 4. Render the actual tier price and billing terms. One tier needs one unambiguous button, multiple valid tiers need a choice. Keep opening the dialog read-only. Create an order only after explicit selection. Use [payment rules](../vibe-pay.md#payment-rules) for order recovery and confirmation.
-5. Test with mocks first, then verify the live product and price through the deployed guest flow without starting an order. Distinguish a verified price from a verified transaction. Never initiate a live order or payment merely to smoke-test a site.
+5. Test with mocks first. During [release verification](../deploy.md#release-verification), check the live product and price as a guest for public support, or with an authorized account if support requires sign-in. Keep existing access controls intact. Distinguish a verified price from a verified transaction. Never initiate a live order or payment merely to smoke-test a site.
 
 ## What the user says
 

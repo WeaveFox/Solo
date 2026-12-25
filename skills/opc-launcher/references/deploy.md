@@ -16,9 +16,15 @@ Do not run the full HTTP workflow after a host tool or CI has already published.
 
 ## Resume before uploading
 
-If no app is bound, check for an existing match before [creating an app](index.md#app-management). After a requested rename, persist the returned `publicId` for all subsequent operations.
+Reuse the bound app. If hosting is missing and the project already uses Agentbase, [recover the Pages binding](core/project-binding.md#recover-the-pages-binding). For a new project, check for an existing match before [creating an app](index.md#app-management). After a requested rename, persist the returned `publicId` for all subsequent operations.
 
-Read the bound app and versions through the chosen tool or `GET /apps?publicId={publicId}` and `GET /apps/{publicId}/versions`. Check `isPublished` and compare the version marked `isCurrentRelease` with the intended version. Follow pagination when needed. Reuse a matching uploaded version after a timeout. If the intended version is already live, verify it directly.
+Read the bound app and versions through the chosen tool or `GET /apps?publicId={publicId}` and `GET /apps/{publicId}/versions`. Follow pagination as needed. Check `isPublished` and compare the version marked `isCurrentRelease` with the intended version. If it is already live, go straight to [release verification](#release-verification).
+
+### Identify the release across retries
+
+- Before uploading the final artifact, save a unique release ID (UUID) with the target `publicId` and artifact SHA-256 outside the publish directory. For publishers that accept `changelog`, include a line `release-id: <uuid>` when creating the version. Reuse the ID only for retries of that same artifact and target. Save the returned version number.
+- If version creation times out before the number is known, check every page of the target's versions for that exact line in `releaseNotes`. Reuse only a unique match. For publishers without a changelog field, use their documented release identifier and status lookup.
+- If the lookup is incomplete or cannot identify exactly one version, stop automatic retries and deployment. Report the uncertainty. Never select the latest version by position, timestamp or a generic changelog. After a deploy timeout, check whether the saved version is current before retrying.
 
 ## Prepare the release
 
@@ -70,7 +76,7 @@ Response:
 |---|---|---|---|---|
 | `publicId` | path | string | Yes | App ID |
 | `artifactZipUrl` | body | string | Yes | The in-site URL from ② — any external URL is rejected with 400 |
-| `changelog` | body | string | Yes | Version changelog, 1–2000 chars |
+| `changelog` | body | string | Yes | Version changelog, 1–2000 chars including the [release ID](#identify-the-release-across-retries) |
 | `previewImg` | body | string | No | Preview screenshot URL |
 
 Response:
@@ -88,6 +94,8 @@ Response:
 | Parameter | Location | Type | Required | Description |
 |---|---|---|---|---|
 | `publicId` | path | string | Yes | App ID |
+| `page` | query | number | No | Start at 1 and increment while `data.hasMore` is true |
+| `pageSize` | query | number | No | Default 20, maximum 100 |
 
 Response:
 
@@ -122,7 +130,12 @@ Response:
 
 ## Release verification
 
-Require an explicit success result and confirm the intended version is current. Make an anonymous HTTP GET to the production `shareUrl` without credentials or cookies. Check the response status, redirect destination and app-specific content. For client-rendered pages, verify the rendered app in a signed-out browser. Verify assets, a primary route and public API flows. If visitors see sign-in, a generic platform page or a 404, report the blocker and next action.
+Require explicit success from the deploy operation or a fresh status lookup. Confirm the intended version is current and the app is published. Make an anonymous HTTP GET to the production `shareUrl` without credentials or cookies. Check status, redirects and app-specific content. For client-rendered pages, inspect the rendered app in a signed-out browser. Verify assets and test each route according to its intended audience.
+
+- **Public routes** must show the expected content and support public API calls without sign-in. An unexpected platform login, generic platform page or 404 blocks public verification.
+- **Protected routes** should deny anonymous access or show the expected sign-in flow. Verify the protected page and its key API calls with an authorized account. A platform access prompt does not verify the app's own login flow. If no account is available, report the signed-in flow as unverified.
+
+Report which flows passed and any remaining blocker. Preserve the intended access policy throughout verification.
 
 ## Artifact requirements
 

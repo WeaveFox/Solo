@@ -11,12 +11,18 @@ When the host offers `builder_apps` for a new app, persist its app creation `req
 For standalone projects, inspect `launch.config.json`:
 
 - **Missing** → check the intended app directory and look up matching remote apps in the authorized workspace. Confirm ambiguous ownership or identity. Create a new app only when no intended app exists.
-- **Backend present, empty hostings** → retain the existing services and product mapping. Resolve the Pages app as above and append its binding. Merge future updates without overwriting unrelated products or function IDs.
+- **Backend present, empty hostings** → preserve services, products and function IDs. For an existing Agentbase project, [recover its Pages binding](#recover-the-pages-binding) before any writes. For an independent backend, resolve the Pages app as above and append its binding.
 - **Present with valid `hostings[]` and `backends[]`** → existing project: reuse the bound app / backend / functions and continue iterating or deploying new versions. Never create a duplicate app.
 - **Present but incomplete or invalid** → stop and repair the file or report the problem; do not treat the project as new.
 - **Present but inaccessible with the current credentials** → report the permission issue; do not create a new app.
 
 Because the file is committed, another machine or a new session can detect an existing project and continue from it instead of provisioning a new one.
+
+## Recover the Pages binding
+
+1. List candidate Pages apps in the authorized workspace, including renamed apps. For each candidate, [read connection info](../agentbase/overview.md#read-connection-info) with `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project` or the equivalent read-only tool. Never use provisioning (`PUT`) for lookup.
+2. Only when exactly one app matches the saved Agentbase `config.projectId`, append a `weavefox-pages` entry to `hostings[]` with that app's `config.publicId` as shown in the [schema](#schema). A matching name alone is insufficient.
+3. If the project ID is missing, access prevents verification, or there is no unique match, pause binding and deployment. Resolve the target with the owner and recheck. Do not create a replacement app or overwrite the backend.
 
 ## Schema
 
