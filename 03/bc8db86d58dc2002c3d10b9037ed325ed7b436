@@ -1,0 +1,67 @@
+skills/opc-launcher/references/llm.md
+  s_293bda105b2ee8::t_cb826a3b226150 5,7,10
+skills/opc-launcher/references/vibe-pay.md
+  s_293bda105b2ee8::t_cb826a3b226150 20,22,25
+src/mail/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 22
+README.zh-CN.md
+  s_293bda105b2ee8::t_264c55b0ae518c 18-19,70,76
+skills/opc-launcher/references/amap.md
+  s_293bda105b2ee8::t_cb826a3b226150 7,9,12
+skills/opc-launcher/references/audio.md
+  s_293bda105b2ee8::t_cb826a3b226150 5,10
+skills/opc-launcher/references/images.md
+  s_293bda105b2ee8::t_cb826a3b226150 5,10
+skills/opc-launcher/references/tracker.md
+  s_293bda105b2ee8::t_cb826a3b226150 3,10
+src/moderation/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 16
+skills/opc-launcher/references/mail.md
+  s_293bda105b2ee8::t_cb826a3b226150 5,10
+src/oss/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 33
+skills/opc-launcher/references/moderation.md
+  s_293bda105b2ee8::t_cb826a3b226150 5,10
+skills/opc-launcher/references/oss.md
+  s_293bda105b2ee8::t_cb826a3b226150 7,9,12
+src/images/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 27
+package.json
+  s_293bda105b2ee8::t_264c55b0ae518c 2,4,29-32
+src/amap/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 164
+src/llm/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 39
+skills/opc-launcher/references/ocr.md
+  s_293bda105b2ee8::t_cb826a3b226150 5,10
+README.md
+  s_293bda105b2ee8::t_264c55b0ae518c 18-19,68,74
+src/audio/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 26
+src/ocr/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 25
+src/vibe-pay/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 242
+src/tracker/index.ts
+  s_293bda105b2ee8::t_264c55b0ae518c 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "03bc8db86d58dc2002c3d10b9037ed325ed7b436",
+  "prompts": {},
+  "sessions": {
+    "s_293bda105b2ee8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aba6-3873-70e2-8a02-43f09058727b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_264c55b0ae518c": 5,
+    "t_cb826a3b226150": 5
+  }
+}
