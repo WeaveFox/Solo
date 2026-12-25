@@ -1,0 +1,14 @@
+skills/opc-launcher/references/vibe-pay.md
+  h_4477cf8be95af6 22,51,247,337
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "57288dda333f54cb5dc6f5eedcc81b80c4b5eecd",
+  "prompts": {},
+  "humans": {
+    "h_4477cf8be95af6": {
+      "author": "炎熊 <oujinhui.ojh@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+src/tracking/index.ts
+  s_e0dd6f9d0ca401::t_5a8622b7eb2e85 8,17
+skills/opc-launcher/references/cloud/weavefox/tracking.md
+  s_e0dd6f9d0ca401::t_5a8622b7eb2e85 7-8,13-38,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "00b8b39cda4ec9f9488f03e756a1343ba679d844",
+  "prompts": {},
+  "sessions": {
+    "s_e0dd6f9d0ca401": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a281e9-80f5-7d21-affb-2f368f2d8f19",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_5a8622b7eb2e85": 23
+  }
+}

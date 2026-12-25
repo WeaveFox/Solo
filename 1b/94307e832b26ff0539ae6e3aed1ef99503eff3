@@ -1,0 +1,25 @@
+README.md
+  s_9ff0ec4ea115c3::t_ebe5a3ad409c10 46-48
+README.zh-CN.md
+  s_9ff0ec4ea115c3::t_ebe5a3ad409c10 46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "1b94307e832b26ff0539ae6e3aed1ef99503eff3",
+  "prompts": {},
+  "sessions": {
+    "s_9ff0ec4ea115c3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27e89-92ea-71e3-ad96-c4c94ae10a84",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_ad08e9b2fbffb9": 7,
+    "t_ebe5a3ad409c10": 8
+  }
+}

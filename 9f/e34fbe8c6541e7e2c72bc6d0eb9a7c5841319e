@@ -1,0 +1,116 @@
+skills/opc-launcher/references/core/stack-baseline.md
+  s_faf1aebe7ce8c7::t_14ae5aa5252969 19
+skills/opc-launcher/references/cloud/weavefox/agentbase/auth.md
+  s_faf1aebe7ce8c7::t_61a69e7774f0b0 77
+  s_faf1aebe7ce8c7::t_20e47d33187a32 22
+  s_faf1aebe7ce8c7::t_ae9de8e7a96bd2 23
+  s_faf1aebe7ce8c7::t_83a90b563de24f 3
+  s_faf1aebe7ce8c7::t_ecfd0de4a5e675 1-2,4-6,8-20,24-25,27,29,34,36-38,70,85-87,89-90,92-93,95-97,99-105,107,109-111,113,139-140,142-145
+  s_faf1aebe7ce8c7::t_c9ac0b849d5fdb 7
+  s_faf1aebe7ce8c7::t_9706f44f3b0e33 35
+  s_faf1aebe7ce8c7::t_393e1507897489 98
+  s_faf1aebe7ce8c7::t_8d0a1bbacc844e 21
+  s_faf1aebe7ce8c7::t_64452b62bad281 108
+  s_faf1aebe7ce8c7::t_f55343f5128f4c 26,28,30-33,39-69,71-76,78-84,88,91,94
+  s_faf1aebe7ce8c7::t_321262a6c147ed 106
+  s_faf1aebe7ce8c7::t_0c58a743ece21c 112,114-138,141
+skills/opc-launcher/references/cloud/weavefox/agentbase/overview.md
+  s_faf1aebe7ce8c7::t_4211d3dddab623 149
+  s_faf1aebe7ce8c7::t_fe5f1c357fd3c7 140
+  s_faf1aebe7ce8c7::t_f19cc6d20a49b7 97
+  s_faf1aebe7ce8c7::t_574dc253693690 63
+  s_faf1aebe7ce8c7::t_36a99d05a48781 20
+  s_faf1aebe7ce8c7::t_8c40e1adb44075 145
+  s_faf1aebe7ce8c7::t_d2fa0f43c1c68a 41
+  s_faf1aebe7ce8c7::t_3d80c1007fd0b7 43
+  s_faf1aebe7ce8c7::t_f42750c4754c72 3
+  s_faf1aebe7ce8c7::t_1c3b3c6f6b13f7 5
+  s_faf1aebe7ce8c7::t_c2a6e8688e794d 77
+  s_faf1aebe7ce8c7::t_5defcb93db608a 9-10
+  s_faf1aebe7ce8c7::t_d7451fb6af885b 7
+  s_faf1aebe7ce8c7::t_e4084db87cbd61 11-19
+  s_faf1aebe7ce8c7::t_046bbb20145fa7 75
+  s_faf1aebe7ce8c7::t_778c4fd8168d31 8
+  s_faf1aebe7ce8c7::t_5367772a7ae7d7 42
+skills/opc-launcher/references/cloud/weavefox/agentbase/functions.md
+  s_faf1aebe7ce8c7::t_1cb3d112efe868 3
+  s_faf1aebe7ce8c7::t_ab713492ecf477 169
+  s_faf1aebe7ce8c7::t_381290e40b9a5e 162-168
+  s_faf1aebe7ce8c7::t_07ffd30fa0033b 196
+  s_faf1aebe7ce8c7::t_170eceaad93090 216
+  s_faf1aebe7ce8c7::t_2ab1c148e54add 5-6
+  s_faf1aebe7ce8c7::t_bbd3661006b2e2 187
+  s_faf1aebe7ce8c7::t_bdab0e9192af02 40-46
+  s_faf1aebe7ce8c7::t_6775f0cdcc5223 120
+  s_faf1aebe7ce8c7::t_1f640aaaf14106 104-106
+  s_faf1aebe7ce8c7::t_4ae7058dac36e9 111
+  s_faf1aebe7ce8c7::t_600078377d5eb6 112
+  s_faf1aebe7ce8c7::t_7453a779dcc748 114-119,121-122,124-129
+  s_faf1aebe7ce8c7::t_65036eba6ea5fe 123
+  s_faf1aebe7ce8c7::t_203c132d5da496 47
+  s_faf1aebe7ce8c7::t_23099e3a8bac87 214,217
+  s_faf1aebe7ce8c7::t_f7a05087404ba6 64
+  s_faf1aebe7ce8c7::t_1d309399339cc3 130-149
+  s_faf1aebe7ce8c7::t_d9394c72e8d621 201-209
+  s_faf1aebe7ce8c7::t_1180c1eab069cc 90
+  s_faf1aebe7ce8c7::t_229496fb0eefe0 57
+  s_faf1aebe7ce8c7::t_faad0061c65b3c 4
+  s_faf1aebe7ce8c7::t_741895b45edbbd 113
+skills/opc-launcher/references/cloud/weavefox/agentbase/tables.md
+  s_faf1aebe7ce8c7::t_243e6cd9389004 3
+  s_faf1aebe7ce8c7::t_f6f3f3359f08c3 1-2,4-15,17-107
+  s_faf1aebe7ce8c7::t_1eccafb117d9ac 16
+skills/opc-launcher/references/core/tech-selection.md
+  s_faf1aebe7ce8c7::t_5f303bc05000cc 1-40
+skills/opc-launcher/references/cloud/weavefox/oss.md
+  s_faf1aebe7ce8c7::t_e2579157d9350f 21
+skills/opc-launcher/SKILL.md
+  s_faf1aebe7ce8c7::t_fa7492e747f7a7 19
+  s_faf1aebe7ce8c7::t_a97db5f576d245 21
+  s_faf1aebe7ce8c7::t_d39186924d4224 33
+skills/opc-launcher/references/cloud/weavefox/index.md
+  s_faf1aebe7ce8c7::t_efe55bf3dcccc5 27-28
+  s_faf1aebe7ce8c7::t_81004d88fc2568 53
+  s_faf1aebe7ce8c7::t_a7fc408977b362 31
+  s_faf1aebe7ce8c7::t_7f3cba149cbe7a 122
+  s_faf1aebe7ce8c7::t_de6a27329c00c9 25-26,29-30,32-41,43-49
+  s_faf1aebe7ce8c7::t_2a7e09251b00f0 168
+  s_faf1aebe7ce8c7::t_7bb5b469621ca9 57
+  s_faf1aebe7ce8c7::t_c29f554ac57891 22
+  s_faf1aebe7ce8c7::t_135eef35e03f97 77
+  s_faf1aebe7ce8c7::t_1b76952eec8584 83
+  s_faf1aebe7ce8c7::t_80cf4d8ad48948 149,151,153,155-156,158
+  s_faf1aebe7ce8c7::t_200d65223c4b43 42
+skills/opc-launcher/references/cloud/weavefox/agentbase/client-sdk.md
+  s_faf1aebe7ce8c7::t_8ba48f90d7f689 5-6
+  s_faf1aebe7ce8c7::t_260d6eb94bd2ee 1-4,7-168
+skills/opc-launcher/references/deploy/weavefox-pages.md
+  s_faf1aebe7ce8c7::t_f8df5ca6e9e8d0 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "9fe34fbe8c6541e7e2c72bc6d0eb9a7c5841319e",
+  "prompts": {},
+  "sessions": {
+    "s_faf1aebe7ce8c7": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "127966ca-f3c9-4df5-bd0b-f47ff204a03a",
+        "model": "codefuse_official_channel/GLM-5.3-Flash"
+      },
+      "human_author": "yunchen.wy <yunchen.wy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_20e47d33187a32": 884,
+    "t_23099e3a8bac87": 898,
+    "t_321262a6c147ed": 884,
+    "t_36a99d05a48781": 884,
+    "t_574dc253693690": 884,
+    "t_65036eba6ea5fe": 897,
+    "t_c1850627949e0a": 884,
+    "t_e3c18fc2997548": 894,
+    "t_fe5f1c357fd3c7": 884
+  }
+}

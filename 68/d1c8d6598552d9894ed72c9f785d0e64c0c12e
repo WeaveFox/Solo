@@ -1,0 +1,25 @@
+src/amap/index.ts
+  s_39dcc3cbb99045::t_c940e5783c3464 67,72,77,82
+  s_39dcc3cbb99045::t_85387755f69e2f 97,102,107,112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "68d1c8d6598552d9894ed72c9f785d0e64c0c12e",
+  "prompts": {},
+  "sessions": {
+    "s_39dcc3cbb99045": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "85d28d15-8103-47cb-b7ff-2298fc2e6400",
+        "model": "codefuse_official_channel/GLM-5.3"
+      },
+      "human_author": "谨欣 <echo.cmy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_85387755f69e2f": 16,
+    "t_9c1d92877f1884": 16,
+    "t_c940e5783c3464": 16
+  }
+}

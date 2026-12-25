@@ -1,0 +1,78 @@
+README.md
+  h_63dffd5e80151f 5
+README.zh-CN.md
+  h_63dffd5e80151f 5
+weavefox.svg
+  h_63dffd5e80151f 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "00d2ab2db9ae8321547c03210d964c6dadfa161a",
+  "prompts": {},
+  "humans": {
+    "h_63dffd5e80151f": {
+      "author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_049c39ba11a3b5": 23,
+    "t_1687f041c4dd9a": 39,
+    "t_1bfbae64a577cc": 35,
+    "t_298af3ad9d3df7": 2,
+    "t_2a00072453ffa4": 10,
+    "t_2e28f891e9f3ee": 8,
+    "t_34af90675aad78": 55,
+    "t_35af622d4700e7": 37,
+    "t_3bef76f1c98abb": 3,
+    "t_45dfa22b1f4000": 3,
+    "t_4cc22a8bd13fb1": 42,
+    "t_51f0c50ff05921": 39,
+    "t_5495cd4ffeff92": 8,
+    "t_58f6b3939c3e32": 3,
+    "t_5e5d2e716bc932": 45,
+    "t_5ef9a84fb2c827": 39,
+    "t_63b1cf73b648f4": 39,
+    "t_65b8f9344e3798": 9,
+    "t_6ad08c9d772fee": 7,
+    "t_6b5acf54a5d0b2": 48,
+    "t_76362b98b08769": 13,
+    "t_77e30200e3ada5": 6,
+    "t_7e46d4bce2d893": 15,
+    "t_829bb62da3ab42": 47,
+    "t_91a60674e1c12a": 4,
+    "t_92cd55ea9a20de": 32,
+    "t_93d583a0dc322c": 21,
+    "t_9634e5ce63f0ce": 37,
+    "t_972fad7b65d534": 22,
+    "t_99103a9a77c5a5": 9,
+    "t_99cac7e2b6777a": 23,
+    "t_9b673099ec1760": 61,
+    "t_9bb405d44ad84e": 30,
+    "t_9dc0d78464b7e0": 63,
+    "t_a3696c58016c06": 9,
+    "t_a3fce99c43b8f8": 45,
+    "t_a6c79825c078f7": 33,
+    "t_a7af64e51b3e85": 58,
+    "t_ace797f45d7afc": 38,
+    "t_b0936af6e66d2b": 55,
+    "t_b0c3b310c815cd": 51,
+    "t_b363dc7d342e0e": 17,
+    "t_ba0fd2037ca563": 23,
+    "t_bf328480f48fdd": 53,
+    "t_c15c907c8683e9": 8,
+    "t_d089aa1b93f8c3": 39,
+    "t_d1210bd5095139": 8,
+    "t_d8adb8eaa5d30a": 17,
+    "t_d8ed5512d815a8": 32,
+    "t_dd041c13b7fa46": 61,
+    "t_e54494339f4510": 61,
+    "t_e7d64207654bfb": 20,
+    "t_ea21bb9343d80b": 35,
+    "t_f2ada8fe677399": 23,
+    "t_f43fe617930f0e": 40,
+    "t_f8ac3491d98b60": 41,
+    "t_fbb854fd9cf208": 46,
+    "t_ffbfe9d06797b9": 51
+  }
+}

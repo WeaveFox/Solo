@@ -1,0 +1,82 @@
+src/images/index.ts
+  s_8d9f4c277a226f::t_c0e97397b879f7 1-21,31-34,42-45,53-57
+  s_8d9f4c277a226f::t_b91460550130a2 22-30,35-41,46-52
+skills/opc-launcher/references/cloud/weavefox/images.md
+  s_8d9f4c277a226f::t_dfe5cf89521c51 5-18
+skills/opc-launcher/references/cloud/weavefox/ocr.md
+  s_8d9f4c277a226f::t_53bb3f47ca9120 20
+  s_8d9f4c277a226f::t_dfe5cf89521c51 5-16
+  s_8d9f4c277a226f::t_cf3e60f3fa464b 21
+tests/cloud/index.test.ts
+  s_8d9f4c277a226f::t_77112dd2e34c7d 1-95
+skills/opc-launcher/references/cloud/weavefox/oss.md
+  s_8d9f4c277a226f::t_b91460550130a2 21
+src/moderation/index.ts
+  s_8d9f4c277a226f::t_b91460550130a2 11-19,24-30
+  s_8d9f4c277a226f::t_c0e97397b879f7 1-10,20-23,31-35
+skills/opc-launcher/references/cloud/weavefox/audio.md
+  s_8d9f4c277a226f::t_dfe5cf89521c51 5-16
+  s_8d9f4c277a226f::t_53bb3f47ca9120 20
+  s_8d9f4c277a226f::t_1e016b4946b5c8 21
+src/index.ts
+  s_8d9f4c277a226f::t_55a8155b325c43 6
+  s_8d9f4c277a226f::t_b8de62da184f36 12,15
+  s_8d9f4c277a226f::t_c0e97397b879f7 7-11,13-14,16-21
+  s_8d9f4c277a226f::t_b91460550130a2 5
+  s_8d9f4c277a226f::t_0a797a906e7c68 3-4
+src/mail/index.ts
+  s_8d9f4c277a226f::t_b91460550130a2 17-25,30-36
+  s_8d9f4c277a226f::t_c0e97397b879f7 1-16,26-29,37-41
+tests/oss/index.test.ts
+  s_8d9f4c277a226f::t_77112dd2e34c7d 49-54,66,72-74
+  s_8d9f4c277a226f::t_b91460550130a2 2,67
+skills/opc-launcher/references/cloud/weavefox/mail.md
+  s_8d9f4c277a226f::t_dfe5cf89521c51 5,7-16
+  s_8d9f4c277a226f::t_a9cfbfd3cdaba8 20-23
+src/audio/index.ts
+  s_8d9f4c277a226f::t_b91460550130a2 20-28,33-39
+  s_8d9f4c277a226f::t_c0e97397b879f7 1-9,29-32,41-44
+  s_8d9f4c277a226f::t_b8de62da184f36 10-19,40
+src/utils/cloud.ts
+  s_8d9f4c277a226f::t_b91460550130a2 12,23
+  s_8d9f4c277a226f::t_c0e97397b879f7 1-11,13-22,24-40
+src/ocr/index.ts
+  s_8d9f4c277a226f::t_b8de62da184f36 10-19,40
+  s_8d9f4c277a226f::t_b91460550130a2 20-28,33-39
+  s_8d9f4c277a226f::t_c0e97397b879f7 1-9,29-32,41-44
+src/oss/index.ts
+  s_8d9f4c277a226f::t_55a8155b325c43 15-19,61
+  s_8d9f4c277a226f::t_b91460550130a2 1,28,37
+  s_8d9f4c277a226f::t_c0e97397b879f7 3,51,62-66,78
+  s_8d9f4c277a226f::t_56c3090ba036f2 20
+skills/opc-launcher/references/cloud/weavefox/moderation.md
+  s_8d9f4c277a226f::t_53bb3f47ca9120 20
+  s_8d9f4c277a226f::t_dfe5cf89521c51 5-16
+  s_8d9f4c277a226f::t_59e170131c92fb 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "405d4e4557f7a75eb76c8740719684b39ef71c92",
+  "prompts": {},
+  "sessions": {
+    "s_8d9f4c277a226f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2825b-4655-7922-be6e-0c1c810105cc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_53bb3f47ca9120": 6,
+    "t_55a8155b325c43": 9,
+    "t_56c3090ba036f2": 8,
+    "t_77112dd2e34c7d": 1,
+    "t_b8de62da184f36": 2,
+    "t_b91460550130a2": 5,
+    "t_c0e97397b879f7": 1,
+    "t_dfe5cf89521c51": 6
+  }
+}

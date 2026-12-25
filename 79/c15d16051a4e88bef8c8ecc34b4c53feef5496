@@ -1,0 +1,45 @@
+LICENSE
+  s_faf1aebe7ce8c7::t_840494886664d6 1-21
+README.md
+  s_faf1aebe7ce8c7::t_d113a6d1fdf984 1-48
+skills/fullstack/references/services/weavefox.md
+  s_faf1aebe7ce8c7::t_8fbed24691cb93 1-100
+skills/fullstack/references/deploy/weavefox-pages.md
+  s_faf1aebe7ce8c7::t_78c898832e445b 17,21-25,27-29,34
+  s_faf1aebe7ce8c7::t_2f1447b08dc95b 1-16,18-20,26,30-33,35-50
+docs/provider-spec.md
+  s_faf1aebe7ce8c7::t_d30ed035f00813 1-42
+docs/architecture.md
+  s_faf1aebe7ce8c7::t_ff72cef5cd3c11 1-38
+examples/full-weavefox/README.md
+  s_faf1aebe7ce8c7::t_e015228153fc89 1-7,9-20,22,25-47,49-60
+  s_faf1aebe7ce8c7::t_079739c68b148e 8,21,23-24,48
+CONTRIBUTING.md
+  s_faf1aebe7ce8c7::t_661931729aeb7b 1-23
+skills/fullstack/references/services/cloudflare.md
+  s_faf1aebe7ce8c7::t_7538a1cb70feaa 1-13
+skills/fullstack/references/deploy/vercel.md
+  s_faf1aebe7ce8c7::t_08a6e8ff3692c8 1-11
+skills/fullstack/SKILL.md
+  s_faf1aebe7ce8c7::t_848ae3057ba6a0 1-89
+skills/fullstack/references/services/vercel.md
+  s_faf1aebe7ce8c7::t_c914f253062319 1-11
+skills/fullstack/references/deploy/cloudflare.md
+  s_faf1aebe7ce8c7::t_f8e3e8c4a86560 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "79c15d16051a4e88bef8c8ecc34b4c53feef5496",
+  "prompts": {},
+  "sessions": {
+    "s_faf1aebe7ce8c7": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "127966ca-f3c9-4df5-bd0b-f47ff204a03a",
+        "model": "codefuse_official_channel/GLM-5.3-Flash"
+      },
+      "human_author": "yunchen.wy <yunchen.wy@antgroup.com>"
+    }
+  }
+}

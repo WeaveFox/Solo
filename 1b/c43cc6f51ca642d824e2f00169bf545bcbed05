@@ -1,0 +1,45 @@
+skills/fullstack/references/services/weavefox/dingtalk-notify.md
+  s_faf1aebe7ce8c7::t_82d4e4d55daf78 1-31
+skills/fullstack/references/services/weavefox/oss.md
+  s_faf1aebe7ce8c7::t_7e88383364c60d 1-36
+skills/fullstack/references/services/weavefox/mail.md
+  s_faf1aebe7ce8c7::t_82d4e4d55daf78 1-30
+skills/fullstack/SKILL.md
+  s_faf1aebe7ce8c7::t_1d9fba0ef0c2c8 26,40,48,86-87
+skills/fullstack/references/services/weavefox/amap.md
+  s_faf1aebe7ce8c7::t_82d4e4d55daf78 1-31
+skills/fullstack/references/services/weavefox/overview.md
+  s_faf1aebe7ce8c7::t_15951050d09d54 1-104
+skills/fullstack/references/services/weavefox/agentbase/README.md
+  s_faf1aebe7ce8c7::t_f444f4e56722af 1-37
+skills/fullstack/references/services/weavefox/agentbase/functions.md
+  s_faf1aebe7ce8c7::t_f444f4e56722af 1-35
+README.md
+  s_faf1aebe7ce8c7::t_1d9fba0ef0c2c8 19
+skills/fullstack/references/services/weavefox/audio.md
+  s_faf1aebe7ce8c7::t_7e88383364c60d 1-22
+skills/fullstack/references/services/weavefox/security-check.md
+  s_faf1aebe7ce8c7::t_7e88383364c60d 1-24
+skills/fullstack/references/services/weavefox/image.md
+  s_faf1aebe7ce8c7::t_7e88383364c60d 1-31
+skills/fullstack/references/services/weavefox/ocr.md
+  s_faf1aebe7ce8c7::t_7e88383364c60d 1-26
+skills/fullstack/references/services/weavefox/llm.md
+  s_faf1aebe7ce8c7::t_7e88383364c60d 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "1bc43cc6f51ca642d824e2f00169bf545bcbed05",
+  "prompts": {},
+  "sessions": {
+    "s_faf1aebe7ce8c7": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "127966ca-f3c9-4df5-bd0b-f47ff204a03a",
+        "model": "codefuse_official_channel/GLM-5.3-Flash"
+      },
+      "human_author": "yunchen.wy <yunchen.wy@antgroup.com>"
+    }
+  }
+}

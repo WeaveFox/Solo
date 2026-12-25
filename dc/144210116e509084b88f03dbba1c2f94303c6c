@@ -1,0 +1,19 @@
+.gitignore
+  s_8d9f4c277a226f::t_261737480c2e3d 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "dc144210116e509084b88f03dbba1c2f94303c6c",
+  "prompts": {},
+  "sessions": {
+    "s_8d9f4c277a226f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2825b-4655-7922-be6e-0c1c810105cc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  }
+}

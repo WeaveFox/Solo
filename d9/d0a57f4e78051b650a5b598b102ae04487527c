@@ -1,0 +1,21 @@
+skills/opc-launcher/references/cloud/weavefox/agentbase/auth.md
+  s_faf1aebe7ce8c7::t_ad8dd63b74fdd4 141-146
+skills/opc-launcher/references/cloud/weavefox/agentbase/functions.md
+  s_faf1aebe7ce8c7::t_a8b9a5aa8b3d54 90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d9d0a57f4e78051b650a5b598b102ae04487527c",
+  "prompts": {},
+  "sessions": {
+    "s_faf1aebe7ce8c7": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "127966ca-f3c9-4df5-bd0b-f47ff204a03a",
+        "model": "codefuse_official_channel/GLM-5.3-Flash"
+      },
+      "human_author": "wang1212 <mrwang1212@126.com>"
+    }
+  }
+}

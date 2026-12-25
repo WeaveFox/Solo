@@ -1,0 +1,30 @@
+src/index.ts
+  s_8d9f4c277a226f::t_4652cc5db357fe 22-24
+src/dingtalk-notify/index.ts
+  s_8d9f4c277a226f::t_4652cc5db357fe 1-47
+tests/dingtalk-notify/index.test.ts
+  s_8d9f4c277a226f::t_4652cc5db357fe 1-28
+skills/opc-launcher/references/cloud/weavefox/dingtalk-notify.md
+  s_8d9f4c277a226f::t_495db951e4e237 16
+  s_8d9f4c277a226f::t_4652cc5db357fe 5-15,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "72988247f6ee9a638b578b1978a05889b840806c",
+  "prompts": {},
+  "sessions": {
+    "s_8d9f4c277a226f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2825b-4655-7922-be6e-0c1c810105cc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_4652cc5db357fe": 15,
+    "t_495db951e4e237": 16
+  }
+}

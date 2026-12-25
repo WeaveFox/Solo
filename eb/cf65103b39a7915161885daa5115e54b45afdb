@@ -1,0 +1,35 @@
+tests/moderation/index.test.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-15
+tests/mail/index.test.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-18
+tests/ocr/index.test.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-18
+tests/images/index.test.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-23
+tests/utils/cloud.mock.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-32
+tests/audio/index.test.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-18
+tests/utils/cloud.test.ts
+  s_8d9f4c277a226f::t_9ca857f4b78d79 1-4,6-7,11,18-19,25,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "ebcf65103b39a7915161885daa5115e54b45afdb",
+  "prompts": {},
+  "sessions": {
+    "s_8d9f4c277a226f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2825b-4655-7922-be6e-0c1c810105cc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_9b5aa18527fa87": 11,
+    "t_9ca857f4b78d79": 12
+  }
+}

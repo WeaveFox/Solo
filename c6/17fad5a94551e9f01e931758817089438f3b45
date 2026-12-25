@@ -1,0 +1,33 @@
+src/amap/index.ts
+  s_39dcc3cbb99045::t_1143ec0ea537d8 1-125
+src/index.ts
+  s_39dcc3cbb99045::t_e7cf32c99d42b1 11-24
+tests/amap/index.test.ts
+  s_39dcc3cbb99045::t_41532ff8b9710f 44-52,55
+  s_39dcc3cbb99045::t_e13db2329d750f 1-43,53-54,56-77
+skills/opc-launcher/references/cloud/weavefox/amap.md
+  s_39dcc3cbb99045::t_794539a142990f 7-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "c617fad5a94551e9f01e931758817089438f3b45",
+  "prompts": {},
+  "sessions": {
+    "s_39dcc3cbb99045": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "85d28d15-8103-47cb-b7ff-2298fc2e6400",
+        "model": "codefuse_official_channel/GLM-5.3"
+      },
+      "human_author": "谨欣 <echo.cmy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1143ec0ea537d8": 4,
+    "t_41532ff8b9710f": 4,
+    "t_794539a142990f": 4,
+    "t_e13db2329d750f": 4,
+    "t_e7cf32c99d42b1": 4
+  }
+}

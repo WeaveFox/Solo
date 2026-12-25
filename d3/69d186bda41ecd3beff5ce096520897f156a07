@@ -1,0 +1,34 @@
+README.md
+  s_c3091c2a42376a::t_42e6f3c5eb01e7 20
+vitest.config.ts
+  s_c3091c2a42376a::t_ddd3983e36f547 1-10
+README.zh-CN.md
+  s_c3091c2a42376a::t_a9211a133da757 20
+package.json
+  s_c3091c2a42376a::t_7136b2a1ba6634 25
+.github/workflows/build.yml
+  s_c3091c2a42376a::t_0dcadba5f2d856 27-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d369d186bda41ecd3beff5ce096520897f156a07",
+  "prompts": {},
+  "sessions": {
+    "s_c3091c2a42376a": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "6900c7ea-b023-486a-b59c-012119a11a35",
+        "model": "codefuse_official_channel/GLM-5.3"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_0dcadba5f2d856": 2,
+    "t_42e6f3c5eb01e7": 2,
+    "t_7136b2a1ba6634": 2,
+    "t_a9211a133da757": 2,
+    "t_ddd3983e36f547": 2
+  }
+}

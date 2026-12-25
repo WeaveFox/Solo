@@ -1,0 +1,31 @@
+src/index.ts
+  s_7ed90bc43d76f2::t_82eb3c05bc2e28 8-10
+src/llm/index.ts
+  s_7ed90bc43d76f2::t_82eb3c05bc2e28 1-72
+skills/opc-launcher/references/cloud/weavefox/llm.md
+  s_7ed90bc43d76f2::t_82eb3c05bc2e28 3,5-27
+  s_7ed90bc43d76f2::t_23d891ba390ba1 28-29
+tests/llm/index.test.ts
+  s_7ed90bc43d76f2::t_82eb3c05bc2e28 1-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "6b06f2ccf9936e7ce0d06f1c55b588911036da24",
+  "prompts": {},
+  "sessions": {
+    "s_7ed90bc43d76f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28319-b3ca-7af0-97fc-fb3d932f236d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hustcc <i@hust.cc>"
+    }
+  },
+  "trace_turns": {
+    "t_1c34601b81522e": 2,
+    "t_82eb3c05bc2e28": 1,
+    "t_9c4e673332ac37": 3
+  }
+}

@@ -1,0 +1,35 @@
+skills/opc-launcher/references/cloud/weavefox/agentbase/functions.md
+  s_faf1aebe7ce8c7::t_34e93ed7c0864d 66
+  s_faf1aebe7ce8c7::t_d5785acd9b32b4 147
+  s_faf1aebe7ce8c7::t_1a3e1cc68cfa32 144-146
+  s_faf1aebe7ce8c7::t_ab77bf547e4941 148-149
+skills/opc-launcher/references/cloud/weavefox/agentbase/overview.md
+  s_faf1aebe7ce8c7::t_6525c203c6e3a5 155-156,160,162
+  s_faf1aebe7ce8c7::t_a965b02475523a 174
+  s_faf1aebe7ce8c7::t_6267128915d869 176-186
+  s_faf1aebe7ce8c7::t_c32d839ccd5948 152-154,159
+  s_faf1aebe7ce8c7::t_8ca8cf8d2c69a0 142-151,157-158,161,163-173,175
+skills/opc-launcher/references/cloud/weavefox/agentbase/auth.md
+  s_faf1aebe7ce8c7::t_430ad3c7ad6f09 147-148,150-169
+  s_faf1aebe7ce8c7::t_c06b03a53d589c 149
+  s_faf1aebe7ce8c7::t_f21866a9892ee2 141
+  s_faf1aebe7ce8c7::t_c14d21602bd470 21
+  s_faf1aebe7ce8c7::t_39d48127b2b110 144
+  s_faf1aebe7ce8c7::t_6817638807d560 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "b905279b65c30bb3b45384e45dc3d7919d255ea3",
+  "prompts": {},
+  "sessions": {
+    "s_faf1aebe7ce8c7": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "127966ca-f3c9-4df5-bd0b-f47ff204a03a",
+        "model": "codefuse_official_channel/GLM-5.3-Flash"
+      },
+      "human_author": "wang1212 <mrwang1212@126.com>"
+    }
+  }
+}

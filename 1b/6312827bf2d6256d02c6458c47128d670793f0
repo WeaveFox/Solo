@@ -1,0 +1,34 @@
+src/utils/cloud.ts
+  s_39dcc3cbb99045::t_41653cb99ebfd8 12-14
+  s_39dcc3cbb99045::t_3b892cfff33a36 33-42,52
+src/amap/index.ts
+  s_39dcc3cbb99045::t_a657a8303913db 72,77,82,87
+  s_39dcc3cbb99045::t_71542b191154a4 62-66
+  s_39dcc3cbb99045::t_52f4277c34d110 102,107,112,117
+tests/utils/cloud.test.ts
+  s_39dcc3cbb99045::t_382fec74f8c931 28-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "1b6312827bf2d6256d02c6458c47128d670793f0",
+  "prompts": {},
+  "sessions": {
+    "s_39dcc3cbb99045": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "85d28d15-8103-47cb-b7ff-2298fc2e6400",
+        "model": "codefuse_official_channel/GLM-5.3"
+      },
+      "human_author": "谨欣 <echo.cmy@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_382fec74f8c931": 14,
+    "t_3b892cfff33a36": 14,
+    "t_41653cb99ebfd8": 14,
+    "t_52f4277c34d110": 14,
+    "t_71542b191154a4": 14,
+    "t_a657a8303913db": 14
+  }
+}

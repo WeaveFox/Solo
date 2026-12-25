@@ -1,0 +1,20 @@
+src/index.ts
+  h_4477cf8be95af6 49-72
+src/utils/cloud.ts
+  h_4477cf8be95af6 36,42
+src/vibe-pay/index.ts
+  h_4477cf8be95af6 1-344
+tests/vibe-pay/index.test.ts
+  h_4477cf8be95af6 1-415
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "bdb6135479358364b8dbbf1b7cc5697995b7abbe",
+  "prompts": {},
+  "humans": {
+    "h_4477cf8be95af6": {
+      "author": "炎熊 <oujinhui.ojh@antgroup.com>"
+    }
+  }
+}
