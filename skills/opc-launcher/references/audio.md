@@ -1,10 +1,10 @@
-# audio — audio transcription
+# audio — 音频转写
 
-Transcribe audio to text.
+将音频转写为文本。
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable `audio` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+为应用启用 `audio`。在 Agentbase 云函数中使用 SDK；它自动读取注入的 `WEAVEFOX_API_KEY`。
 
 ```js
 import { createAudio } from '@weavefox/solo';
@@ -13,44 +13,44 @@ const audio = createAudio();
 const { text } = await audio.transcribe({ audio: audioUrl, prompt: 'Transcribe the audio' });
 ```
 
-Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+HTTP 失败抛出 `CloudError`，含 `status` 与可选的平台 `code`。
 
-## Request
+## 请求
 
-`POST /api/v1/cloud/audio/transcriptions` (scope `cloud:audio:transcribe`)
+`POST /api/v1/cloud/audio/transcriptions`（scope `cloud:audio:transcribe`）
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `audio` | body | string | Yes | Audio URL or base64 data URI |
-| `scene` | body | string | No | Scene ID |
-| `prompt` | body | string | Yes | Instruction for transcription; must be non-empty |
+| `audio` | body | string | Yes | 音频 URL 或 base64 data URI |
+| `scene` | body | string | No | 场景 ID |
+| `prompt` | body | string | Yes | 转写指令；必须非空 |
 
-**Recommendation**: pass audio by **URL** (e.g. upload via the `oss` service first) — base64 data URIs bloat the request body and are impractical for real audio files.
+**建议**：通过 **URL** 传音频（例如先用 `oss` 服务上传）——base64 data URI 会膨胀请求体，对真实音频文件不实用。
 
-## Response
+## 响应
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `text` | string | Transcribed text |
-| `scene` | string | Scene applied |
-| `usage.inputTokens` | number | Input tokens |
-| `usage.outputTokens` | number | Output tokens |
-| `usage.totalTokens` | number | Total tokens |
+| `text` | string | 转写文本 |
+| `scene` | string | 应用的场景 |
+| `usage.inputTokens` | number | 输入 token |
+| `usage.outputTokens` | number | 输出 token |
+| `usage.totalTokens` | number | 总 token |
 
 ```json
 { "text": "…", "scene": "…", "usage": { "inputTokens": 0, "outputTokens": 0, "totalTokens": 0 } }
 ```
 
-Responses never include a model identifier.
+响应永不包含模型标识。
 
-## Errors
+## 错误
 
-- Missing or empty `prompt` → 400
-- `audio` not a URL / base64 data URI → 400
-- Unsupported `scene` → 400
-- URL rejected by the platform's URL safety rules → 400
-- Upstream transcription failure → 502; upstream timeout → 504
+- `prompt` 缺失或为空 → 400
+- `audio` 不是 URL / base64 data URI → 400
+- 不支持的 `scene` → 400
+- URL 被平台 URL 安全规则拒绝 → 400
+- 上游转写失败 → 502；上游超时 → 504
 
-## Scenarios
+## 场景
 
-- Transcribe voice notes / meeting recordings stored via the `oss` service
+- 转写通过 `oss` 服务存储的语音便签 / 会议录音

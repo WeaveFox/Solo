@@ -1,10 +1,10 @@
-# moderation — content moderation
+# moderation — 内容审核
 
-Check text and/or images for policy-violating content (e.g. political, pornographic, or other restricted material) before you publish or display it.
+在发布或展示前，检查文本和/或图片是否含违反策略的内容（如涉政、色情或其他受限内容）。
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable `moderation` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+为应用启用 `moderation`。在 Agentbase 云函数中使用 SDK；它自动读取注入的 `WEAVEFOX_API_KEY`。
 
 ```js
 import { createModeration } from '@weavefox/solo';
@@ -13,36 +13,36 @@ const moderation = createModeration();
 const { safe } = await moderation.check({ text: 'Hello world' });
 ```
 
-`safe: false` is a verdict, not an error. Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+`safe: false` 是判定结果，不是错误。HTTP 失败抛出 `CloudError`，含 `status` 与可选的平台 `code`。
 
-## Request
+## 请求
 
-`POST /api/v1/cloud/moderations` (scope `cloud:moderation:moderate`)
+`POST /api/v1/cloud/moderations`（scope `cloud:moderation:moderate`）
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `text` | body | string | No* | Text to check, ≤ 100,000 chars |
-| `imageUrls` | body | string[] | No* | Public HTTP(S) URLs of images to check, ≤ 10, must be publicly reachable |
+| `text` | body | string | No* | 待检查文本，≤ 100,000 字符 |
+| `imageUrls` | body | string[] | No* | 待检查图片的公网 HTTP(S) URL，≤ 10，必须公网可达 |
 
-\* At least one of `text` / `imageUrls` is required, otherwise 400.
+\* `text` / `imageUrls` 至少传一个，否则 400。
 
-## Response
+## 响应
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `safe` | boolean | `true` = content is safe; `false` = should be blocked |
+| `safe` | boolean | `true` = 内容安全；`false` = 应被拦截 |
 
 ```json
 { "safe": true }
 ```
 
-## Errors
+## 错误
 
-- Missing both `text` and `imageUrls` → 400
-- Content violates policy → HTTP success is still returned with `safe: false` (a verdict, not an error)
-- Upstream moderation unavailable → 503
+- `text` 与 `imageUrls` 均缺失 → 400
+- 内容违反策略 → 仍返回 HTTP 成功，`safe: false`（判定结果，不是错误）
+- 上游审核不可用 → 503
 
-## Scenarios
+## 场景
 
-- Pre-check user-generated content before storing or displaying it
-- Check uploaded images (pass their public URLs) before publishing
+- 存储或展示用户生成内容前预检
+- 发布前检查上传的图片（传入其公开 URL）

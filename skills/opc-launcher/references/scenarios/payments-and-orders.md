@@ -1,72 +1,72 @@
-# Scenario: Payments and orders
+# 场景：支付与订单
 
-The default payment setup on WeaveFox is the **Vibe Pay** cloud service (Alipay product payments): products, purchase orders, order confirmation, and quota consumption are all provided by the platform. Products and tiers are discovered once at build time through the console product list (management key) and recorded in `launch.config.json`; the running app only uses the service key for transactions. Read [references/vibe-pay.md](../vibe-pay.md) first and use its SDK and payment rules; the principles below still apply to any payment flow and to the parts Vibe Pay does not cover (order history, delivery records, manual corrections).
+WeaveFox 上的默认支付配置是 **Vibe Pay** 云服务（支付宝产品支付）：产品、购买订单、订单确认和配额消耗都由平台提供。产品和档位在构建时通过控制台产品列表（管理密钥）一次性发现，并记录在 `launch.config.json` 中；运行中的应用只使用服务密钥进行交易。先阅读 [references/vibe-pay.md](../vibe-pay.md) 并使用其 SDK 和支付规则；下述原则仍适用于任何支付流程，也适用于 Vibe Pay 未覆盖的部分（订单历史、交付记录、人工修正）。
 
-## What the user says
+## 用户的原话
 
-- "Let users pay for this."
-- "Create an order and mark it paid after payment."
-- "I want to sell a subscription / one-time product."
+- "让用户为这个付款。"
+- "创建一个订单，支付后标记为已支付。"
+- "我想卖一个订阅/一次性产品。"
 
-Payment is the highest-risk flow in a small product. A single missed notification or duplicate notification can cause wrong access or lost money.
+支付是小产品中风险最高的流程。漏掉一条通知或重复一条通知，都可能导致错误的权限发放或资金损失。
 
-## What this really is
+## 实质是什么
 
-Payments are a state machine, not a button:
+支付是状态机，不是按钮：
 
-- An order is created with a price snapshot and unique order number.
-- The user is sent to the payment provider; the payment result arrives later.
-- The same notification may arrive multiple times, out of order, or late.
-- Access is granted only after the payment is confirmed and recorded once.
-- Refunds, cancellations, and disputes change the order state and the granted access.
+- 订单创建时带有价格快照和唯一订单号。
+- 用户被送往支付服务商；支付结果稍后到达。
+- 同一条通知可能多次到达、乱序到达或延迟到达。
+- 只有在支付被确认并记录一次之后，才发放权限。
+- 退款、取消和争议会改变订单状态和已发放的权限。
 
-The product must never trust the browser saying "payment succeeded".
+产品绝不能相信浏览器说的"支付成功"。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- What is being sold: one-time purchase, subscription, credits, or a paid service?
-- What does the buyer receive after payment, and for how long?
-- What happens if payment fails, is cancelled, is duplicated, or is refunded?
-- Can an order be retried? Should the user be able to see order history?
-- Who handles refunds or manual corrections?
+- 卖的是什么：一次性购买、订阅、积分，还是付费服务？
+- 买家支付后得到什么，有效期多长？
+- 支付失败、被取消、重复支付或退款时会发生什么？
+- 订单可以重试吗？用户应该能看到订单历史吗？
+- 谁处理退款或人工修正？
 
-Defaults: create the order before payment; confirm the payment result with the payment provider, never from the browser alone; grant access once; keep an order history; make refund/cancel an explicit state change.
+默认值：先创建订单再支付；与支付服务商确认支付结果，绝不只凭浏览器；权限只发放一次；保留订单历史；把退款/取消做成显式的状态变更。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Create the order with the price recorded on the backend; never trust the amount from the browser.
-- Use a unique order number so repeated clicks do not create duplicate orders.
-- Confirm that the payment result really comes from the payment provider; if the result is unclear, ask the provider for the current status.
-- Repeated payment notifications must not grant access twice or charge twice.
-- Only mark an order paid after the payment provider confirms it; never trust the browser redirect alone.
-- Grant access based on the order state, and revoke or expire access on refund/cancel when required.
-- Store the payment provider reference so a paid order can be traced.
-- Record order status changes (created, paid, failed, cancelled, refunded) with time and reason.
+- 创建订单时价格记录在后端；绝不相信浏览器传来的金额。
+- 使用唯一订单号，避免重复点击创建出重复订单。
+- 确认支付结果确实来自支付服务商；结果不明确时向服务商查询当前状态。
+- 重复的支付通知不得重复发放权限或重复扣款。
+- 只在支付服务商确认后才把订单标记为已支付；绝不只凭浏览器跳转。
+- 按订单状态发放权限，并在需要时在退款/取消时撤销或使权限过期。
+- 保存支付服务商参考号，以便追踪已支付订单。
+- 记录订单状态变更（created, paid, failed, cancelled, refunded）及其时间和原因。
 
-## Common traps
+## 常见陷阱
 
-- Trusting the browser's "payment success" page.
-- Amount or product price accepted from the client.
-- Duplicate payment notifications grant access twice or create duplicate orders.
-- Payment notification is missed because the request timed out, with no way to find it later.
-- No way to see order history or resolve a "paid but no access" case.
-- Refund changes the payment provider but not the product access.
-- Marking an order paid before provider verification.
+- 相信浏览器的"支付成功"页面。
+- 接受来自客户端的金额或产品价格。
+- 重复的支付通知重复发放权限或创建重复订单。
+- 支付通知因请求超时而漏掉，之后无从查找。
+- 无法查看订单历史或解决"已支付但无权限"的情况。
+- 退款改变了支付服务商的状态，但未改变产品权限。
+- 在服务商验证之前就把订单标记为已支付。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Order**: id, user, product, amount snapshot, status, provider reference, timestamps.
-- **Status flow**: pending → paid → fulfilled; pending → failed / cancelled; paid → refunded.
-- **Payment result**: confirmed from the payment provider; duplicate notifications ignored.
-- **Entitlement**: what the user can use after payment; derived from order status.
-- **Order record**: status changes and manual corrections recorded.
+- **订单**：id、user、product、金额快照、status、服务商参考号、时间戳。
+- **状态流**：pending → paid → fulfilled；pending → failed / cancelled；paid → refunded。
+- **支付结果**：从支付服务商确认；忽略重复通知。
+- **权益**：用户支付后可以使用的内容；由订单状态推导。
+- **订单记录**：状态变更和人工修正都有记录。
 
-## Done when
+## 完成标准
 
-- Prices come from the backend; changing the browser amount has no effect.
-- A paid order can be confirmed from the payment provider.
-- Repeated payment notifications do not create duplicate payments or duplicate access.
-- A "paid but not granted" case can be detected and resolved from the order record.
-- Refund/cancel updates the order and the user's access consistently.
-- The user can view their own orders, and cannot view another user's orders.
-- Failed or cancelled payments do not grant access.
+- 价格来自后端；在浏览器端改动金额无效。
+- 已支付订单可以从支付服务商确认。
+- 重复的支付通知不会创建重复支付或重复权限。
+- "已支付但未发放"的情况可以从订单记录中检测并解决。
+- 退款/取消一致地更新订单和用户权限。
+- 用户可以查看自己的订单，不能查看其他用户的订单。
+- 失败或取消的支付不发放权限。

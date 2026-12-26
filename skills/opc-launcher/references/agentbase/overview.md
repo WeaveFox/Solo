@@ -1,195 +1,195 @@
-# agentbase — BaaS project (provisioning & database)
+# agentbase — BaaS 项目（开通与数据库）
 
-One app provisions exactly one BaaS **project** (database + cloud functions). This file covers provisioning and database management; table design & permissions in [tables.md](tables.md), frontend data access in [client-sdk.md](client-sdk.md), cloud functions in [functions.md](functions.md).
+每个应用恰好开通一个 BaaS **项目**（数据库 + 云函数）。本文件覆盖项目开通与数据库管理；表设计与权限见 [tables.md](tables.md)，前端数据访问见 [client-sdk.md](client-sdk.md)，云函数见 [functions.md](functions.md)。
 
-> **Compatibility note**: Agentbase exposes an Appwrite-compatible API — its database (tables / columns / indexes), account, and functions APIs map 1:1 to Appwrite's, and the official `appwrite` web SDK and `node-appwrite` server SDK work against it unchanged. Where these docs are thin on SDK usage details, Appwrite's public SDK documentation applies: the method signatures match.
+> **兼容性说明**：Agentbase 提供与 Appwrite 兼容的 API — 其数据库（tables / columns / indexes）、account 与 functions API 与 Appwrite 一一对应，官方 `appwrite` web SDK 和 `node-appwrite` 服务端 SDK 无需改动即可对接。这些文档在 SDK 使用细节上不够详尽之处，适用 Appwrite 公开 SDK 文档：方法签名一致。
 
-All endpoints are management-plane under `/api/open/v1/cloud/apps/{publicId}/agentbase/*` (management key; error shape: [index.md](../index.md)).
+所有端点都是 `/api/open/v1/cloud/apps/{publicId}/agentbase/*` 下的管理面端点（管理密钥；错误格式：[index.md](../index.md)）。
 
-**This is the development-time management plane**: provisioning and schema evolution, called by the developer / tooling. Generated app code **never** calls these endpoints — at runtime it talks to the project `endpoint` via the web SDK ([client-sdk.md](client-sdk.md)) and inside functions ([functions.md](functions.md)).
+**这是开发期管理面**：项目开通与 schema 演进，由开发者 / 工具调用。生成的应用代码**绝不**调用这些端点 — 运行时它通过 web SDK 与项目 `endpoint` 通信（[client-sdk.md](client-sdk.md)），云函数内部亦然（[functions.md](functions.md)）。
 
-**Mandatory order: enable the service ([index.md](../index.md)) → `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` → everything else.** Other endpoints return 403 until the service is enabled and 409 until the project is provisioned.
+**强制顺序：先启用服务（[index.md](../index.md)）→ `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` → 再做其他一切。** 在服务启用前，其他端点返回 403；在项目开通前，返回 409。
 
-## Capability boundaries
+## 能力边界
 
-The schema surface is deliberately **append-only** — there are no delete-table or delete-column endpoints, so shipped apps can never have their referenced structure orphaned by an API call:
+schema 能力面被刻意设计为**仅追加（append-only）** — 没有删除表或删除列的端点，已上线的应用不会因一次 API 调用而使其引用的结构悬空：
 
-- **Tables**: create only; the only mutable part is permissions (no rename, no delete)
-- **Columns**: append-only; new columns must be nullable (existing rows have no value for them)
-- **Indexes**: create + delete (recreate instead of in-place edit)
-- **Rows**: written by the **frontend SDK directly** against the project endpoint under table permissions (RLS) — the core BaaS capability; only privileged logic needs functions. The management API exposes rows **read-only** (inspection via the management key); functions bypass RLS for privileged writes ([functions.md](functions.md), [auth.md](auth.md))
+- **表**：仅可创建；唯一可变的部分是权限（不能重命名，不能删除）
+- **列**：仅追加；新列必须可为空（既有行没有它们的值）
+- **索引**：可创建 + 可删除（重建代替原地修改）
+- **行**：由**前端 SDK 直接**对项目端点写入，受表权限（RLS）约束 — 这是 BaaS 的核心能力；只有特权逻辑才需要云函数。管理 API 对行**只读**（用管理密钥做检查）；云函数绕过 RLS 做特权写入（[functions.md](functions.md)、[auth.md](auth.md)）
 
-## Provision the project
+## 开通项目
 
 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project`
 
-Idempotent: the first call creates the project + default database; later calls return the same connection info. Every call also **grants the caller the `admin` label** (merged, idempotent — [Users](#users-role-assignment)).
+幂等：首次调用创建项目 + 默认数据库；后续调用返回同样的连接信息。每次调用还会**授予调用者 `admin` 标签**（合并、幂等 — [用户](#用户角色分配)）。
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `name` | body | string | No | Name of the initial database, default `default`, ≤ 64 chars |
+| `name` | body | string | 否 | 初始数据库的名称，默认 `default`，≤ 64 字符 |
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `created` | boolean | `true` = newly created; `false` = already existed |
-| `projectId` | string | Project ID |
-| `databaseId` | string | Default database ID |
-| `endpoint` | string | Project API endpoint (for frontend direct connection) |
+| `created` | boolean | `true` = 新建；`false` = 已存在 |
+| `projectId` | string | 项目 ID |
+| `databaseId` | string | 默认数据库 ID |
+| `endpoint` | string | 项目 API 端点（供前端直连） |
 
-No credentials are issued — the frontend connects as a guest, constrained by table permissions. For login, users, and role-based access, [auth.md](auth.md) documents the recommended patterns.
+不签发任何凭证 — 前端以访客身份连接，受表权限约束。登录、用户与基于角色的访问，推荐模式见 [auth.md](auth.md)。
 
-**Frontend SDK requirement**: use the Agentbase web SDK **major 24** (`npm install appwrite@^24`), which provides the TablesDB API these docs use.
+**前端 SDK 要求**：使用 Agentbase web SDK **主版本 24**（`npm install appwrite@^24`），它提供这些文档使用的 TablesDB API。
 
-## Read connection info
+## 读取连接信息
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`
 
-Response: `projectId` / `databaseId` / `endpoint` (without `created`).
+响应：`projectId` / `databaseId` / `endpoint`（不含 `created`）。
 
-## Read database schema
+## 读取数据库 schema
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/database/schema`
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `mutationPolicy` | object | Capability boundary per resource |
+| `mutationPolicy` | object | 每种资源的能力边界 |
 | `mutationPolicy.tables` | string | `append-only` |
 | `mutationPolicy.columns` | string | `append-only` |
 | `mutationPolicy.indexes` | string | `create+delete` |
-| `mutationPolicy.rows` | string | `read-only` — management-channel scope only; frontend row writes go through the SDK under table permissions |
-| `database` | object | Database resource |
-| `tables` | object[] | Tables with their columns / indexes / permissions |
-| `total` | number | Table count |
+| `mutationPolicy.rows` | string | `read-only` — 仅限管理通道；前端行写入通过 SDK 并受表权限约束 |
+| `database` | object | 数据库资源 |
+| `tables` | object[] | 各表及其列 / 索引 / 权限 |
+| `total` | number | 表总数 |
 
-Returns up to 25 tables, most recently updated first; `total` is the full table count.
+最多返回 25 张表，按最近更新在前；`total` 是全部表数量。
 
-## Create a table
+## 创建表
 
 `POST /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `name` | body | string | Yes | Table name (≤ 64 chars); the table ID is derived from it (lowercased, non-alphanumerics → `_`) |
-| `columns` | body | `{key, type}[]` | No | Column definitions; types follow the Agentbase column catalog — `string` columns require `size` at creation ([tables.md](tables.md)) |
-| `indexes` | body | object[] | No | Index definitions (same shape as the create-index request) |
-| `permissions` | body | string[] | No | Permission expressions `operation("role")` — format, roles table and auto-grants: [auth.md](auth.md) |
+| `name` | body | string | 是 | 表名（≤ 64 字符）；表 ID 由它派生（小写化，非字母数字 → `_`） |
+| `columns` | body | `{key, type}[]` | 否 | 列定义；类型遵循 Agentbase 列类型目录 — `string` 列创建时必须提供 `size`（[tables.md](tables.md)） |
+| `indexes` | body | object[] | 否 | 索引定义（与创建索引请求相同的结构） |
+| `permissions` | body | string[] | 否 | 权限表达式 `operation("role")` — 格式、roles 表与自动授予：[auth.md](auth.md) |
 
-Response: the created table object (same shape as a table in the schema response).
+响应：创建的表对象（与 schema 响应中的表结构相同）。
 
-## Add columns
+## 添加列
 
 `POST /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/columns`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `columns` | body | `{key, type}[]` | Yes | ≥ 1. **New columns must be nullable** — existing rows have no value |
+| `columns` | body | `{key, type}[]` | 是 | ≥ 1。**新列必须可为空** — 既有行没有值 |
 
-Response: the updated table object.
+响应：更新后的表对象。
 
-## Update table permissions
+## 更新表权限
 
 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/permissions`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `permissions` | body | string[] | Yes | Permission expressions `operation("role")` (replaces the current one) — [auth.md](auth.md) |
+| `permissions` | body | string[] | 是 | 权限表达式 `operation("role")`（整体替换当前权限） — [auth.md](auth.md) |
 
-Response: the updated table object.
+响应：更新后的表对象。
 
-## Create an index
+## 创建索引
 
 `POST /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/indexes`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `key` | body | string | Yes | Index key |
-| `type` | body | string | Yes | `key` \| `unique` \| `fulltext` |
-| `attributes` | body | string[] | Yes | Indexed column names, ≥ 1 |
+| `key` | body | string | 是 | 索引键 |
+| `type` | body | string | 是 | `key` \| `unique` \| `fulltext` |
+| `attributes` | body | string[] | 是 | 索引列名，≥ 1 |
 
-Response: the created index object. Indexes cannot be modified in place — delete then recreate.
+响应：创建的索引对象。索引不能原地修改 — 先删除再重建。
 
-## Delete an index
+## 删除索引
 
 `DELETE /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/indexes/{key}`
 
-Deleting an index never touches data.
+删除索引绝不触碰数据。
 
-## Read rows
+## 读取行
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/rows`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `limit` | query | number | No | 1–20, default 10 |
-| `offset` | query | number | No | Default 0 |
-| `orderBy` | query | string | No | Column to sort by |
-| `orderType` | query | string | No | `asc` (default) \| `desc` |
-| *any other parameter* | query | string | No | **Equality filter** (`key=value`) |
+| `limit` | query | number | 否 | 1–20，默认 10 |
+| `offset` | query | number | 否 | 默认 0 |
+| `orderBy` | query | string | 否 | 排序列 |
+| `orderType` | query | string | 否 | `asc`（默认）\| `desc` |
+| *任意其他参数* | query | string | 否 | **等值过滤**（`key=value`） |
 
-Filter semantics: an unknown field → 400 with the list of available fields; values are coerced by column type (integer → number, boolean → `true`/`false`, else string).
+过滤语义：未知字段 → 400 并返回可用字段列表；值按列类型转换（integer → number，boolean → `true`/`false`，其余为 string）。
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `total` | number | Total matching rows |
-| `rows` | object[] | Row data |
+| `total` | number | 匹配的行总数 |
+| `rows` | object[] | 行数据 |
 
-Rows are **read-only through this management API** (`mutationPolicy`); the frontend writes rows via the SDK under table permissions (RLS), and functions bypass RLS for privileged writes.
+行在**此管理 API 中只读**（`mutationPolicy`）；前端通过 SDK 在表权限（RLS）下写行，云函数绕过 RLS 做特权写入。
 
-## Users (role assignment)
+## 用户（角色分配）
 
-Role labels are granted through the management plane (control-plane operation, no app runtime logic involved). Admin rights come from the `admin` label; several users can hold it. `PUT /project` grants it to the provisioning caller (merged, idempotent), so a fresh project starts with one admin; other users start with no labels. Grant or revoke the label via `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels`. To act as an admin from the app (e.g. seeding the roles table), log in via the WeaveFox OAuth flow — [auth.md](auth.md).
+角色标签通过管理面授予（控制面操作，不涉及应用运行时逻辑）。管理员权限来自 `admin` 标签；多个用户可以持有它。`PUT /project` 会把它授予开通操作的调用者（合并、幂等），所以新项目初始有一个管理员；其他用户初始没有任何标签。通过 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels` 授予或撤销该标签。要从应用内以管理员身份操作（例如初始化 roles 表），通过 WeaveFox OAuth 流程登录 — [auth.md](auth.md)。
 
-### List users
+### 列出用户
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/users`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `userId` | query | string | No | Exact match on user id |
-| `email` | query | string | No | Exact match on email |
-| `name` | query | string | No | Exact match on name |
-| `label` | query | string | No | Label filter (e.g. `label=admin` lists users holding the admin label) |
-| `search` | query | string | No | Substring match over `name` / `email` / `userId` |
-| `limit` | query | number | No | 1–20, default 10 |
-| `offset` | query | number | No | Default 0 |
+| `userId` | query | string | 否 | 用户 id 精确匹配 |
+| `email` | query | string | 否 | email 精确匹配 |
+| `name` | query | string | 否 | name 精确匹配 |
+| `label` | query | string | 否 | 标签过滤（如 `label=admin` 列出持有 admin 标签的用户） |
+| `search` | query | string | 否 | 对 `name` / `email` / `userId` 的子串匹配 |
+| `limit` | query | number | 否 | 1–20，默认 10 |
+| `offset` | query | number | 否 | 默认 0 |
 
-Parameters AND-combine when given together (e.g. `?userId=…&label=admin` = "this user, if they hold admin").
+多个参数同时给出时按 AND 组合（如 `?userId=…&label=admin` = "这个用户，且持有 admin"）。
 
-Response: `{ total, users: [{ id, name, email, labels, createdAt }] }`. OAuth-linked users may have an empty email — email filters cannot match them until an email is set.
+响应：`{ total, users: [{ id, name, email, labels, createdAt }] }`。OAuth 关联用户的 email 可能为空 — 在设置 email 前，email 过滤无法匹配到他们。
 
-### Merge-update user labels
+### 合并更新用户标签
 
 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `userId` | path | string | Yes | Target user (e.g. from the frontend `account.get()` or the users list) |
-| `add` | body | string[] | No* | Labels to grant (e.g. `["admin"]`) |
-| `remove` | body | string[] | No* | Labels to revoke |
+| `userId` | path | string | 是 | 目标用户（如来自前端 `account.get()` 或用户列表） |
+| `add` | body | string[] | 否* | 要授予的标签（如 `["admin"]`） |
+| `remove` | body | string[] | 否* | 要撤销的标签 |
 
-\* At least one of `add` / `remove` must be non-empty, otherwise 400 (each array ≤ 50 labels, label 1–128 chars). Merge semantics — existing labels are preserved; idempotent; response `{ userId, labels }`. Several users can hold `admin` at once — grant or revoke per user as needed. A user holding `admin` can manage everything the auto `label:admin` grants cover (e.g. seeding the `roles` table via the frontend SDK).
+\* `add` / `remove` 至少一个非空，否则 400（每个数组 ≤ 50 个标签，标签 1–128 字符）。合并语义 — 既有标签保留；幂等；响应 `{ userId, labels }`。多个用户可以同时持有 `admin` — 按需逐用户授予或撤销。持有 `admin` 的用户可以管理自动 `label:admin` 授予覆盖的一切（如通过前端 SDK 初始化 `roles` 表）。
 
-### User activity logs
+### 用户活动日志
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/logs`
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `limit` | query | number | No | 1–20, default 10 |
-| `offset` | query | number | No | Default 0 |
+| `limit` | query | number | 否 | 1–20，默认 10 |
+| `offset` | query | number | 否 | 默认 0 |
 
-Response: `{ total, logs: [{ event, mode, ip, actor, time }] }` — the user's account events (e.g. `session.create` logins).
+响应：`{ total, logs: [{ event, mode, ip, actor, time }] }` — 该用户的账号事件（如 `session.create` 登录）。
 
-## Quotas
+## 配额
 
-Caps for `projects` (per workspace) and `functions` (per project) are platform-managed; exceeding → 429. Current values: `GET /api/open/v1/cloud/quotas` ([../index.md](../index.md)).
+`projects`（每个工作区）与 `functions`（每个项目）的上限由平台管理；超出 → 429。当前值：`GET /api/open/v1/cloud/quotas`（[../index.md](../index.md)）。
 
-## Connection info
+## 连接信息
 
-`GET /api/open/v1/cloud/apps/{publicId}/agentbase/project` returns `endpoint` / `projectId` / `databaseId` for frontend direct connection. The service list endpoint does not carry connection details.
+`GET /api/open/v1/cloud/apps/{publicId}/agentbase/project` 返回 `endpoint` / `projectId` / `databaseId` 供前端直连。服务列表端点不包含连接信息。

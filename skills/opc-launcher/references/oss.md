@@ -1,12 +1,12 @@
-# oss — object storage
+# oss — 对象存储
 
-Store, list, and delete files. Data-plane calls (`/api/v1/cloud/oss/*`) use `Authorization: Bearer <service key>`; console calls (`/api/open/v1/cloud/oss/files`) use a management key with `mcp:apps:read`. Error shape: [index.md](index.md).
+存储、列出、删除文件。数据面调用（`/api/v1/cloud/oss/*`）使用 `Authorization: Bearer <service key>`；控制台调用（`/api/open/v1/cloud/oss/files`）使用带 `mcp:apps:read` 的管理密钥。错误结构：[index.md](index.md)。
 
-Split by intent, not by resource: the **data plane owns content writes** (upload, delete — the app manages its own files); the **management plane is read-only analysis** (list, for audit and usage reconciliation).
+按意图划分，而非按资源划分：**数据面负责内容写入**（upload、delete——应用管理自己的文件）；**管理面是只读分析**（list，用于审计与用量对账）。
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable OSS for the app, then use `createOss()` from `@weavefox/solo` inside the Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call OSS from the browser.
+为应用启用 OSS，然后在 Agentbase 云函数中使用 `@weavefox/solo` 的 `createOss()`。它读取平台注入的 `WEAVEFOX_API_KEY`；不要在 `envVars` 或 `secretVarNames` 中配置它，也不要从浏览器调用 OSS。
 
 ```js
 import { createOss } from '@weavefox/solo';
@@ -20,86 +20,86 @@ const { files, total } = await oss.list({ limit: 20, offset: 0 });
 await oss.remove(uploaded.id);
 ```
 
-Failed HTTP requests throw `CloudError` with `status` and the platform `code` when present. Use the raw HTTP contract if the SDK is unavailable.
+HTTP 失败抛出 `CloudError`，含 `status`，平台 `code` 存在时一并携带。SDK 不可用时使用原始 HTTP 契约。
 
-## Upload a file
+## 上传文件
 
 `POST /api/v1/cloud/oss/files`
 
-Uploads a single file and returns the file object (HTTP 200).
+上传单个文件并返回文件对象（HTTP 200）。
 
-Parameters:
+参数：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `file` | form-data | file | Yes | The file content; the multipart field name is arbitrary |
+| `file` | form-data | file | Yes | 文件内容；multipart 字段名任意 |
 
-Constraints:
+约束：
 
-- Single file **100 MB**; empty file rejected
-- Extensions: images / audio / video / text & documents (txt md csv json xml pdf rtf) / Office & WPS / OpenDocument & iWork / archives (zip rar 7z) / design sources (psd ai eps fig sketch) / fonts (woff woff2 ttf otf); `html` / `js` are not accepted
-- `svg` uploads are served with `Content-Disposition: attachment` — opening the URL downloads the file instead of rendering it (platform policy: svg can embed scripts). Reference svg via `<img>`, which is unaffected
-- Image files that violate content policy are rejected with 403 `content_filtered` and are not stored; if the platform temporarily cannot process an image upload the request fails with 503 `service_unavailable` and the file is not stored
-- Upstream storage failure → 502; upstream timeout → 504; the file is not stored
+- 单文件 **100 MB**；空文件被拒绝
+- 扩展名：图片 / 音频 / 视频 / 文本与文档（txt md csv json xml pdf rtf）/ Office 与 WPS / OpenDocument 与 iWork / 压缩包（zip rar 7z）/ 设计源文件（psd ai eps fig sketch）/ 字体（woff woff2 ttf otf）；不接受 `html` / `js`
+- `svg` 上传以 `Content-Disposition: attachment` 提供——打开 URL 会下载文件而非渲染（平台策略：svg 可嵌入脚本）。通过 `<img>` 引用 svg 不受影响
+- 违反内容策略的图片文件以 403 `content_filtered` 拒绝且不存储；平台暂时无法处理图片上传时，请求以 503 `service_unavailable` 失败且文件不存储
+- 上游存储失败 → 502；上游超时 → 504；文件不存储
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `id` | string | File ID (used by the delete endpoint) |
-| `appPublicId` | string \| null | Owning app (public id); populated only in the console workspace-wide list, otherwise `null` |
-| `path` | string | Storage path |
-| `url` | string | Public read URL |
-| `size` | number | Size in bytes |
-| `mime` | string \| null | MIME type |
-| `name` | string \| null | File name |
-| `createdAt` | string | Upload time (ISO 8601) |
+| `id` | string | 文件 ID（删除端点使用） |
+| `appPublicId` | string \| null | 归属应用（public id）；仅在控制台工作区级列表中填充，否则为 `null` |
+| `path` | string | 存储路径 |
+| `url` | string | 公开读取 URL |
+| `size` | number | 大小（字节） |
+| `mime` | string \| null | MIME 类型 |
+| `name` | string \| null | 文件名 |
+| `createdAt` | string | 上传时间（ISO 8601） |
 
-## List files
+## 列出文件
 
 `GET /api/v1/cloud/oss/files`
 
-Lists files, newest first. An app-bound key sees only that app's files; a workspace key sees only workspace-level uploads (uploads without an app — never an app's uploads).
+列出文件，最新在前。应用绑定的密钥只能看到该应用的文件；工作区密钥只能看到工作区级上传（无应用归属的上传——绝不是应用的文件）。
 
-Parameters:
+参数：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `limit` | query | number | No | 1–100, default 20 |
-| `offset` | query | number | No | Default 0 |
+| `limit` | query | number | No | 1–100，默认 20 |
+| `offset` | query | number | No | 默认 0 |
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `files` | File object[] | File list, each with the file object fields |
-| `total` | number | Total file count |
-| `limit` | number | Echo of the requested limit |
-| `offset` | number | Echo of the requested offset |
+| `files` | File object[] | 文件列表，每项含文件对象字段 |
+| `total` | number | 文件总数 |
+| `limit` | number | 回显请求的 limit |
+| `offset` | number | 回显请求的 offset |
 
-## Delete a file
+## 删除文件
 
 `DELETE /api/v1/cloud/oss/files/{fileId}`
 
-Deletes the file. Success returns **204 No Content** (no body); an unknown or malformed `fileId` → 404 / 400.
+删除该文件。成功返回 **204 No Content**（无响应体）；未知或格式错误的 `fileId` → 404 / 400。
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `fileId` | path | string | Yes | File ID |
+| `fileId` | path | string | Yes | 文件 ID |
 
-## Console: list files
+## 控制台：列出文件
 
-`GET /api/open/v1/cloud/oss/files` (scope `mcp:apps:read`)
+`GET /api/open/v1/cloud/oss/files`（scope `mcp:apps:read`）
 
-One endpoint, two depths — same convention as [quotas](index.md#query-quotas):
+一个端点，两种深度——与[配额](index.md#查询配额)相同的约定：
 
-- **no `publicId`** → every file in your workspace, across apps plus workspace-key uploads
-- **`?publicId={publicId}`** → only that app's files (read access required; unknown or inaccessible app → 404)
+- **无 `publicId`** → 工作区内所有文件，跨应用加上工作区密钥上传
+- **`?publicId={publicId}`** → 仅该应用的文件（需要读取权限；未知或不可访问的应用 → 404）
 
-Response is identical to the data-plane list; in the workspace view `appPublicId` tells you which app a file belongs to (in the app view it is `null`). Disabling or suspending the service does not block console listing, so a suspended service can still be audited. Upload and delete are data-plane operations only.
+响应与数据面列表完全一致；工作区视图中 `appPublicId` 表示文件归属的应用（应用视图中为 `null`）。停用或暂停服务不阻塞控制台列表，因此已暂停的服务仍可审计。upload 与 delete 仅是数据面操作。
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `publicId` | query | string | No | Omit = whole workspace; given = that app |
-| `limit` | query | number | No | 1–100, default 20 |
-| `offset` | query | number | No | Default 0 |
+| `publicId` | query | string | No | 省略 = 整个工作区；指定 = 该应用 |
+| `limit` | query | number | No | 1–100，默认 20 |
+| `offset` | query | number | No | 默认 0 |

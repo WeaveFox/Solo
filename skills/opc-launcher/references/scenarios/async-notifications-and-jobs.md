@@ -1,69 +1,69 @@
-# Scenario: Async notifications and background jobs
+# 场景：异步通知与后台任务
 
-## What the user says
+## 用户的原话
 
-- "Send an email when someone signs up."
-- "Notify the team when an order arrives."
-- "Generate the report in the background."
+- "有人注册时发一封邮件。"
+- "订单到达时通知团队。"
+- "在后台生成报表。"
 
-Non-technical founders often expect these actions to happen instantly inside the request. Real systems need retries, deduplication, and failure visibility.
+非技术创始人常期望这些动作在请求内瞬间完成。真实系统需要重试、去重和失败可见性。
 
-## What this really is
+## 实质是什么
 
-Work that talks to an external service or takes time should not block the user's request or disappear on failure:
+与外部服务交互或耗时的工作不应阻塞用户请求，也不应在失败时消失：
 
-- The request records the intent and returns quickly.
-- A worker or scheduled task processes it.
-- Failures retry with a limit and are recorded.
-- The same event must not send the same notification twice.
+- 请求记录意图并快速返回。
+- 由 worker 或定时任务处理。
+- 失败按上限重试并被记录。
+- 同一事件不得发送同一通知两次。
 
-Notification is a side effect of business state, not the business state itself.
+通知是业务状态的副作用，不是业务状态本身。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- Which events should trigger a notification or background job?
-- Who receives it, and through which channel (email, chat, in-app)?
-- Is it acceptable to send late? How many retries before giving up?
-- What should happen if sending fails: retry later, alert an admin, or show in a list?
-- Should duplicate triggers send again, or be deduplicated?
-- Is the user allowed to opt out or change notification settings?
+- 哪些事件应触发通知或后台任务？
+- 谁接收，通过什么渠道（邮件、聊天、应用内）？
+- 可以接受延迟发送吗？放弃前重试多少次？
+- 发送失败时应该怎么办：稍后重试、告警管理员，还是显示在列表里？
+- 重复触发时是再次发送，还是去重？
+- 用户是否可以退订或修改通知设置？
 
-Defaults: record the event first, then send in the background; retry temporary failures a limited number of times; avoid sending the same notification twice; keep failed notifications visible; never fail the main business action because a notification failed.
+默认做法：先记录事件，再在后台发送；临时失败按有限次数重试；避免重复发送同一通知；失败的通知保持可见；绝不因为通知失败而让主业务动作失败。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Do not block the user request on email/chat/external API calls.
-- Store a job record with status, attempts, last error, and next retry time.
-- Mark each notification so retries and duplicate triggers do not send twice.
-- Retry only transient failures; do not retry invalid input forever.
-- Cap retries and surface permanently failed jobs to the operator.
-- Keep credentials out of the browser.
-- Respect user notification preferences and unsubscribe rules where required.
-- Log enough context to find which event failed without exposing private content.
+- 不要因邮件/聊天/外部 API 调用而阻塞用户请求。
+- 存储任务记录，包含状态、尝试次数、最近错误和下次重试时间。
+- 给每条通知打标记，使重试和重复触发不会发送两次。
+- 只重试瞬态失败；不要无限重试无效输入。
+- 限制重试次数，并把永久失败的任务暴露给运营者。
+- 凭据不进浏览器。
+- 在要求的场景遵守用户通知偏好和退订规则。
+- 记录足够上下文以定位哪个事件失败，同时不暴露私密内容。
 
-## Common traps
+## 常见陷阱
 
-- Sending inside the request and failing the user action when the mail provider is down.
-- A timeout after sending causes a retry that sends the same message twice.
-- No retry: one transient failure loses the notification forever.
-- Retrying forever and spamming a broken address.
-- No way for the operator to see or replay failed jobs.
-- Secrets hardcoded in the client or returned in logs.
-- Sending notifications for events that were later cancelled or reverted.
+- 在请求内发送，邮件供应商宕机时导致用户动作失败。
+- 发送后超时引发重试，同一消息被发送两次。
+- 不重试：一次瞬态失败就永久丢失通知。
+- 无限重试并向失效地址狂发。
+- 运营者无法查看或重放失败的任务。
+- 敏感信息硬编码在客户端或出现在日志中。
+- 为后来已取消或已回退的事件发送通知。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Event**: business event that happened (order paid, user signed up).
-- **Job**: what to send, status (pending / processing / sent / failed), attempts, next retry.
-- **Delivery result**: sent or failed, with failure reason.
-- **Deduplication**: unique key per event + recipient + channel.
-- **Operator visibility**: list failed jobs, inspect error, retry manually.
+- **事件**：已发生的业务事件（订单已支付、用户已注册）。
+- **任务**：要发送什么、状态（待处理 / 处理中 / 已发送 / 已失败）、尝试次数、下次重试。
+- **投递结果**：已发送或失败，带失败原因。
+- **去重**：每个 事件 + 接收者 + 渠道 组合的唯一键。
+- **运营者可见性**：列出失败任务、查看错误、手动重试。
 
-## Done when
+## 完成标准
 
-- The user action completes even if the notification provider is slow or down.
-- The same event is not sent twice after retries or duplicate triggers.
-- Transient failures retry automatically with a limit.
-- Permanently failed jobs are visible to an admin and can be retried.
-- Sensitive content and credentials are not exposed in logs or client code.
-- Cancelled or reverted business states do not trigger stale notifications.
+- 即使通知供应商慢或宕机，用户动作也能完成。
+- 重试或重复触发后，同一事件不会被发送两次。
+- 瞬态失败按上限自动重试。
+- 永久失败的任务对管理员可见且可重试。
+- 敏感内容和凭据不出现在日志或客户端代码中。
+- 已取消或已回退的业务状态不触发过期通知。

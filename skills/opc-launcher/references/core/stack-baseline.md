@@ -1,27 +1,27 @@
-# Stack Baseline (Frontend-as-Fullstack)
+# 技术栈基线（Frontend-as-Fullstack）
 
-## Core Architecture Principle
-- **Frontend-as-Fullstack**: Do not build standalone traditional backend servers (no separate Express/Fastify/Django/Go API processes to deploy or maintain).
-- **Single Repository**: Frontend and cloud-function code live in one repo; the frontend ships to one hosting target while backend capabilities run on managed cloud services.
-- **Delegate Backend Capabilities**: Offload database, auth, object storage, AI inference, and notifications to WeaveFox Cloud services via SDKs or cloud functions.
+## 核心架构原则
+- **Frontend-as-Fullstack**：不搭建独立的传统后端服务器（不部署、不维护单独的 Express/Fastify/Django/Go API 进程）。
+- **单一仓库**：前端和云函数代码位于同一个仓库；前端发布到一个托管目标，后端能力运行在托管云服务上。
+- **委托后端能力**：通过 SDK 或云函数，把数据库、认证、对象存储、AI 推理和通知交给 WeaveFox Cloud 服务。
 
-## Framework Selection (Clean Binary Choice)
+## 框架选型（清晰的二选一）
 
-### 1. Default: Vite + React 19 (No SEO Required)
-- **Use for**: SaaS dashboards, internal tools, calculators, interactive web apps, and BaaS-backed products where search engine indexing of dynamic pages is not the acquisition channel.
-- **Build output**: Pure static `dist/` directory. Zero server runtime required; deploys cleanly to WeaveFox Pages.
-- **Do not** attempt DIY partial-route prerendering hacks on top of Vite.
+### 1. 默认：Vite + React 19（无 SEO 需求）
+- **适用场景**：SaaS 仪表盘、内部工具、计算器、交互式 Web 应用，以及动态页面被搜索引擎收录并非获客渠道的 BaaS 支撑产品。
+- **构建产物**：纯静态 `dist/` 目录。零服务器运行时；可干净地部署到 WeaveFox Pages。
+- **不要**在 Vite 之上尝试 DIY 式的部分路由预渲染 hack。
 
-### 2. SEO-Required Sites: Next.js
-- **Use for**: Landing pages, marketing sites, blogs, documentation, and content-driven acquisition products.
-- **Static Export (`output: 'export'`)**: Generates a pure static `out/` directory (`npm run build`). Use this for all Next.js sites. Deploys to WeaveFox Pages identically to Vite's `dist/`. Server-side logic belongs in agentbase cloud functions.
+### 2. 需要 SEO 的站点：Next.js
+- **适用场景**：落地页、营销站点、博客、文档，以及以内容驱动获客的产品。
+- **静态导出（`output: 'export'`）**：生成纯静态 `out/` 目录（`npm run build`）。所有 Next.js 站点都用此模式。部署到 WeaveFox Pages 与 Vite 的 `dist/` 完全一致。服务端逻辑放在 agentbase 云函数中。
 
-## Hard Build & Runtime Rules
-1. **Zero Data Fetching During Build**: Never call un-deployed backend services, live databases, or external business APIs inside `vite build` or `next build`. The build step must only compile TypeScript and bundle static assets. All business data fetching runs at runtime in the browser or inside cloud functions.
-2. **Stateless Cloud Functions**: When writing cloud functions, keep them stateless. Avoid local filesystem writes (`fs`), native C++ Node addons, or in-memory state across requests.
-3. **TypeScript by Default**: Enforce strict typing to catch SDK payload mismatches before deployment.
+## 硬性构建与运行时规则
+1. **构建期零数据请求**：绝不在 `vite build` 或 `next build` 内调用未部署的后端服务、线上数据库或外部业务 API。构建步骤只能编译 TypeScript 和打包静态资源。所有业务数据请求都在运行时进行——浏览器或云函数内。
+2. **无状态云函数**：编写云函数时保持无状态。避免本地文件系统写入（`fs`）、原生 C++ Node 插件，或跨请求的内存状态。
+3. **默认 TypeScript**：强制严格类型，以便在部署前发现 SDK 载荷不匹配。
 
-## Standard Directory Layout
+## 标准目录布局
 ```text
 ├── public/                 # Static assets (favicon, robots.txt, images)
 ├── src/

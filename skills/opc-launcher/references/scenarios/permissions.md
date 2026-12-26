@@ -1,87 +1,87 @@
-# Scenario: Permissions (pages and data CRUD)
+# 场景：权限（页面与数据增删改查）
 
-## What the user says
+## 用户的原话
 
-- "Some pages should only be visible to admins."
-- "Users should only see their own data."
-- "Who can create, edit, or delete this?"
-- "Different people have different permissions."
-- "I want to give someone access to one part of the system."
+- "某些页面应该只有管理员可见。"
+- "用户应该只能看到自己的数据。"
+- "谁能创建、编辑或删除这个？"
+- "不同的人有不同的权限。"
+- "我想给某个人系统某一部分的访问权限。"
 
-Non-technical founders often describe this as "hide this page" or "show this only to me". The real requirement is permission control over both **pages** and **data**.
+非技术创始人常把这描述为"隐藏这个页面"或"只给我自己看"。真实需求是对**页面**和**数据**的权限控制。
 
-## What this really is
+## 实质是什么
 
-Every request has two permission questions:
+每个请求都有两个权限问题：
 
-1. **Page / feature access**: can this user open this page and use this action?
-2. **Data access**: for this specific record, can this user create, read, update, or delete it?
+1. **页面/功能访问**：这个用户能打开这个页面并使用这个操作吗？
+2. **数据访问**：对这条具体记录，这个用户能创建、读取、更新或删除它吗？
 
-Permission control needs to answer:
+权限控制需要回答：
 
-- Who is the user? (anonymous visitor, signed-in user, owner, admin, specific role)
-- Which page or action are they using?
-- Which data record are they touching?
-- Which rule allows it? (role permission, ownership, explicit grant, public visibility)
-- Default answer is always deny.
+- 用户是谁？（匿名访客、已登录用户、所有者、管理员、特定角色）
+- 他们正在使用哪个页面或操作？
+- 他们正在触碰哪条数据记录？
+- 哪条规则允许它？（角色权限、所有权、显式授权、公开可见性）
+- 默认答案永远是拒绝。
 
-"Can see the page" is not the same as "can read all data on the page", and "can read" is not the same as "can update or delete".
+"能看到页面"不等于"能读取页面上所有数据"，"能读取"也不等于"能更新或删除"。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-Ask only business questions the user can answer:
+只问用户能回答的业务问题：
 
-- Who uses the system: visitors, signed-in users, admins, or different roles (for example sales / support / editor)?
-- Which pages or menus should each kind of user see and be able to open?
-- For each kind of data, who can create it? Who can see it: only their own, assigned records, or everyone's? Who can edit it? Who can delete it?
-- Does someone need admin rights, or different roles for different jobs?
-- What should happen when a user's role changes or an account is disabled?
-- When access is denied, should the user see "not found" or "no permission"?
+- 谁使用系统：访客、已登录用户、管理员，还是不同角色（例如 sales / support / editor）？
+- 每类用户应该能看到并能打开哪些页面或菜单？
+- 对每类数据，谁能创建？谁能看到：只有自己的、分配的，还是所有人的？谁能编辑？谁能删除？
+- 是否有人需要管理员权限，还是不同岗位用不同角色？
+- 用户的角色变更或账号被停用时应该发生什么？
+- 访问被拒绝时，用户应该看到"未找到"还是"无权限"？
 
-If the user cannot answer, choose the safe default: private by default, deny by default, users can only manage their own data, only explicit admins can see everything, and explain the effect.
+如果用户答不上来，选择安全默认值：默认私有、默认拒绝、用户只能管理自己的数据、只有显式管理员能看所有数据，并解释这样做的效果。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Deny by default; grant only the permissions explicitly configured.
-- Check permissions on the backend for every page request, every action, and every data request — hiding buttons or menus is not security.
-- Check all four data actions separately: create, read, update, delete. Do not treat "can view" as "can edit".
-- Filter lists and search results by data scope before returning them; never return all records and filter in the browser.
-- Verify ownership or assigned scope on single-record read, update, and delete.
-- Support roles (for example user, editor, admin) with explicit admin grant and revoke.
-- Apply permission changes immediately; a disabled user or revoked role loses access on the next request.
-- Disable accounts instead of deleting them; keep a record of role and permission changes.
-- Do not reveal whether a private record exists through error messages or predictable IDs.
-- Keep admin pages and admin actions behind a separate backend permission check.
+- 默认拒绝；只授予显式配置的权限。
+- 在后端检查每个页面请求、每个操作和每个数据请求的权限——隐藏按钮或菜单不等于安全。
+- 分开检查全部四种数据操作：创建、读取、更新、删除。不要把"能查看"当作"能编辑"。
+- 返回前按数据范围过滤列表和搜索结果；绝不返回全部记录再在浏览器里过滤。
+- 在单条记录的读取、更新和删除上验证所有权或分配范围。
+- 支持角色（例如 user、editor、admin），由管理员显式授予和撤销。
+- 权限变更立即生效；被停用的用户或被撤销的角色在下一个请求失去访问权限。
+- 停用账号而不是删除账号；保留角色和权限变更的记录。
+- 不要通过报错信息或可预测的 ID 泄露私有记录是否存在。
+- 管理员页面和管理员操作放在独立的后端权限检查之后。
 
-## Common traps
+## 常见陷阱
 
-- Hiding a page or button and assuming the backend is protected.
-- Protecting only pages but leaving backend data actions open.
-- Returning the full list and hiding rows in the UI.
-- Letting a user change an ID in a request and read or edit someone else's record.
-- Checking "can view" but forgetting "can update / delete".
-- Hardcoding one admin account or one role name with no way to grant or revoke permissions.
-- Permission changes not taking effect until the user logs out and back in.
-- Giving an admin or role more access than they need.
+- 隐藏了页面或按钮，就以为后端受保护了。
+- 只保护页面，后端数据操作却敞开着。
+- 返回完整列表，再在 UI 里隐藏行。
+- 让用户改请求里的 ID，就能读取或编辑别人的记录。
+- 只检查"能查看"，忘了"能更新/删除"。
+- 硬编码一个管理员账号或一个角色名，无法授予或撤销权限。
+- 权限变更要等用户登出再登录才生效。
+- 给管理员或角色超出所需的访问权限。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Users**: anonymous visitor, signed-in user, disabled account.
-- **Roles**: groups of page/action permissions (for example user, editor, admin).
-- **Page permissions**: which pages/actions a role can access.
-- **Data permissions**: per data type, which actions (create / read / update / delete) are allowed, and on which scope (own / assigned / all).
-- **Ownership**: every record has an owner; owners get the configured owner permissions.
-- **Rule**: ownership gives owner permissions; roles grant page/data permissions; otherwise deny.
-- **Change record**: record role changes and sensitive actions.
+- **用户**：匿名访客、已登录用户、被停用账号。
+- **角色**：页面/操作权限的分组（例如 user、editor、admin）。
+- **页面权限**：角色能访问哪些页面/操作。
+- **数据权限**：对每类数据，允许哪些操作（创建/读取/更新/删除），以及作用于哪个范围（own / assigned / all）。
+- **所有权**：每条记录都有所有者；所有者获得配置的所有者权限。
+- **规则**：所有权给予所有者权限；角色授予页面/数据权限；否则拒绝。
+- **变更记录**：记录角色变更和敏感操作。
 
-## Done when
+## 完成标准
 
-- A user without page permission cannot open the page or call its backend actions directly.
-- For every data type, create / read / update / delete are checked separately on the backend.
-- Lists and search results only include records the user is allowed to see.
-- A user cannot read, update, or delete another user's record by changing an ID.
-- Granting or revoking a role takes effect immediately.
-- Disabled users lose access immediately.
-- Admin pages and admin actions reject non-admin users on the backend.
-- Unauthorized requests do not reveal whether a record exists.
-- Role changes and sensitive actions are recorded.
+- 没有页面权限的用户不能打开页面或直接调用其后端操作。
+- 对每类数据，创建/读取/更新/删除在后端分开检查。
+- 列表和搜索结果只包含用户被允许看到的记录。
+- 用户不能通过改 ID 读取、更新或删除其他用户的记录。
+- 授予或撤销角色立即生效。
+- 被停用的用户立即失去访问权限。
+- 管理员页面和管理员操作在后端拒绝非管理员用户。
+- 未授权请求不泄露记录是否存在。
+- 角色变更和敏感操作都有记录。

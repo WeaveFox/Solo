@@ -1,12 +1,12 @@
-# Client SDK — frontend data access (TablesDB)
+# Client SDK — 前端数据访问（TablesDB）
 
-The frontend talks to the BaaS project directly with the web SDK (**major 24**, `npm install appwrite@^24`): connection info (`endpoint` / `projectId` / `databaseId`) comes from `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`. Row operations are governed by table permissions (RLS) and the caller's session — frontend CRUD is the primary write path; privileged logic belongs in functions ([functions.md](functions.md)).
+前端通过 Web SDK（**major 24**，`npm install appwrite@^24`）直接与 BaaS 项目通信：连接信息（`endpoint` / `projectId` / `databaseId`）来自 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`。行操作受表格权限（RLS）与调用方会话约束——前端 CRUD 是主要写入路径；特权逻辑放在云函数中（[functions.md](functions.md)）。
 
-> **SDK version constraint (hard rule)**: client code **must** use web SDK **major 24** (`npm install appwrite@^24`), which provides the TablesDB API used throughout these docs. Write data access code exactly as shown in the examples.
+> **SDK 版本约束（硬性规则）**：客户端代码**必须**使用 Web SDK **major 24**（`npm install appwrite@^24`），它提供这些文档中使用的 TablesDB API。数据访问代码必须完全按示例所示编写。
 
-All SDK methods use the **object-parameter style** (`{ key: value }`).
+所有 SDK 方法使用**对象参数风格**（`{ key: value }`）。
 
-## Setup
+## 初始化
 
 ```javascript
 import { Client, TablesDB } from 'appwrite';
@@ -15,7 +15,7 @@ const client = new Client().setEndpoint('<PROJECT_ENDPOINT>').setProject('<PROJE
 const tablesDB = new TablesDB(client);
 ```
 
-## ID helper
+## ID 辅助方法
 
 ```javascript
 import { ID } from 'appwrite';
@@ -24,9 +24,9 @@ ID.unique();    // generate a unique row ID
 ID.custom('my-id'); // use a custom ID
 ```
 
-## Row operations
+## 行操作
 
-### Create
+### 创建
 
 ```javascript
 await tablesDB.createRow({
@@ -39,7 +39,7 @@ await tablesDB.createRow({
 });
 ```
 
-### List
+### 列表
 
 ```javascript
 const result = await tablesDB.listRows({
@@ -51,7 +51,7 @@ const result = await tablesDB.listRows({
 });
 ```
 
-### Get
+### 获取
 
 ```javascript
 await tablesDB.getRow({
@@ -62,7 +62,7 @@ await tablesDB.getRow({
 });
 ```
 
-### Update / Upsert
+### 更新 / Upsert
 
 ```javascript
 await tablesDB.updateRow({ databaseId, tableId, rowId, data: { title: 'Updated' } });
@@ -70,20 +70,20 @@ await tablesDB.updateRow({ databaseId, tableId, rowId, data: { title: 'Updated' 
 await tablesDB.upsertRow({ databaseId, tableId, rowId, data: { title: 'Upserted', count: 1 } });
 ```
 
-### Delete
+### 删除
 
 ```javascript
 await tablesDB.deleteRow({ databaseId, tableId, rowId });
 ```
 
-### Counter columns
+### 计数器列
 
 ```javascript
 await tablesDB.incrementRowColumn({ databaseId, tableId, rowId, column: 'count', value: 1, max: 100 });
 await tablesDB.decrementRowColumn({ databaseId, tableId, rowId, column: 'stock', value: 1, min: 0 });
 ```
 
-## Transactions
+## 事务
 
 ```javascript
 const tx = await tablesDB.createTransaction({ ttl: 60 }); // optional TTL seconds
@@ -99,7 +99,7 @@ await tablesDB.updateTransaction({ transactionId: tx.$id, commit: true });
 // or: rollback: true
 ```
 
-## Realtime
+## 实时
 
 ```javascript
 import { Realtime, Channel } from 'appwrite';
@@ -117,11 +117,11 @@ realtime.onError((error, status) => {}); // error
 realtime.onClose(() => {});           // disconnected
 ```
 
-Subscribe to `'documents'` for all events, or an array of channels; the `Channel` builder targets a specific table/row event.
+订阅 `'documents'` 可接收所有事件，或传入频道数组；`Channel` 构建器针对特定表格/行事件。
 
-## Query helpers
+## 查询辅助方法
 
-### Filters
+### 过滤器
 
 ```javascript
 Query.equal('title', 'Avatar');
@@ -138,7 +138,7 @@ Query.containsAny('tags', ['a', 'b']); Query.containsAll('tags', ['a', 'b']);
 Query.exists(['email']);               Query.notExists(['temp']);
 ```
 
-### Timestamp filters
+### 时间戳过滤器
 
 ```javascript
 Query.createdBefore('2026-01-01T00:00:00Z');  Query.createdAfter('2025-01-01T00:00:00Z');
@@ -146,7 +146,7 @@ Query.createdBetween('2025-01-01T00:00:00Z', '2026-01-01T00:00:00Z');
 Query.updatedBefore('2026-01-01T00:00:00Z');  Query.updatedAfter('2025-01-01T00:00:00Z');
 ```
 
-### Sort & pagination
+### 排序与分页
 
 ```javascript
 Query.orderAsc('title');    Query.orderDesc('createdAt');
@@ -155,7 +155,7 @@ Query.cursorAfter('<ROW_ID>'); Query.cursorBefore('<ROW_ID>'); // cursor paginat
 Query.select(['title', 'count']); // field selection
 ```
 
-### Logical composition
+### 逻辑组合
 
 ```javascript
 Query.or([Query.equal('status', 'active'), Query.equal('status', 'pending')]);
@@ -163,6 +163,6 @@ Query.and([Query.equal('author', 'John'), Query.greaterThan('year', 2020)]);
 Query.elemMatch('items', [Query.equal('type', 'book'), Query.greaterThan('price', 10)]);
 ```
 
-## Error semantics
+## 错误语义
 
-Permission denials surface as `401` (guest without grant) / `403` (session lacks the role); unknown query fields or malformed queries → `400`. Build error handling around these codes rather than message text.
+权限拒绝表现为 `401`（访客无授权）/ `403`（会话缺少角色）；未知查询字段或格式错误的查询 → `400`。错误处理围绕这些状态码构建，而非依赖报错文本。

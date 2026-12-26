@@ -1,28 +1,28 @@
-# Local Verification & Honest Delivery Rules
+# 本地验证与诚实交付规则
 
-Never skip Stage 3 verification, and never claim a build or deployment succeeded without actual command output confirming it.
+绝不跳过第 3 阶段验证；没有真实命令输出确认时，绝不声称构建或部署成功。
 
-## Mandatory Local Checks (Stage 3)
-Run these checks in order before touching deployment commands:
+## 强制本地检查（第 3 阶段）
+在触碰部署命令之前，按顺序运行这些检查：
 
-1. **Dependency & Type Check**
-   - Install dependencies cleanly (`npm install` / `pnpm install`) with zero unresolved errors.
-   - Run TypeScript check (`npx tsc --noEmit` or project `typecheck` script) when TypeScript is present.
-2. **Production Build Check**
-   - Run the exact production build command used by the target platform (`npm run build`).
-   - Confirm exit code `0` and verify the expected output directory (`dist/`, `out/`, or `.next/`) exists.
-   - Confirm the build completes without calling external business APIs or un-deployed services.
-3. **Runtime & Route Smoke Test**
-   - Start local preview/dev server (`npm run preview` / `npm run start` / `npm run dev`) and verify:
-     - Home route and key pages render without runtime exceptions or blank screens.
-     - Integrated cloud SDKs / API routes return expected responses (no uncaught `401`, `404`, `500`, or CORS errors).
-   - Cloud functions with `execute: "users"` require a logged-in caller; verify them from the app with a real account, including at least one allowed action and one denied action (e.g. a normal user calling an admin route).
-   - For row-level permission designs, verify with real data from at least two viewpoints: a guest/other user must see published rows and must not see private, pending, hidden, or removed rows.
-4. **Secret Leak Scan**
-   - Confirm no private keys or `.env` secrets were bundled into static client output (`dist/` or `out/`).
+1. **依赖与类型检查**
+   - 干净地安装依赖（`npm install` / `pnpm install`），零未解决错误。
+   - 存在 TypeScript 时运行 TypeScript 检查（`npx tsc --noEmit` 或项目 `typecheck` 脚本）。
+2. **生产构建检查**
+   - 运行目标平台使用的确切生产构建命令（`npm run build`）。
+   - 确认退出码为 `0`，并验证预期输出目录（`dist/`、`out/` 或 `.next/`）存在。
+   - 确认构建完成过程中未调用外部业务 API 或未部署的服务。
+3. **运行时与路由冒烟测试**
+   - 启动本地 preview/dev 服务器（`npm run preview` / `npm run start` / `npm run dev`）并验证：
+     - 首页路由和关键页面渲染无运行时异常或白屏。
+     - 集成的云 SDK / API routes 返回预期响应（无未捕获的 `401`、`404`、`500` 或 CORS 错误）。
+   - `execute: "users"` 的云函数要求已登录调用者；用真实账号从应用内验证，至少包含一个允许的动作和一个被拒绝的动作（例如普通用户调用管理路由）。
+   - 行级权限设计用真实数据从至少两个视角验证：访客/其他用户必须能看到已发布行，必须不能看到私密、待审、隐藏或已删除行。
+4. **敏感信息泄露扫描**
+   - 确认没有私钥或 `.env` 敏感信息被打包进静态客户端输出（`dist/` 或 `out/`）。
 
-## Anti-Hallucination & Reporting Rules
-- **No Unverified Claims**: Do not state "build passed", "verified", or "deployed" unless you executed the command in this session and observed a successful exit code or live URL.
-- **Do Not Overclaim User-Gated Flows**: Report user-gated routes as verified only after a real-account check in the app.
-- **Surface Failures Directly**: If a check or deployment fails, report the exact failing step and root error message, fix it, and re-verify.
-- **Final Delivery Handoff**: Only declare completion after providing the verified live URL (or exact blocker if platform credentials are awaiting user input) plus any required production environment variables. Include plain-language next steps: admin entry, how to grant admin, and where to manage users/content when relevant.
+## 反幻觉与报告规则
+- **不做未验证的声明**：除非本会话内执行过该命令并观察到成功的退出码或线上 URL，否则不要说"构建通过""已验证"或"已部署"。
+- **不过度宣称用户门槛流程**：只有在应用内用真实账号检查之后，才可把用户门槛路由报告为已验证。
+- **直接呈现失败**：检查或部署失败时，报告确切的失败步骤和根因错误信息，修复后重新验证。
+- **最终交付交接**：只有在提供已验证的线上 URL（平台凭证等待用户输入时给出确切阻断项）以及所有必需的生产环境变量之后，才能宣告完成。包含大白话后续步骤：管理入口、如何授予管理员，以及相关时在哪里管理用户/内容。

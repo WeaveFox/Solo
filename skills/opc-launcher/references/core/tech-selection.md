@@ -1,34 +1,34 @@
-# Tech Selection (Stage 1)
+# 技术选型（第 1 阶段）
 
-Stage 1 locks **three coupled dimensions** before any application code is written. Decide each from the **user's stated needs** — audience region, required features, stack preference, ops budget — not from a preset preference.
+第 1 阶段在任何应用代码编写之前锁定**三个耦合的维度**。每个维度都从**用户明说的需求**决定——受众地区、所需功能、技术栈偏好、运维预算——而不是从预设偏好出发。
 
-## 1. Frontend stack
+## 1. 前端技术栈
 
-| Need signal | Stack / mode |
+| 需求信号 | 技术栈 / 模式 |
 | :--- | :--- |
-| Pure static content or tool site, fastest build & publish | Vite static (`dist/`) |
-| Content site with SEO needs, no server-side logic | Next.js static export (`out/`) |
-| SSR / API routes / Server Actions required | Not supported on static hosting — use a static frontend and move privileged logic to agentbase cloud functions |
+| 纯静态内容或工具站点，构建与发布最快 | Vite 静态（`dist/`） |
+| 有 SEO 需求的内容站点，无服务端逻辑 | Next.js 静态导出（`out/`） |
+| 需要 SSR / API routes / Server Actions | 静态托管不支持——改用静态前端，并把特权逻辑移到 agentbase 云函数 |
 
-Read `stack-baseline.md` for framework modes, directory layout, and hard build rules.
+框架模式、目录布局和硬性构建规则阅读 `stack-baseline.md`。
 
-## 2. Backend services
+## 2. 后端服务
 
-| Need signal | Backend |
+| 需求信号 | 后端 |
 | :--- | :--- |
-| Accounts / database / storage / AI / payment capabilities without owning backend infra | **WeaveFox Cloud** — read `references/index.md` first |
-| No backend needed | None (pure static) |
+| 需要账号 / 数据库 / 存储 / AI / 支付能力而不自建后端基础设施 | **WeaveFox Cloud**——先阅读 `references/index.md` |
+| 无需后端 | 无（纯静态） |
 
-## 3. Hosting & publish target
+## 3. 托管与发布目标
 
-All products deploy to **WeaveFox Pages** — `references/deploy.md`. It hosts the static frontend build; backend capabilities run on WeaveFox Cloud services.
+所有产品都部署到 **WeaveFox Pages**——`references/deploy.md`。它托管静态前端构建；后端能力运行在 WeaveFox Cloud 服务上。
 
-## Selection Rules
+## 选型规则
 
-1. **Requirements first**: read the user's actual needs before proposing anything — each row maps a need signal, not a platform preference. Translate these signals into plain product questions; never ask the user to choose frameworks, hosting, SSR, API routes, or deployment modes.
-2. **Default when the user is silent**: if the user has stated no special requirements and no tech stack preference, default to the WeaveFox line — **WeaveFox Cloud (backend) + WeaveFox Pages (hosting)**, with a static frontend (Vite by default; Next.js static export when SEO is required). State this rationale in one sentence and let the user override.
-3. **Coupling rules**:
-   - Static hosting forces Next.js `output: 'export'` (`out/`); keep secrets inside managed cloud services rather than Next.js API routes.
-   - Server-side logic lives in agentbase cloud functions, not in the frontend.
-   - The WeaveFox backend pairs with WeaveFox Pages (app share domains + native cloud service integration).
-4. **Single lock per run**: before locking the three dimensions, read `references/scenarios/index.md` and the matching scenario; after locking, load only `references/deploy.md`.
+1. **需求优先**：提出任何方案前先阅读用户的实际需求——每行映射一个需求信号，而不是平台偏好。把这些信号翻译成大白话的产品问题；绝不问用户选择框架、托管、SSR、API routes 或部署模式。
+2. **用户沉默时的默认**：如果用户未提出特殊要求也未表达技术栈偏好，默认采用 WeaveFox 方案——**WeaveFox Cloud（后端）+ WeaveFox Pages（托管）**，配静态前端（默认 Vite；需要 SEO 时用 Next.js 静态导出）。用一句话说明该理由，并允许用户更改。
+3. **耦合规则**：
+   - 静态托管强制 Next.js 使用 `output: 'export'`（`out/`）；敏感信息放在托管云服务内，而不是 Next.js API routes 中。
+   - 服务端逻辑放在 agentbase 云函数中，不放前端。
+   - WeaveFox 后端与 WeaveFox Pages 配对（应用共享域名 + 原生云服务集成）。
+4. **每次运行只锁定一次**：锁定三个维度之前，阅读 `references/scenarios/index.md` 和匹配的场景；锁定之后，只加载 `references/deploy.md`。

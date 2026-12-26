@@ -1,17 +1,17 @@
-# Project Binding (`launch.config.json`)
+# 项目绑定（`launch.config.json`）
 
-`launch.config.json` is the committed project binding written by the app setup / provisioning flow. It determines whether the project is new or existing and is the single source of truth for non-secret project identifiers used at build and deploy time.
+`launch.config.json` 是由应用开通/资源配置流程写入并随仓库提交的项目绑定。它决定项目是新建还是已有，并作为构建和部署时使用的非敏感项目标识符的唯一事实来源。
 
-## Project state
+## 项目状态
 
-Check `launch.config.json` before any setup or provisioning work:
+任何开通或资源配置工作之前，先检查 `launch.config.json`：
 
-- **Missing** → new project: create the app, enable services, provision resources, then write this file.
-- **Present with valid `hostings[]` and `backends[]`** → existing project: reuse the bound app / backend / functions and continue iterating or deploying new versions. Never create a duplicate app.
-- **Present but incomplete or invalid** → stop and repair the file or report the problem; do not treat the project as new.
-- **Present but inaccessible with the current credentials** → report the permission issue; do not create a new app.
+- **缺失** → 新项目：创建应用、启用服务、配置资源，然后写入该文件。
+- **存在且 `hostings[]` 和 `backends[]` 有效** → 已有项目：复用已绑定的应用/后端/函数，继续迭代或部署新版本。绝不创建重复应用。
+- **存在但不完整或无效** → 停下来修复该文件或报告问题；不要将项目视为新项目。
+- **存在但当前凭证无法访问** → 报告权限问题；不要创建新应用。
 
-Because the file is committed, another machine or a new session can detect an existing project and continue from it instead of provisioning a new one.
+由于该文件已提交，另一台机器或新会话可以检测到已有项目并从中继续，而不是再开通一个新项目。
 
 ## Schema
 
@@ -40,26 +40,26 @@ Because the file is committed, another machine or a new session can detect an ex
 }
 ```
 
-## Fields
+## 字段
 
-| Field | Description |
+| 字段 | 说明 |
 |---|---|
-| `schemaVersion` | Format version; incremented only for incompatible format changes |
-| `project` | Project identifier, also used as the default app name |
-| `hostings[]` | Hosting targets; each entry has `provider` and `config` |
-| `backends[]` | Backend instances; each entry has `provider`, `capabilities`, and `config` |
-| `provider` | Provider slug defined by its reference doc (default: `weavefox-pages` / `weavefox-cloud`; community providers under `references/community/`) |
-| `capabilities` | Non-empty list of capabilities served by the backend (`auth`, `database`, `functions`, `storage`, ...) |
-| `config` | Provider-specific non-secret fields; the provider's reference doc defines the keys |
+| `schemaVersion` | 格式版本；仅在不兼容的格式变更时递增 |
+| `project` | 项目标识符，也用作默认应用名 |
+| `hostings[]` | 托管目标；每项包含 `provider` 和 `config` |
+| `backends[]` | 后端实例；每项包含 `provider`、`capabilities` 和 `config` |
+| `provider` | 由其参考文档定义的供应商标识（默认：`weavefox-pages` / `weavefox-cloud`；社区供应商在 `references/community/` 下） |
+| `capabilities` | 该后端提供的能力的非空列表（`auth`、`database`、`functions`、`storage`、...） |
+| `config` | 供应商特定的非敏感字段；键名由供应商的参考文档定义 |
 
-## Rules
+## 规则
 
-- The setup / provisioning flow writes this file; bindings are not hand-edited.
-- It is the single source of truth for project identifiers: do not mirror them into `VITE_*` / `NEXT_PUBLIC_*` environment variables or `.env.local`.
-- Secrets never go in this file; management keys and tokens stay in environment variables.
-- Frontend and deployment consume this file directly. Changing a binding requires re-running setup / provisioning and rebuilding or redeploying. The agent decides how binding values are passed to provider APIs or CLIs.
-- Adding a hosting or backend appends an array entry; existing fields remain unchanged.
-- One backend may serve several capabilities. A capability appears in at most one backend entry.
-- Function bindings in a backend's `config.functions` map: keys match function names in `src/functions/<name>/` and values are deployed `functionId`s. Same-name redeploys keep the id; adding, renaming, or deleting a function updates this map.
-- When `hostings` has one entry, deploy against it directly. With multiple entries, select one by `provider` or an explicit option.
-- Provider-specific native config files (for example `wrangler.toml`, `vercel.json`) remain separate and are not replaced by this file.
+- 该文件由开通/资源配置流程写入；绑定不由手工编辑。
+- 它是项目标识符的唯一事实来源：不要把它们镜像到 `VITE_*` / `NEXT_PUBLIC_*` 环境变量或 `.env.local`。
+- 敏感信息绝不进入该文件；管理密钥和令牌保存在环境变量中。
+- 前端和部署直接消费该文件。变更绑定需要重新运行开通/资源配置，并重新构建或重新部署。绑定值如何传递给供应商 API 或 CLI 由 agent 决定。
+- 新增托管或后端是向数组追加一项；现有字段保持不变。
+- 一个后端可提供多项能力。一项能力至多出现在一个后端条目中。
+- 后端 `config.functions` 映射中的函数绑定：键匹配 `src/functions/<name>/` 中的函数名，值为已部署的 `functionId`。同名重新部署保留该 id；新增、重命名或删除函数会更新该映射。
+- `hostings` 只有一项时，直接向其部署。多项时，按 `provider` 或显式选项选择一项。
+- 供应商特有的原生配置文件（例如 `wrangler.toml`、`vercel.json`）保持独立，不被本文件取代。

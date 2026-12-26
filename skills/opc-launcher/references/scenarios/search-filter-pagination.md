@@ -1,65 +1,65 @@
-# Scenario: Search, filtering, and pagination
+# 场景：搜索、筛选与分页
 
-## What the user says
+## 用户的原话
 
-- "Add a search box."
-- "Show all my items in a table."
-- "Let users filter by status and date."
+- "加一个搜索框。"
+- "把我的条目都显示在表格里。"
+- "让用户按状态和日期筛选。"
 
-With a few rows everything works. The engineering problems appear when data grows or another user's data is involved.
+行数少时一切正常。数据增长或涉及其他用户的数据时，工程问题才出现。
 
-## What this really is
+## 实质是什么
 
-A list page is three combined problems:
+一个列表页是三个组合问题：
 
-1. **Access scope**: search only data the current user may see.
-2. **Search rules**: what fields are searchable, how filters combine, how sorting works, and how empty results are handled.
-3. **Scale**: never load all rows; paginate consistently and avoid expensive queries on every keystroke.
+1. **访问范围**：只搜索当前用户可以看的数据。
+2. **搜索规则**：哪些字段可搜索、筛选如何组合、排序如何工作、空结果如何处理。
+3. **规模**：绝不加载全部行；一致地分页，避免每次按键都执行昂贵查询。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- What does the user expect to type into search: name, content, email, ID?
-- Which filters are required: status, date range, owner, category?
-- How should results be sorted by default, and can the user change it?
-- Does the list need totals, counts, or export?
-- Roughly how many records are expected per user and overall?
+- 用户期望在搜索框输入什么：名称、内容、邮箱、ID？
+- 需要哪些筛选：状态、日期范围、归属者、分类？
+- 结果默认如何排序，用户能否改变？
+- 列表是否需要合计、计数或导出？
+- 每个用户和整体大致预期多少条记录？
 
-Defaults: search only the fields the user expects; filters combine with AND; newest first unless the domain says otherwise; page size bounded; deleted or hidden records excluded unless an admin explicitly views them.
+默认做法：只搜索用户期望的字段；筛选用 AND 组合；除非领域另有约定，最新的在前；页大小有上界；已删除或已隐藏的记录被排除，除非管理员明确查看它们。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Always apply the user's permission/scope filter before searching or counting.
-- Paginate every list; never return unbounded results.
-- Bound page size and reject invalid page values.
-- Use stable ordering (for example time + id) so pages do not duplicate or skip rows.
-- Do not search on every keystroke when data is large.
-- Support an explicit empty state and distinguish "no data" from "no match".
-- Treat search input as text; special characters must not break the search or change its meaning.
-- Keep filter and search state when the page is refreshed or revisited.
+- 搜索或计数之前，始终先应用用户的权限/范围筛选。
+- 每个列表都分页；绝不返回无上界的结果。
+- 限制页大小并拒绝无效的页码。
+- 使用稳定排序（例如时间 + id），使翻页不重复、不漏行。
+- 数据量大时不要每次按键都搜索。
+- 支持明确的空状态，区分"没有数据"和"没有匹配"。
+- 把搜索输入当作纯文本处理；特殊字符不得破坏搜索或改变其含义。
+- 页面刷新或再次访问时保留筛选和搜索状态。
 
-## Common traps
+## 常见陷阱
 
-- Returning all records and filtering in the browser.
-- Searching across all users' data before checking permission.
-- Page 2 repeats or skips rows because the sort order is not stable.
-- Special characters break the search or return wrong results.
-- Counting all rows on every page load when the count is expensive.
-- Search returns results the user cannot open (permission leak).
-- Filters reset or disappear on refresh/back navigation.
-- Admin list cannot search or paginate once records grow.
+- 返回全部记录，然后在浏览器里筛选。
+- 检查权限之前就搜索所有用户的数据。
+- 排序不稳定导致第 2 页重复或漏行。
+- 特殊字符破坏搜索或返回错误结果。
+- 计数昂贵时每次加载页面都统计全部行数。
+- 搜索返回用户无权打开的结果（权限泄露）。
+- 刷新/返回导航后筛选被重置或消失。
+- 数据增长后管理员列表无法搜索或分页。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Scope**: permission filter applied first (own / assigned / all).
-- **Search conditions**: search fields + filters + sort + page number and size.
-- **Response**: items for this page + total (or next cursor) + current page state.
+- **范围**：先应用权限筛选（自己的 / 被分配的 / 全部）。
+- **搜索条件**：搜索字段 + 筛选 + 排序 + 页码和页大小。
+- **响应**：本页条目 + 总数（或下一页 cursor）+ 当前页状态。
 
-## Done when
+## 完成标准
 
-- A user never sees records outside their permission scope in results or totals.
-- Lists are paginated with a bounded page size.
-- Changing pages does not duplicate or skip records under a stable sort.
-- Search input with special characters is handled safely.
-- Empty state clearly says whether there is no data or no match.
-- Filter/search state survives refresh and back navigation where applicable.
-- Large data sets do not load all rows into the browser.
+- 结果或总数中，用户永远不会看到权限范围之外的记录。
+- 列表分页且页大小有上界。
+- 稳定排序下，翻页不重复、不漏记录。
+- 含特殊字符的搜索输入被安全处理。
+- 空状态明确说明是没有数据还是没有匹配。
+- 在适用的地方，筛选/搜索状态在刷新和返回导航后保持。
+- 大数据集不会把全部行加载进浏览器。

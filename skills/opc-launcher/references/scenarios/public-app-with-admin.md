@@ -1,85 +1,85 @@
-# Scenario: Public product with an admin console
+# 场景：带管理员控制台的公开产品
 
-## What the user says
+## 用户的原话
 
-- "I want to build a tool for users."
-- "People sign up, use it, and I manage the content."
-- "I just need the user-facing pages."
-- "I'll handle operations myself."
+- "我想给用户做一个工具。"
+- "用户注册、使用，我来管理内容。"
+- "我只需要面向用户的页面。"
+- "运营我自己来。"
 
-Many founders describe only the public product and forget that someone has to run it: manage users, review or remove content, publish or unpublish items, and fix mistakes. The admin console is part of the product, not an optional extra.
+很多创始人只描述公开产品，忘记需要有人来运营它：管理用户、审核或移除内容、发布或下架条目、修复错误。管理员控制台是产品的一部分，不是可选的附加品。
 
-## What this really is
+## 实质是什么
 
-Two different audiences and two different permission levels:
+两类不同的受众和两个不同的权限级别：
 
-- **End users**: sign up, use the product, manage only their own data.
-- **Operators / admins**: manage users, content, and system settings.
+- **终端用户**：注册、使用产品，只管理自己的数据。
+- **运营者 / 管理员**：管理用户、内容和系统设置。
 
-An admin console is not just another page in the public navigation. It is a privileged surface with its own access checks, workflows, and safeguards. Assume it is needed unless the product has no accounts and no data to operate.
+管理员控制台不是公开导航中的又一个页面。它是拥有独立访问检查、工作流和防护措施的特权界面。除非产品既没有账号也没有需要管理的数据，否则应默认需要它。
 
-## Baseline capabilities
+## 基线能力
 
-Do not ask the user whether these are needed; include them by default:
+不要询问用户是否需要这些；默认包含：
 
-- **User management**: list users, search users, grant or revoke admin rights, enable or disable accounts.
-- **Admin safety**: the first account/creator starts as admin; at least one admin always exists; an admin cannot remove the last admin or lock themselves out.
-- **Content management**: list items, view details, edit, publish / unpublish, hide / remove.
-- **Content state**: items have clear states (published, hidden, removed; add draft only when content is prepared before publishing) instead of being deleted outright.
-- **Sensitive action record**: keep a simple record of admin actions such as role changes, account disabling, publish/unpublish, and deletions.
-- **Separate admin entry**: admin pages are not linked from the public navigation and every admin action is checked on the backend.
+- **用户管理**：列出用户、搜索用户、授予或撤销管理员权限、启用或停用账号。
+- **管理员安全**：第一个账号/创建者即为管理员；始终至少存在一个管理员；管理员不能移除最后一名管理员或把自己锁在门外。
+- **内容管理**：列出条目、查看详情、编辑、发布 / 下架、隐藏 / 移除。
+- **内容状态**：条目有明确状态（已发布、已隐藏、已移除；仅当内容在发布前需要准备时才增加草稿状态）而不是被直接删除。
+- **敏感操作记录**：对管理员操作保留简单记录，如角色变更、停用账号、发布/下架、删除。
+- **独立管理入口**：管理员页面不被公开导航链接，且每个管理员操作都在后端检查。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-Ask only what the user actually knows:
+只问用户真正知道的事：
 
-- Who runs the product day to day: only you, or a team? Should there be different admin levels?
-- What do they need to manage: users, content, orders, reports, announcements? Which changes need approval before going live?
-- Should admins be able to see private user data? What data are they allowed to see?
-- What happens when an admin makes a mistake: should destructive actions require confirmation, rollback, or review?
+- 日常由谁运营产品：只有你，还是团队？是否需要不同的管理员级别？
+- 他们需要管理什么：用户、内容、订单、报表、公告？哪些变更上线前需要审批？
+- 管理员是否可以查看用户的私密数据？允许查看哪些数据？
+- 管理员犯错时怎么办：破坏性操作是否需要确认、回滚或审核？
 
-If the user has no answer, start with one admin role, explicit grant/revoke, disable instead of delete, and confirmation for destructive actions.
+如果用户没有答案，从单个管理员角色开始：显式授予/撤销、停用而非删除、破坏性操作需要确认。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Every account is a normal user by default; the first account/creator starts as admin, and admin rights for others come only from an explicit grant.
-- Check admin permission on the backend for every admin page and action; hiding the admin menu is not security.
-- Support granting and revoking admin rights from the console, with immediate effect.
-- Never allow removing or disabling the last active admin.
-- Disable accounts instead of deleting them; keep the account history.
-- Use published / hidden / removed states for content; publish and unpublish are reversible.
-- Require confirmation for destructive actions and keep a simple record of them.
-- Provide search and pagination when user and content lists grow.
-- A revoked admin loses access immediately.
+- 默认所有账号都是普通用户；第一个账号/创建者即为管理员，其他人的管理员权限只能来自显式授予。
+- 每个管理员页面和操作都在后端检查管理员权限；隐藏管理员菜单不是安全措施。
+- 支持从控制台授予和撤销管理员权限，立即生效。
+- 绝不允许移除或停用最后一名在职管理员。
+- 停用账号而不是删除；保留账号历史。
+- 内容使用已发布 / 已隐藏 / 已移除状态；发布和下架是可逆的。
+- 破坏性操作需要确认，并保留简单记录。
+- 用户列表和内容列表增长时提供搜索和分页。
+- 被撤销权限的管理员立即失去访问。
 
-## Common traps
+## 常见陷阱
 
-- Building only the public UI and having no way to manage users or content.
-- Hardcoding one admin account or asking the founder to edit the database directly.
-- Protecting admin pages only by hiding the route in the frontend.
-- Sharing one admin account among the whole team.
-- Letting admins delete content permanently when hiding or unpublishing is enough.
-- No way to grant or revoke admin rights; the only admin is the founder forever.
-- Letting an admin disable or demote the last admin and lock everyone out.
-- Showing all user data to every admin with no record of admin actions.
-- Admin lists that cannot search or paginate once data grows.
+- 只构建公开 UI，没有办法管理用户或内容。
+- 硬编码一个管理员账号，或让创始人直接改数据库。
+- 只靠在前端隐藏路由保护管理员页面。
+- 全团队共用一个管理员账号。
+- 在隐藏或下架就足够时，让管理员永久删除内容。
+- 没有授予或撤销管理员权限的途径；唯一的管理员永远是创始人。
+- 让管理员停用或降级最后一名管理员，把所有人锁在门外。
+- 向每个管理员展示全部用户数据，且不记录管理员操作。
+- 数据增长后管理员列表无法搜索或分页。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Accounts**: every user has an identity and an active/disabled state.
-- **Roles**: normal user by default; the first account/creator starts as admin; admin is granted and revoked explicitly; optional additional operator roles.
-- **Admin area**: separate pages and backend permission checks for every action.
-- **Content states**: published → hidden / removed, with reversible transitions.
-- **Sensitive action record**: actor, action, target, and time for sensitive operations.
-- **Safeguards**: last-admin protection, confirmation for destructive actions, disable instead of delete.
+- **账号**：每个用户有身份和启用/停用状态。
+- **角色**：默认普通用户；第一个账号/创建者即为管理员；管理员权限显式授予和撤销；可选的其他运营者角色。
+- **管理区域**：每个操作都有独立页面和后端权限检查。
+- **内容状态**：已发布 → 已隐藏 / 已移除，状态转换可逆。
+- **敏感操作记录**：敏感操作的操作人、动作、目标和时间。
+- **防护措施**：最后管理员保护、破坏性操作确认、停用而非删除。
 
-## Done when
+## 完成标准
 
-- A normal user cannot access admin pages or call admin actions directly.
-- The first account/creator can enter the admin console; the admin can list, search, grant, and revoke admin rights, and the change takes effect immediately.
-- The system prevents removing or disabling the last active admin.
-- Disabled users cannot sign in or use the product.
-- Admins can publish, unpublish, hide, and remove content with clear states.
-- Destructive actions require confirmation and are recorded.
-- User and content lists support search and pagination when they grow.
-- The admin console is reachable only through its own entry with backend permission checks.
+- 普通用户无法访问管理员页面或直接调用管理员操作。
+- 第一个账号/创建者可以进入管理员控制台；管理员可以列出、搜索、授予、撤销管理员权限，且变更立即生效。
+- 系统阻止移除或停用最后一名在职管理员。
+- 已停用的用户无法登录或使用产品。
+- 管理员可以发布、下架、隐藏、移除内容，状态清晰。
+- 破坏性操作需要确认并被记录。
+- 用户列表和内容列表增长时支持搜索和分页。
+- 管理员控制台只能通过独立入口访问，且入口带后端权限检查。

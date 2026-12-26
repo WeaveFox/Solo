@@ -1,67 +1,67 @@
-# Scenario: Bulk import and export
+# 场景：批量导入与导出
 
-## What the user says
+## 用户的原话
 
-- "Let me upload an Excel/CSV file of customers."
-- "Add an export button."
-- "Import 1000 records at once."
+- "让我上传一份客户 Excel/CSV 文件。"
+- "加一个导出按钮。"
+- "一次导入 1000 条记录。"
 
-A bulk action looks like a loop. In practice it needs validation, partial-failure handling, duplicates, and limits.
+批量操作看起来就是一个循环。实际需要校验、部分失败处理、去重和限制。
 
-## What this really is
+## 实质是什么
 
-Bulk import/export is a controlled pipeline:
+批量导入/导出是一条受控管线：
 
-1. **Preview and validate** before writing anything.
-2. **Detect duplicates and conflicts** against existing data.
-3. **Apply in batches** with clear per-row success/failure results.
-4. **Allow retry** without creating duplicates.
-5. **Export with the same permission scope** as the list the user can see.
+1. **预览并校验**，先于写入任何数据。
+2. **检测重复与冲突**，对照已有数据。
+3. **分批应用**，每行有清晰的成功/失败结果。
+4. **允许重试**，且不产生重复。
+5. **导出权限范围与用户可见列表相同**。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- What file formats and columns are expected? Are column names fixed or mapped by the user?
-- What should happen to invalid rows: reject the whole file, or import valid rows and report errors?
-- How are duplicates identified (email, phone, order number)? Update, skip, or fail?
-- How large can one import be? Is background processing acceptable?
-- What data can be exported, and who is allowed to export it?
+- 期望什么文件格式和列？列名是固定的，还是由用户映射？
+- 无效行如何处理：拒绝整个文件，还是导入有效行并报告错误？
+- 如何识别重复（邮箱、手机号、订单号）？更新、跳过还是失败？
+- 一次导入可以多大？可以接受后台处理吗？
+- 可以导出哪些数据，谁有权导出？
 
-Defaults: validate before writing; reject the whole file if headers are wrong; allow row-level failures with a downloadable error report; deduplicate by a confirmed key; bound file size and row count; export only data the user can see.
+默认做法：写入前校验；表头错误时拒绝整个文件；允许行级失败并生成可下载的错误报告；按确认的键去重；限制文件大小和行数；只导出用户可见的数据。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Validate the file on the backend; never trust browser validation.
-- Check import/export permission before reading or writing any rows.
-- Show a preview or summary before committing large imports.
-- Process in chunks; do not load an entire large file into one request.
-- Return a per-row result: imported / skipped / failed with reason.
-- Re-importing the same file must not create duplicates; identify records by a unique field or provide a clear "skip existing" option.
-- Export the user's permission scope only; exclude sensitive fields by default.
-- Handle commas, quotes, line breaks, and empty values correctly.
+- 在后端校验文件；绝不信任浏览器校验。
+- 读写任何行之前，先检查导入/导出权限。
+- 提交大导入之前展示预览或摘要。
+- 分块处理；不要把整个大文件加载进一个请求。
+- 返回行级结果：已导入 / 已跳过 / 失败（带原因）。
+- 重新导入同一文件不得产生重复；用唯一字段识别记录，或提供明确的"跳过已有"选项。
+- 只导出用户的权限范围；默认排除敏感字段。
+- 正确处理逗号、引号、换行和空值。
 
-## Common traps
+## 常见陷阱
 
-- One bad row aborts the whole import with no clue which row failed.
-- Importing twice creates duplicate records.
-- Import accepts columns the system does not expect or silently drops data.
-- Export returns every user's data regardless of permission.
-- Large file causes timeout or memory exhaustion.
-- CSV injection: exported cells starting with `=`, `+`, `-`, `@` execute in spreadsheets.
-- No row-count or file-size limit; abuse by huge uploads.
+- 一行坏数据中止整个导入，却不知道是哪行失败。
+- 导入两次产生重复记录。
+- 导入接受系统不期望的列，或静默丢数据。
+- 导出无视权限返回所有用户的数据。
+- 大文件导致超时或内存耗尽。
+- CSV 注入：以 `=`、`+`、`-`、`@` 开头的导出单元格在电子表格中执行。
+- 没有行数或文件大小限制；被超大上传滥用。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Import result**: total rows, success/failed counts.
-- **Row result**: row number, key, status, error message.
-- **Deduplication key**: field(s) that define an existing record.
-- **Export scope**: same permission filter as the visible list; field allowlist.
+- **导入结果**：总行数、成功/失败计数。
+- **行结果**：行号、键、状态、错误信息。
+- **去重键**：定义已有记录的一个或多个字段。
+- **导出范围**：与可见列表相同的权限筛选；字段白名单。
 
-## Done when
+## 完成标准
 
-- Invalid files are rejected before writing any data.
-- Permission is checked for every imported/exported row scope.
-- Re-importing the same file does not create duplicates.
-- Failed rows are reported with row number and reason, and valid rows follow the agreed policy.
-- Import size and row count are bounded; large imports do not time out the request.
-- Export contains only records the user may see and excludes restricted fields.
-- Exported spreadsheet cells cannot execute formulas.
+- 无效文件在写入任何数据之前被拒绝。
+- 对每次导入/导出的行范围检查权限。
+- 重新导入同一文件不产生重复。
+- 失败行带行号和原因报告，有效行遵循约定策略。
+- 导入大小和行数有上界；大导入不会让请求超时。
+- 导出只包含用户可看的记录，并排除受限字段。
+- 导出的电子表格单元格无法执行公式。
