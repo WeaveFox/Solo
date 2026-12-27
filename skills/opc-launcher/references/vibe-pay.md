@@ -1,10 +1,10 @@
 # vibe-pay — Alipay 产品支付（Vibe Pay）
 
-通过 Alipay 销售产品：创建购买订单、确认支付、消耗配额包。数据面调用（`/api/v1/cloud/vibe-pay/*`）使用 `Authorization: Bearer <service key>`；控制台产品列表（`/api/open/v1/cloud/vibe-pay/products`）使用带 `mcp:apps:read` 的管理密钥。错误结构：[index.md](index.md)。
+通过 Alipay 销售产品：创建购买订单、确认支付、消耗配额包。服务调用（`/api/v1/cloud/vibe-pay/*`）使用 `Authorization: Bearer <service key>`；控制台产品列表（`/api/open/v1/cloud/vibe-pay/products`）使用带 `mcp:apps:read` 的管理密钥。错误结构：[index.md](index.md)。
 
 两把密钥，按用途划分——模式与 [oss.md](oss.md) 相同：
 
-- **服务密钥**（`WEAVEFOX_API_KEY`，注入 Agentbase 云函数）：即**数据面**——consult、购买、订单查询、配额查询/校验/刷新。它只能对应用已经知道的产品执行操作，并且**不能列出产品**。
+- **服务密钥**（`WEAVEFOX_API_KEY`，注入 Agentbase 云函数）：即**服务调用**——consult、购买、订单查询、配额查询/校验/刷新。它只能对应用已经知道的产品执行操作，并且**不能列出产品**。
 - **管理密钥**：即**控制台产品列表**——构建期发现产品与档位；它不能购买或消耗。管理密钥本身见 [index.md](index.md#前置条件)。
 
 产品在**构建应用时一次性发现**：用控制台端点列出它们，并把应用销售的内容记录到 `launch.config.json`（参见[控制台：列出产品](#控制台列出产品)）；运行中的应用从不列出产品。档位或价格变化时，重新运行发现流程并重新构建。
@@ -242,7 +242,7 @@ verify 调用的最终状态，用于 `PROCESSING` 或超时后的恢复。必�
 
 `GET /api/open/v1/cloud/vibe-pay/products`（scope `mcp:apps:read`，管理密钥）
 
-列出可销售的产品与档位——唯一的产品列表；数据面没有对应的端点。只读，且无论服务是否为该应用启用都可用。它是开发期调用：绝不在前端代码中携带管理密钥。用 `productName` 将用户的请求匹配到产品；只有 `capabilityStatus = ENABLED` 的产品可以销售。产品**不是**通过 API 创建的——没有匹配项时，让所有者在 WeaveFox 控制台（https://www.weavefox.cn/vibe-pay/mine/products）创建它，并从下一次列表调用中取到；尚未 `ENABLED` 的产品会返回一个 `configurationUrl`，用于完成 Alipay 配置。
+列出可销售的产品与档位——唯一的产品列表；服务调用没有对应的端点。只读，且无论服务是否为该应用启用都可用。它是开发期调用：绝不在前端代码中携带管理密钥。用 `productName` 将用户的请求匹配到产品；只有 `capabilityStatus = ENABLED` 的产品可以销售。产品**不是**通过 API 创建的——没有匹配项时，让所有者在 WeaveFox 控制台（https://www.weavefox.cn/vibe-pay/mine/products）创建它，并从下一次列表调用中取到；尚未 `ENABLED` 的产品会返回一个 `configurationUrl`，用于完成 Alipay 配置。
 
 参数（query）：
 
@@ -254,7 +254,7 @@ verify 调用的最终状态，用于 `PROCESSING` 或超时后的恢复。必�
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `outProductId` | string | 产品 ID；用于每个数据面调用，并记录在 `launch.config.json` 中 |
+| `outProductId` | string | 产品 ID；用于每个服务调用，并记录在 `launch.config.json` 中 |
 | `productName` / `productIconUrl` | string | 展示名称；`productIconUrl` 仅当产品有图标时返回 |
 | `capabilityStatus` | `ENABLED` \| `DISABLED` \| `NOT_CONFIGURED` \| `CONFIGURING` \| `PENDING` \| `ACTION_REQUIRED` \| `TERMINATED` | 产品能否销售；只可提供 `ENABLED` 的产品 |
 | `statusVersion` | number | 产品状态变化时递增 |
@@ -336,7 +336,7 @@ ChargingOption（也由 `purchase/consult` 返回）：
 - **`outRequestNo`** 是幂等键（1–128 字符）。每笔新购买生成一次并持久保存（订单表或客户端的待处理订单状态）；同一购买的每次重试都复用它。搭配不同参数复用它返回 409。
 - **支付状态仅来自 `purchase/query`。** `paymentStatus = PAID` 在平台与 Alipay 确认支付后置位；没有回调。`UNKNOWN` 表示*尚未确认*，不是未支付：绝不让用户再次支付。`entryStatus = EXPIRED` 时支付链接已失效——停止轮询，用新的 `outRequestNo` 创建新订单。
 - **轮询**：每 15 s 或更长间隔查询一次，最长 10 分钟（支付链接有效期约 30 分钟）。10 分钟后订单仍为 `UNKNOWN` 时，告知用户结果仍在处理中，让用户稍后查看；不要报告失败。静态前端通过云函数用 `queryPurchase` 驱动该循环；SDK 的 `waitForPayment` 轮询最长 10 分钟，不适合云函数的超时。
-- **速率限制**：数据面调用按应用与工作区两级限流；并行调用的突发会返回 429 `rate_limit_error`（响应带 `Retry-After`）。一次只发起一个调用，并缓存不会变化的答案（权益或成功的扣减）。
+- **速率限制**：服务调用按应用与工作区两级限流；并行调用的突发会返回 429 `rate_limit_error`（响应带 `Retry-After`）。一次只发起一个调用，并缓存不会变化的答案（权益或成功的扣减）。
 - **配额包**：不要调用 `purchase/consult`（它返回 400）。创建订单前，把 `queryQuota().remaining` 记录为基线；`PAID` 后轮询 `queryQuota`，直到 `remaining` 高于基线——即确认配额已到账。
 - **一次性 / 限时包**：`PAID` 后调用 `purchase/consult`；`decision = ALLOW` 表示权益已生效，产品可以交付。
 - **配额交付**：交付时用 `quota/verify` 扣减。仅在 `consumeStatus = SUCCEEDED` 时交付；为 `PROCESSING` 时，用相同的 `outRequestNo` 调用 `quota/refresh` 直到落定。余额不足为 HTTP 429 `insufficient_quota`。
@@ -347,7 +347,7 @@ ChargingOption（也由 `purchase/consult` 返回）：
 | HTTP | `error.type` | `error.code` | 处理方式 |
 |---|---|---|---|
 | 400 | `invalid_request_error` | — | 修正参数；对配额包调用 consult 也会落到这里 |
-| 401 | `authentication_error` | — | 密钥缺失、无效或已重置；管理密钥用于数据面调用时也是如此 |
+| 401 | `authentication_error` | — | 密钥缺失、无效或已重置；管理密钥用于服务调用时也是如此 |
 | 403 | `permission_error` / `service_disabled` | — | 服务未为该应用启用、应用休眠、被平台临时停用，或使用工作区密钥而非绑定应用/项目的密钥 |
 | 404 | `not_found_error` / `cloud_service_error` | — | `not_found_error`：订单或消耗记录不存在。`cloud_service_error`：该密钥不认识 `outProductId`（consult、create 与每个配额调用都会最先检查它），或 `quota/refresh` 的请求号从未被 verify 过 |
 | 409 | `invalid_request_error` | — | `outRequestNo` 搭配不同参数复用，或 `quota/refresh` 使用的 `outProductId` / `buyerId` 与原 verify 不同——使用原参数或新号码 |

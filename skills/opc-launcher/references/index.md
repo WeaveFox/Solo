@@ -3,7 +3,7 @@
 WeaveFox Cloud 是本 skill 的默认后端：统一密钥签发、配额/速率限制、计量、BaaS（agentbase）和一键 Pages 托管。与 [deploy.md](deploy.md) 组合构成默认的全栈闭环。
 
 - API 基址：`https://www.weavefox.cn`
-- 管理面认证：`Authorization: Bearer <management key>`（每密钥速率限制默认 10/min + 每用户 20/min）
+- 管理接口认证：`Authorization: Bearer <management key>`（每密钥速率限制默认 10/min + 每用户 20/min）
 - 默认组合：前端托管在 WeaveFox Pages（[deploy.md](deploy.md)）+ 后端使用 WeaveFox Cloud 服务
 - 每个服务的端点详情在同级的 `<slug>.md` 文件中
 
@@ -12,7 +12,7 @@ WeaveFox Cloud 是本 skill 的默认后端：统一密钥签发、配额/速率
 1. **WeaveFox Pages 应用托管与发布**：创建一个 Pages 应用（`POST /api/open/v1/apps`），通过 `PATCH /api/open/v1/apps/{publicId}`（应用管理）设置名称、描述和 SEO 友好的子域名（`newPublicId`），然后上传并部署前端构建产物 — [deploy.md](deploy.md)
 2. **按需启用 WeaveFox Cloud 服务**：通过启用/停用端点，仅启用产品需要的服务（`agentbase` 提供数据库/认证/云函数，另有 `llm`、`oss`、`moderation`、`ocr`、`audio`、`images`、`amap`、`mail`、`dingtalk-notify`、`vibe-pay`）
 3. **调用已启用的服务**：从 agentbase 云函数中调用已启用的服务 — 平台会把应用的服务密钥注入为 `WEAVEFOX_API_KEY`（SDK 自动读取；裸 HTTP 调用时作为 Bearer token 使用）；静态 Pages 产物中不保存任何密钥。`tracker` 是例外：它在浏览器中运行，使用注入的 `window.WFTK`。启用 `agentbase` 后，阅读 [agentbase/overview.md](agentbase/overview.md) 了解数据与认证配置
-4. **管理面**：管理密钥仅在开发期间使用 — 创建/配置应用、启用服务、初始化结构、读取配额/日志；绝不能随前端代码发布
+4. **管理接口**：管理密钥仅在开发期间使用 — 创建/配置应用、启用服务、初始化结构、读取配额/日志；绝不能随前端代码发布
 
 ## 应用管理
 
@@ -68,7 +68,7 @@ SEO 友好配置：在分享应用 URL 之前，先设置 `name`、`description`
 
 ## 服务索引
 
-| Slug | 能力 | 参考文档 | 数据面路径 |
+| Slug | 能力 | 参考文档 | 调用路径 |
 |---|---|---|---|
 | `llm` | OpenAI 兼容的对话（含 SSE 流式） | [llm.md](llm.md) | `/api/v1/cloud/llm/chat/completions` |
 | `oss` | 对象存储 | [oss.md](oss.md) | `/api/v1/cloud/oss/files` |
@@ -80,9 +80,9 @@ SEO 友好配置：在分享应用 URL 之前，先设置 `name`、`description`
 | `amap` | 高德地图服务 (AMap)：地理编码 / POI / 路线 / 天气 | [amap.md](amap.md) | `/api/v1/cloud/amap/*` |
 | `dingtalk-notify` | 钉钉通知（3 种形态） | [dingtalk-notify.md](dingtalk-notify.md) | `/api/v1/cloud/dingtalk-notify/*` |
 | `vibe-pay` | 支付宝产品支付（Vibe Pay）：购买订单、订单确认、配额消耗（产品清单是带管理密钥的控制台调用 — 见 [vibe-pay.md](vibe-pay.md#控制台列出产品)） | [vibe-pay.md](vibe-pay.md) | `/api/v1/cloud/vibe-pay/*` |
-| `agentbase` | BaaS 数据库 + 云函数 | [agentbase/](agentbase/overview.md) | 管理面 `/api/open/v1/cloud/apps/{publicId}/agentbase` |
+| `agentbase` | BaaS 数据库 + 云函数 | [agentbase/](agentbase/overview.md) | 管理接口 `/api/open/v1/cloud/apps/{publicId}/agentbase` |
 | `tracker` | 用户行为追踪 | [tracker.md](tracker.md) | — |
-| `alipay-aipay` / `alipay-open-id` | 已注册；暂无数据面端点文档 | — | — |
+| `alipay-aipay` / `alipay-open-id` | 已注册；暂无调用端点文档 | — | — |
 
 ## agentbase 工作流
 
@@ -101,7 +101,7 @@ BaaS（[agentbase/](agentbase/overview.md)）的服务编排顺序：
 - **权限**通过 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/database/tables/{tableId}/permissions` 修改；已有的 `label:` 角色保存在 `roles` 表中 — 修改角色 key 前先检查它们
 - **索引**：删除后用相同的 key 重建（不支持原地编辑）
 - **数据验证**走只读的 rows 端点 — 绝不通过管理 API 写数据
-- **管理面冒烟测试通过后，发布前先做一次前端金丝雀验证** — 管理执行的参数（`path`）和 web SDK 的参数（`xpath`）是同一事物的两个名字；冒烟全绿的云函数仍可能在前端每次调用时失败（[agentbase/functions.md](agentbase/functions.md)）
+- **管理接口冒烟测试通过后，发布前先做一次前端金丝雀验证** — 管理执行的参数（`path`）和 web SDK 的参数（`xpath`）是同一事物的两个名字；冒烟全绿的云函数仍可能在前端每次调用时失败（[agentbase/functions.md](agentbase/functions.md)）
 
 基本准则：
 
@@ -136,7 +136,7 @@ BaaS（[agentbase/](agentbase/overview.md)）的服务编排顺序：
 | `state` | string | `enabled` 或 `disabled` — 本次调用后的状态 |
 | `quota` | object | 该服务当前的配额与用量 — 与[查询配额](#查询配额)中单个服务条目形状相同 |
 
-两个方向都是幂等的。启用使服务可被应用调用；停用使数据面调用返回 403，直到重新启用。这些端点不返回任何密钥材料。agentbase 云函数内部，应用的服务密钥被注入为 `WEAVEFOX_API_KEY`，见 [agentbase/functions.md](agentbase/functions.md)。
+两个方向都是幂等的。启用使服务可被应用调用；停用使服务调用返回 403，直到重新启用。这些端点不返回任何密钥材料。agentbase 云函数内部，应用的服务密钥被注入为 `WEAVEFOX_API_KEY`，见 [agentbase/functions.md](agentbase/functions.md)。
 
 ## 读取服务状态
 
@@ -156,13 +156,13 @@ BaaS（[agentbase/](agentbase/overview.md)）的服务编排顺序：
 |---|---|
 | `enabled` | 可调用 |
 | `disabled` | 你通过停用端点（`enabled: false`）关闭的 |
-| `suspended` | 被平台暂停（成本熔断 / 滥用）；无论 `enabled` 为何，每个数据面调用都返回 403 |
+| `suspended` | 被平台暂停（成本熔断 / 滥用）；无论 `enabled` 为何，每个服务调用都返回 403 |
 
 连接详情不在此返回 — 使用各服务自己的端点（agentbase：`GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`）。列表条目只含 `slug` 和 `state`（无配额）。从未启用过的服务不在列表中。
 
 ## 控制台资源管理
 
-管理面是**配置治理 + 只读分析**：启用/停用服务、读取日志、配额和资源清单。内容写入保留在数据面，由应用的云函数持有服务密钥。
+管理接口是**配置治理 + 只读分析**：启用/停用服务、读取日志、配额和资源清单。内容写入只在服务调用接口，由应用的云函数持有服务密钥。
 
 | 服务 | 端点 | Scope | 用途 |
 |---|---|---|---|
@@ -173,20 +173,20 @@ BaaS（[agentbase/](agentbase/overview.md)）的服务编排顺序：
 
 ## 调用日志
 
-`GET /api/open/v1/cloud/logs`（scope `mcp:apps:read`）— 跨服务（llm / oss / mail / ...）的数据面调用日志：每次调用的状态码、耗时和 trace id。
+`GET /api/open/v1/cloud/logs`（scope `mcp:apps:read`）— 跨服务（llm / oss / mail / ...）的服务调用日志：每次调用的状态码、耗时和 trace id。
 
 | 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
 | `publicId` | query | string | No | 省略 = 你拥有的应用；指定 = 该应用（需要读权限） |
 | `service` | query | string | No | 按服务过滤（如 `llm`） |
 | `success` | query | string | No | `true` = 2xx 调用，`false` = 非 2xx |
-| `requestId` | query | string | No | 精确的 trace id — 数据面响应带有 `X-Trace-Id` 头，同一个值就是日志中的 `requestId`，因此可以从错误响应定位失败调用 |
+| `requestId` | query | string | No | 精确的 trace id — 调用响应带有 `X-Trace-Id` 头，同一个值就是日志中的 `requestId`，因此可以从错误响应定位失败调用 |
 | `limit` | query | number | No | 1–20，默认 10 |
 | `offset` | query | number | No | 默认 0 |
 
 各参数按 AND 组合。响应：`{ total, logs: [{ service, action, statusCode, success, durationMs, requestId, createdAt }] }`，按最新在前排序。`success` = 2xx 状态码；`requestId` 即 trace id。
 
-## 数据面调用
+## 服务调用
 
 ```http
 POST {base}/api/v1/cloud/{...}
@@ -204,7 +204,7 @@ Content-Type: application/json
 
 | 形状 | 服务 | 成功 | 失败 |
 |---|---|---|---|
-| REST | 除 llm 外的所有服务（数据面 + 管理面） | 资源**裸返回**（2xx）；成功由 HTTP 状态表达 | `{ "error": { "type", "code"?, "message", "param"? } }`（`type` 是错误类别，如 `invalid_request_error` / `authentication_error` / `permission_error` / `not_found_error` / `rate_limit_error` / `insufficient_quota` / `server_error`；也可能出现服务特有的类型，如 `content_filtered`） |
+| REST | 除 llm 外的所有服务（服务调用 + 管理接口） | 资源**裸返回**（2xx）；成功由 HTTP 状态表达 | `{ "error": { "type", "code"?, "message", "param"? } }`（`type` 是错误类别，如 `invalid_request_error` / `authentication_error` / `permission_error` / `not_found_error` / `rate_limit_error` / `insufficient_quota` / `server_error`；也可能出现服务特有的类型，如 `content_filtered`） |
 | OpenAI 兼容 | llm | chat.completion 结构 / SSE chunks | `{ "error": { message, type, code } }`；流中错误是 SSE data 帧 + `[DONE]` |
 
 注意：apps 平面的端点（`/api/open/v1` 的 apps / versions / messages）保持 `{ "code", "data" }` 信封 — 如 [deploy.md](deploy.md) 中的 Pages 部署流程。
@@ -214,8 +214,8 @@ Content-Type: application/json
 | Code | 含义 | 动作 |
 |---|---|---|
 | 401 | 密钥无效/过期 | 检查 Bearer 凭证 |
-| 403 | 缺少 scope（服务未启用或已停用）/ 不是 Pages 应用 / 应用休眠 / 内容被拦截（`content_filtered`）/ 被平台临时停用（`service_disabled`）/ 对管理面写入仅有只读权限 | 调用启用；检查应用状态；修改内容；申请写权限 |
-| 404 | 资源不存在（如文件/云函数 id 错误）或应用不存在/不可访问（管理面） | 先列出再重试 |
+| 403 | 缺少 scope（服务未启用或已停用）/ 不是 Pages 应用 / 应用休眠 / 内容被拦截（`content_filtered`）/ 被平台临时停用（`service_disabled`）/ 对管理接口写入仅有只读权限 | 调用启用；检查应用状态；修改内容；申请写权限 |
+| 404 | 资源不存在（如文件/云函数 id 错误）或应用不存在/不可访问（管理接口） | 先列出再重试 |
 | 409 | agentbase 项目未初始化，或幂等键被复用且参数不同（vibe-pay） | 先 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project`；vibe-pay 则复用原始参数或生成新的 `outRequestNo` |
 | 429 | 限流（`rate_limit_error`）或配额耗尽（`insufficient_quota`） | 退避重试；配额耗尽则删除资源后重试 |
 | 400 | 参数校验失败 / 上游业务失败（AMap 坐标非法等）/ mail 参数不支持 / URL 被安全规则拒绝 | 按报错信息修复 |
@@ -250,7 +250,7 @@ Content-Type: application/json
 
 - `metering`: `counter` = 月窗累计（用量见[查询配额](#查询配额)）；`gauge` = 当前存量（oss 字节数 / agentbase 资源数）
 - `rateLimited: false` = 无调用限频语义（agentbase）；其余服务的实际限频以配额响应中的 `qps`/`qpm` 为准
-- `actions` = 数据面动作清单（agentbase 为空 — 它走管理面 `/api/open/v1/cloud/apps/{publicId}/agentbase`）
+- `actions` = 调用动作清单（agentbase 为空 — 它走管理接口 `/api/open/v1/cloud/apps/{publicId}/agentbase`）
 - `quotaFields` = 数字限额键声明（键名 / 展示名 / 量纲）；模型池等结构化策略键不在此列
 - 预登记未接入的服务不出现在目录中（如 `alipay-aipay` / `alipay-open-id`）
 

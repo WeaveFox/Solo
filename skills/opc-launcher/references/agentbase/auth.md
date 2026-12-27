@@ -19,8 +19,8 @@
   operation ∈ `read` / `create` / `update` / `delete`；role ∈ `any`（所有人）/ `users`（已登录）/ `guests`（匿名）/ `label:<roleKey>`。格式非法或未知角色 → 400。
 - **`label:` 权限要求存在 roles 表** — tableId 必须正好是项目数据库中的 `roles`，且每个被引用的角色键必须作为其中一行存在。
 - **`label:admin` 自动授予**：每张表自动获得 `label:admin` 的 read/create/update/delete（由平台追加）。因此空权限创建的表是**仅管理员**可访问。
-- **管理员权限来自 `admin` 标签；多个用户可以持有它。** 新项目恰好有一个 — `PUT /project` 授予开通操作的调用者（合并、幂等）；其他所有人初始都没有。该标签通过已登录会话生效 — 通过 OAuth 流程（模式 1）登录后才能以管理员身份操作。通过管理面用户端点逐用户授予或撤销（`PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels`，body 为 `{"add": ["admin"]}`，[overview.md](overview.md)） — 这是控制面操作，不是应用运行时逻辑。
-- **行写入经由前端 SDK** 完成并受表权限约束（RLS 强制） — 管理面行端点只读（仅用于检查）。云函数绕过 RLS 做特权写入（初始化角色行、聚合、跨用户写入）。
+- **管理员权限来自 `admin` 标签；多个用户可以持有它。** 新项目恰好有一个 — `PUT /project` 授予开通操作的调用者（合并、幂等）；其他所有人初始都没有。该标签通过已登录会话生效 — 通过 OAuth 流程（模式 1）登录后才能以管理员身份操作。通过管理接口用户端点逐用户授予或撤销（`PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels`，body 为 `{"add": ["admin"]}`，[overview.md](overview.md)） — 这是管理操作，不是应用运行时逻辑。
+- **行写入经由前端 SDK** 完成并受表权限约束（RLS 强制） — 管理接口行端点只读（仅用于检查）。云函数绕过 RLS 做特权写入（初始化角色行、聚合、跨用户写入）。
 - **云函数执行范围（平台授予，不可配置）**：云函数以注入的受限密钥运行，覆盖 rows / documents / **users** 的读写 — 绝不覆盖结构变更（tables/columns/indexes），也绝不覆盖存储。部署 API 不接受任何范围配置。
 - 绝不把管理密钥下发到前端。前端只需要 `endpoint` + `projectId`（来自 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/project`）。
 
@@ -76,7 +76,7 @@ if (userId && secret) {
 - `client_id` 必须是保留值 **`weavefox-appwrite-app`** — 它把授权路由到平台的账号/会话签发（平台账号自动创建并关联 — 开通时为该应用的开通调用者创建，其他人在首次登录时创建）。
 - `redirect_uri` 是运行回调的页面；平台以 `userId` + `secret` + `state` query 参数重定向回来。
 - **本地开发**：授权入口保持在生产平台基址（`https://www.weavefox.cn`） — 即使应用本地运行，平台也是远端的。开发服务器统一跑在 `localhost`：不在应用分享域名上时，`redirect_uri` 使用**回环形式** `http://localhost:<port>/<page>?publicId=<appPublicId>` — 应用的 `publicId` 作为 query 参数（平台从中提取目标应用）。
-- 角色（`labels`）的授予要么通过管理面用户端点（owner 操作，[overview.md](overview.md)），要么通过你自己的云函数（模式 3）；`account.get()` 返回它们用于权限门控。
+- 角色（`labels`）的授予要么通过管理接口用户端点（owner 操作，[overview.md](overview.md)），要么通过你自己的云函数（模式 3）；`account.get()` 返回它们用于权限门控。
 
 ### 邮箱/密码（替代 — 仅在明确要求时）
 

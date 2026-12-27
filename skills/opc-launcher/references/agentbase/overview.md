@@ -4,9 +4,9 @@
 
 > **兼容性说明**：Agentbase 提供与 Appwrite 兼容的 API — 其数据库（tables / columns / indexes）、account 与 functions API 与 Appwrite 一一对应，官方 `appwrite` web SDK 和 `node-appwrite` 服务端 SDK 无需改动即可对接。这些文档在 SDK 使用细节上不够详尽之处，适用 Appwrite 公开 SDK 文档：方法签名一致。
 
-所有端点都是 `/api/open/v1/cloud/apps/{publicId}/agentbase/*` 下的管理面端点（管理密钥；错误格式：[index.md](../index.md)）。
+所有端点都是 `/api/open/v1/cloud/apps/{publicId}/agentbase/*` 下的管理接口端点（管理密钥；错误格式：[index.md](../index.md)）。
 
-**这是开发期管理面**：项目开通与 schema 演进，由开发者 / 工具调用。生成的应用代码**绝不**调用这些端点 — 运行时它通过 web SDK 与项目 `endpoint` 通信（[client-sdk.md](client-sdk.md)），云函数内部亦然（[functions.md](functions.md)）。
+**这是开发期管理接口**：项目开通与 schema 演进，由开发者 / 工具调用。生成的应用代码**绝不**调用这些端点 — 运行时它通过 web SDK 与项目 `endpoint` 通信（[client-sdk.md](client-sdk.md)），云函数内部亦然（[functions.md](functions.md)）。
 
 **强制顺序：先启用服务（[index.md](../index.md)）→ `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/project` → 再做其他一切。** 在服务启用前，其他端点返回 403；在项目开通前，返回 409。
 
@@ -155,7 +155,7 @@ schema 能力面被刻意设计为**仅追加（append-only）** — 没有删�
 
 ## 用户（角色分配）
 
-角色标签通过管理面授予（控制面操作，不涉及应用运行时逻辑）。管理员权限来自 `admin` 标签；多个用户可以持有它。`PUT /project` 会把它授予开通操作的调用者（合并、幂等），所以新项目初始有一个管理员；其他用户初始没有任何标签。通过 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels` 授予或撤销该标签。要从应用内以管理员身份操作（例如初始化 roles 表），通过 WeaveFox OAuth 流程登录 — [auth.md](auth.md)。
+角色标签通过管理接口授予（管理操作，不涉及应用运行时逻辑）。管理员权限来自 `admin` 标签；多个用户可以持有它。`PUT /project` 会把它授予开通操作的调用者（合并、幂等），所以新项目初始有一个管理员；其他用户初始没有任何标签。通过 `PUT /api/open/v1/cloud/apps/{publicId}/agentbase/users/{userId}/labels` 授予或撤销该标签。要从应用内以管理员身份操作（例如初始化 roles 表），通过 WeaveFox OAuth 流程登录 — [auth.md](auth.md)。
 
 ### 列出用户
 

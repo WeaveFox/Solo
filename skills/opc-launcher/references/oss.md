@@ -1,8 +1,8 @@
 # oss — 对象存储
 
-存储、列出、删除文件。数据面调用（`/api/v1/cloud/oss/*`）使用 `Authorization: Bearer <service key>`；控制台调用（`/api/open/v1/cloud/oss/files`）使用带 `mcp:apps:read` 的管理密钥。错误结构：[index.md](index.md)。
+存储、列出、删除文件。服务调用（`/api/v1/cloud/oss/*`）使用 `Authorization: Bearer <service key>`；控制台调用（`/api/open/v1/cloud/oss/files`）使用带 `mcp:apps:read` 的管理密钥。错误结构：[index.md](index.md)。
 
-按意图划分，而非按资源划分：**数据面负责内容写入**（upload、delete——应用管理自己的文件）；**管理面是只读分析**（list，用于审计与用量对账）。
+按意图划分，而非按资源划分：**服务调用接口负责内容写入**（upload、delete——应用管理自己的文件）；**管理接口是只读分析**（list，用于审计与用量对账）。
 
 ## Solo SDK（推荐）
 
@@ -96,7 +96,7 @@ HTTP 失败抛出 `CloudError`，含 `status`，平台 `code` 存在时一并携
 - **无 `publicId`** → 工作区内所有文件，跨应用加上工作区密钥上传
 - **`?publicId={publicId}`** → 仅该应用的文件（需要读取权限；未知或不可访问的应用 → 404）
 
-响应与数据面列表完全一致；工作区视图中 `appPublicId` 表示文件归属的应用（应用视图中为 `null`）。停用或暂停服务不阻塞控制台列表，因此已暂停的服务仍可审计。upload 与 delete 仅是数据面操作。
+响应与调用列表完全一致；工作区视图中 `appPublicId` 表示文件归属的应用（应用视图中为 `null`）。停用或暂停服务不阻塞控制台列表，因此已暂停的服务仍可审计。upload 与 delete 仅是服务调用操作。
 
 | 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|

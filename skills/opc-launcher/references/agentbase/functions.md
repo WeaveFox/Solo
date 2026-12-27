@@ -1,6 +1,6 @@
 # agentbase — 云函数（部署与执行）
 
-所有端点均为 `/api/open/v1/cloud/apps/{publicId}/agentbase/*` 下的管理面调用（管理密钥）。项目开通见 [overview.md](overview.md)。
+所有端点均为 `/api/open/v1/cloud/apps/{publicId}/agentbase/*` 下的管理接口调用（管理密钥）。项目开通见 [overview.md](overview.md)。
 
 此处部署 / 更新 / 删除是**开发期工具**；生成的应用代码通过 Web SDK `functions.createExecution()` 执行云函数——见[前端调用链](#前端调用链)。
 
@@ -178,7 +178,7 @@ src/functions/<name>/
 
 ## 部署历史与回滚
 
-每次部署都会保留自己的部署记录；云函数的 `live` 代码是当前活跃的那个部署。列出与切换均为管理面调用：
+每次部署都会保留自己的部署记录；云函数的 `live` 代码是当前活跃的那个部署。列出与切换均为管理接口调用：
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/functions/{functionId}/deployments`
 
@@ -210,7 +210,7 @@ src/functions/<name>/
 
 - **动态代码执行**：`eval()` / `new Function()` / `process.binding()`——直接调用、未遮蔽的全局变量，以及一跳变量别名（`const e = eval; e(...)`）
 - **受限 Node 模块**：`fs`, `fs/promises`, `fs-extra`, `child_process`, `worker_threads`, `vm`
-- **凭据外泄**：把 `x-appwrite-key` / `x-appwrite-user-jwt` / `WEAVEFOX_API_KEY` 返回给客户端（在 `res.json` / `res.send` 参数中），或通过 `fetch` 发送到平台外——`x-appwrite-*` 请求头只能发往 `APPWRITE_ENDPOINT`；服务密钥（`WEAVEFOX_API_KEY`）只能发往平台数据面（`https://www.weavefox.cn`）。请求头名称字符串拼接与相似域名绕过（`weavefox.cn.evil.com`）同样会被检测到。
+- **凭据外泄**：把 `x-appwrite-key` / `x-appwrite-user-jwt` / `WEAVEFOX_API_KEY` 返回给客户端（在 `res.json` / `res.send` 参数中），或通过 `fetch` 发送到平台外——`x-appwrite-*` 请求头只能发往 `APPWRITE_ENDPOINT`；服务密钥（`WEAVEFOX_API_KEY`）只能发往平台服务调用接口（`https://www.weavefox.cn`）。请求头名称字符串拼接与相似域名绕过（`weavefox.cn.evil.com`）同样会被检测到。
 - **硬编码敏感信息字面量**：已知凭据形态（`sk-…` OpenAI、`sk-ant-…` Anthropic、`AKIA…` AWS、`ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_…` GitHub）或赋值给敏感信息命名变量的长字符串
 
 **敏感信息纪律**：绝不能硬编码密钥或 token——将它们声明为应用敏感信息，并通过 `secretVarNames` 按名称引用（由服务端解析；值从不经过 API 传输）；`envVars` 仅用于非敏感值（如端点 URL）。**引用前先与用户确认确切的敏感信息名称**——开放 API 没有敏感信息端点，缺失或拼错的名称在运行时取不到值。若该敏感信息尚不存在，给用户直达链接——`https://www.weavefox.cn/apps/{publicId}/cloud`（应用工作区的 cloud 页面 → **敏感信息管理**；仅限控制台，开放 API 没有敏感信息端点）：用确切名称创建，然后重新部署引用同名敏感信息的云函数。
@@ -306,5 +306,5 @@ Hono 适配器行为：
 
 ## 前端调用链
 
-- **前端 → 云函数**：静态 Pages 构建产物（不含任何密钥）通过 Web SDK `functions.createExecution()` 执行云函数——访问受云函数的 `execute` 权限门控。**两个通道的参数名不同**：Web SDK 中路径的对象参数是 **`xpath`**（`{ functionId, xpath, method (默认 `POST`), body, headers }`），而管理面执行参数是 **`path`**——把 `path` 传给 Web SDK 会被静默忽略，所有执行都落在 `/`。查询参数放在 `xpath` 内
+- **前端 → 云函数**：静态 Pages 构建产物（不含任何密钥）通过 Web SDK `functions.createExecution()` 执行云函数——访问受云函数的 `execute` 权限门控。**两个通道的参数名不同**：Web SDK 中路径的对象参数是 **`xpath`**（`{ functionId, xpath, method (默认 `POST`), body, headers }`），而管理接口执行参数是 **`path`**——把 `path` 传给 Web SDK 会被静默忽略，所有执行都落在 `/`。查询参数放在 `xpath` 内
 - **云函数 → 云服务**：`fetch('https://www.weavefox.cn/api/v1/cloud/…', { headers: { Authorization: 'Bearer ' + process.env.WEAVEFOX_API_KEY } })`——各服务端点见 [index.md](../index.md)
