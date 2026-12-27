@@ -48,6 +48,18 @@ schema 能力面被刻意设计为**仅追加（append-only）** — 没有删�
 
 响应：`projectId` / `databaseId` / `endpoint`（不含 `created`）。
 
+## 开关登录方式
+
+`PATCH /api/open/v1/cloud/apps/{publicId}/agentbase/auth-methods`
+
+平台支持的登录方式：WeaveFox OAuth 登录（默认可用，[auth.md](auth.md) 模式 1）与**邮箱密码**登录（默认未开启，经此端点开启/关闭）。不支持匿名登录。
+
+| 参数 | 位置 | 类型 | 必填 | 说明 |
+|---|---|---|---|---|
+| `emailPassword` | body | boolean | 是 | `true` 开启邮箱密码登录，`false` 关闭 |
+
+响应：`{ "emailPassword": boolean }`（当前状态）。需要 `APPS_WRITE` scope。仅在产品明确要求邮箱密码登录时调用（[auth.md](auth.md) 的邮箱/密码一节）。
+
 ## 读取数据库 schema
 
 `GET /api/open/v1/cloud/apps/{publicId}/agentbase/database/schema`

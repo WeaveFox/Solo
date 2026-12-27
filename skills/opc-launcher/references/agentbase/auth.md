@@ -5,6 +5,7 @@
 ## 平台强制边界
 
 - 用户存放在 Agentbase **内置的用户集合**中 — 绝不创建业务用户表；前端通过 Agentbase Account API（SDK `account`）访问它。
+- **支持的登录方式**：WeaveFox OAuth2（模式 1，默认推荐）与邮箱密码登录（默认未开启，经管理 API 开启，见下文）。**不支持匿名登录** — 生成的前端代码不要调用 `createAnonymousSession`；表权限的 `guests`（未登录访客）不需要登录会话，照常可用。
 - **RLS 恒开启** — 每张表创建时都启用行级安全。
 - **权限字符串在表创建和权限更新时校验**。格式 `operation("role")`：
 
@@ -80,6 +81,15 @@ if (userId && secret) {
 ### 邮箱/密码（替代 — 仅在明确要求时）
 
 仅在产品明确要求时才实现密码登录；不支持用户名/密码的**管理员**方案。
+
+**接入前置**：邮箱密码登录默认关闭，实现前先经管理 API 开启（`APPS_WRITE` scope）：
+
+```
+PATCH /api/open/v1/cloud/apps/{publicId}/agentbase/auth-methods
+{"emailPassword": true}
+```
+
+（下线时传 `false`。）
 
 ```javascript
 // Register
