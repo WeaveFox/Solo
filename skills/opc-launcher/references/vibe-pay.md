@@ -336,7 +336,7 @@ ChargingOption（也由 `purchase/consult` 返回）：
 - **`outRequestNo`** 是幂等键（1–128 字符）。每笔新购买生成一次并持久保存（订单表或客户端的待处理订单状态）；同一购买的每次重试都复用它。搭配不同参数复用它返回 409。
 - **支付状态仅来自 `purchase/query`。** `paymentStatus = PAID` 在平台与 Alipay 确认支付后置位；没有回调。`UNKNOWN` 表示*尚未确认*，不是未支付：绝不让用户再次支付。`entryStatus = EXPIRED` 时支付链接已失效——停止轮询，用新的 `outRequestNo` 创建新订单。
 - **轮询**：每 15 s 或更长间隔查询一次，最长 10 分钟（支付链接有效期约 30 分钟）。10 分钟后订单仍为 `UNKNOWN` 时，告知用户结果仍在处理中，让用户稍后查看；不要报告失败。静态前端通过云函数用 `queryPurchase` 驱动该循环；SDK 的 `waitForPayment` 轮询最长 10 分钟，不适合云函数的超时。
-- **速率限制**：每个数据面调用都按密钥限速；并行调用的突发会返回 429 `rate_limit_error`。一次只发起一个调用，并缓存不会变化的答案（权益或成功的扣减）。
+- **速率限制**：数据面调用按应用与工作区两级限流；并行调用的突发会返回 429 `rate_limit_error`（响应带 `Retry-After`）。一次只发起一个调用，并缓存不会变化的答案（权益或成功的扣减）。
 - **配额包**：不要调用 `purchase/consult`（它返回 400）。创建订单前，把 `queryQuota().remaining` 记录为基线；`PAID` 后轮询 `queryQuota`，直到 `remaining` 高于基线——即确认配额已到账。
 - **一次性 / 限时包**：`PAID` 后调用 `purchase/consult`；`decision = ALLOW` 表示权益已生效，产品可以交付。
 - **配额交付**：交付时用 `quota/verify` 扣减。仅在 `consumeStatus = SUCCEEDED` 时交付；为 `PROCESSING` 时，用相同的 `outRequestNo` 调用 `quota/refresh` 直到落定。余额不足为 HTTP 429 `insufficient_quota`。
@@ -351,7 +351,7 @@ ChargingOption（也由 `purchase/consult` 返回）：
 | 403 | `permission_error` / `service_disabled` | — | 服务未为该应用启用、应用休眠、被平台临时停用，或使用工作区密钥而非绑定应用/项目的密钥 |
 | 404 | `not_found_error` / `cloud_service_error` | — | `not_found_error`：订单或消耗记录不存在。`cloud_service_error`：该密钥不认识 `outProductId`（consult、create 与每个配额调用都会最先检查它），或 `quota/refresh` 的请求号从未被 verify 过 |
 | 409 | `invalid_request_error` | — | `outRequestNo` 搭配不同参数复用，或 `quota/refresh` 使用的 `outProductId` / `buyerId` 与原 verify 不同——使用原参数或新号码 |
-| 429 | `rate_limit_error` | — | 达到按密钥的速率限制——退避后重试 |
+| 429 | `rate_limit_error` | — | 达到应用/工作区级速率限制——按响应头 `Retry-After` 退避后重试 |
 | 429 | `insufficient_quota` | — | 余额不足，或月度调用配额已耗尽 |
 | 502 | `cloud_service_error` | `upstream_error` | Alipay 上游失败——用相同的 `outRequestNo` 重试。未知的 `skuId`（`ILLEGAL_PARAMETERS`）也返回此错误：修正档位，不要重试 |
 | 504 | `cloud_service_error` | `upstream_timeout` | Alipay 超时——用相同的 `outRequestNo` 重试 |
