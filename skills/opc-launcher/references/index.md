@@ -127,7 +127,7 @@ BaaS（[agentbase/](agentbase/overview.md)）的服务编排顺序：
 响应（两个方向形状相同）：
 
 ```json
-{ "slug": "llm", "state": "enabled", "quota": { "unit": "tokens", "metering": "counter", "quotas": { "tokens": { "workspace": 2000000, "app": 500000 } }, "usage": { "tokens": { "workspace": 4706, "app": 1200 } }, "usageWindow": { "start": "2026-12-01T00:00:00.000Z", "end": "2027-01-01T00:00:00.000Z" }, "qps": 20, "qpm": 60 } }
+{ "slug": "llm", "state": "enabled", "quota": { "unit": "tokens", "metering": "counter", "quotas": { "tokens": { "workspace": 2000000, "app": 500000, "title": "月度 tokens 限额", "unit": "tokens" } }, "usage": { "tokens": { "workspace": 4706, "app": 1200 } }, "usageWindow": { "start": "2026-12-01T00:00:00.000Z", "end": "2027-01-01T00:00:00.000Z" }, "qps": 20, "qpm": 60 } }
 ```
 
 | 字段 | 类型 | 说明 |
@@ -225,6 +225,35 @@ Content-Type: application/json
 | 502 | 上游服务失败或返回无效响应（AMap、钉钉、mail SMTP、LLM、OCR/audio/images、OSS 上传、Vibe Pay） | 重试或按报错信息修复 |
 | 500 | 内部错误 | 重试或上报 |
 
+## 服务目录
+
+先发现能力，再按 slug 调用 — 不要硬编码服务清单。
+
+`GET /api/open/v1/cloud/services`（scope `mcp:apps:read`）— registry 自描述出口（AWS Service Quotas `ListServices` 同型），仅返回已接入服务：
+
+```json
+{
+  "services": [
+    {
+      "slug": "llm",
+      "label": "大模型",
+      "category": "ai",
+      "unit": "tokens",
+      "metering": "counter",
+      "rateLimited": true,
+      "actions": ["chat"],
+      "quotaFields": [{ "key": "tokens", "title": "月度 tokens 限额", "unit": "tokens" }]
+    }
+  ]
+}
+```
+
+- `metering`: `counter` = 月窗累计（用量见[查询配额](#查询配额)）；`gauge` = 当前存量（oss 字节数 / agentbase 资源数）
+- `rateLimited: false` = 无调用限频语义（agentbase）；其余服务的实际限频以配额响应中的 `qps`/`qpm` 为准
+- `actions` = 数据面动作清单（agentbase 为空 — 它走管理面 `/api/open/v1/cloud/apps/{publicId}/agentbase`）
+- `quotaFields` = 数字限额键声明（键名 / 展示名 / 量纲）；模型池等结构化策略键不在此列
+- 预登记未接入的服务不出现在目录中（如 `alipay-aipay` / `alipay-open-id`）
+
 ## 查询配额
 
 一个端点，两个深度 — 绝不在应用里硬编码配额值。
@@ -243,7 +272,7 @@ Content-Type: application/json
     "llm": {
       "unit": "tokens",
       "metering": "counter",
-      "quotas": { "tokens": { "workspace": 2000000, "app": 500000 } },
+      "quotas": { "tokens": { "workspace": 2000000, "app": 500000, "title": "月度 tokens 限额", "unit": "tokens" } },
       "usage": { "tokens": { "workspace": 4706, "app": 1200 } },
       "usageWindow": { "start": "2026-12-01T00:00:00.000Z", "end": "2027-01-01T00:00:00.000Z" },
       "qps": 20,
@@ -254,6 +283,7 @@ Content-Type: application/json
 ```
 
 - 配额值为 `0` = 该维度不受限
+- 每个配额键附 `title`（展示名）与 `unit`（量纲）— UI 展示直接使用，不再本地维护映射
 - `usage` 与 `quotas` 使用相同的 key，两个深度都存在：工作区视图报告工作区池，应用视图报告池和应用自身的份额
 - `asOf` = 读取数值的时刻。`usageWindow` = 数值覆盖的时间段（UTC 自然月）；当用量是常驻量（如 oss 存储字节数）或资源计数（agentbase）时缺省
 - 没有历史端点：每次调用回答的是"现在还有多少"，不是趋势。按调用明细用[调用日志](#调用日志)
