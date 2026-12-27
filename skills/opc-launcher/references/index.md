@@ -288,6 +288,7 @@ Content-Type: application/json
 - `asOf` = 读取数值的时刻。`usageWindow` = 数值覆盖的时间段（UTC 自然月）；当用量是常驻量（如 oss 存储字节数）或资源计数（agentbase）时缺省
 - 没有历史端点：每次调用回答的是"现在还有多少"，不是趋势。按调用明细用[调用日志](#调用日志)
 - `quotas` 中的 `app: null` = 无应用级数值；`usage` 中的 `app` 在该维度无应用级含义时可省略（如 agentbase 的 `projects`）
+- 配额键附 `appChain: "mostSpecific"` = 单值继承链（`app` ?? `workspace` ?? global ?? 缺省），`workspace` 值只是缺省来源、无池语义（如 agentbase 的 `functions`）；未声明 = 两级独立（工作区池 vs 应用分配）
 - `agentbase` 省略 `qps`/`qpm`；`dingtalk-notify` 返回 `qps: 0` = 无每秒限制
 - `agentbase` 的用量是资源计数，不是计量：`projects` = 工作区中的项目数，`functions` = 该应用项目中的云函数数（`functions` 在工作区视图和项目未初始化时省略）
 
