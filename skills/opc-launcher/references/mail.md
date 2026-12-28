@@ -1,10 +1,10 @@
-# mail — email (unified template)
+# mail — 邮件（统一模板）
 
-Send an email rendered through the platform's unified template (the app name and app share link are injected automatically).
+发送经平台统一模板渲染的邮件（应用名与应用分享链接自动注入）。
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable `mail` for the app. Use the SDK in an Agentbase cloud function; it reads the injected app-bound `WEAVEFOX_API_KEY` automatically.
+为应用启用 `mail`。在 Agentbase 云函数中使用 SDK；它自动读取注入的应用绑定 `WEAVEFOX_API_KEY`。
 
 ```js
 import { createMail } from '@weavefox/solo';
@@ -13,44 +13,44 @@ const mail = createMail();
 const { messageId } = await mail.send({ to: 'reader@example.com', title: 'Welcome', content: 'Thanks for joining.' });
 ```
 
-Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+HTTP 失败抛出 `CloudError`，含 `status` 与可选的平台 `code`。
 
-## Request
+## 请求
 
-`POST /api/v1/cloud/mail/messages` (scope `cloud:mail:send`)
+`POST /api/v1/cloud/mail/messages`（scope `cloud:mail:send`）
 
-Requires an **app-bound key** (a workspace key has no source-app semantics → 400).
+要求**应用绑定密钥**（工作区密钥没有源应用语义 → 400）。
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `to` | body | string | Yes | Recipient email |
-| `title` | body | string | Yes | Template title (≤ 120 chars) |
-| `content` | body | string | Yes | Template body (non-empty, ≤ 5000 chars) |
-| `btnText` | body | string | No | Template button text (default `去查看`) |
-| `btnLink` | body | string | No | Template button link (may be null) |
+| `to` | body | string | Yes | 收件邮箱 |
+| `title` | body | string | Yes | 模板标题（≤ 120 字符） |
+| `content` | body | string | Yes | 模板正文（非空，≤ 5000 字符） |
+| `btnText` | body | string | No | 模板按钮文本（默认 `去查看`） |
+| `btnLink` | body | string | No | 模板按钮链接（可为 null） |
 
-`btnLink` rules: protocol-relative URLs (`//`) are rejected; in-app paths (leading `/` `#` `?`) resolve against the current app's origin and require the app to be published; absolute URLs must be published WeaveFox app domains. The fields `subject` / `html` / `text` are not accepted (400) — the unified template covers title/content.
+`btnLink` 规则：协议相对 URL（`//`）被拒绝；应用内路径（以 `/` `#` `?` 开头）基于当前应用的 origin 解析，且要求应用已发布；绝对 URL 必须是已发布的 WeaveFox 应用域名。`subject` / `html` / `text` 字段不被接受（400）——统一模板覆盖 title/content。
 
-## Response
+## 响应
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `messageId` | string | Message ID |
-| `accepted` | string[] | Recipients accepted |
-| `rejected` | string[] | Recipients rejected |
+| `messageId` | string | 消息 ID |
+| `accepted` | string[] | 接受的收件人 |
+| `rejected` | string[] | 拒绝的收件人 |
 
 ```json
 { "messageId": "…", "accepted": ["a@x.com"], "rejected": [] }
 ```
 
-## Errors
+## 错误
 
-- Missing source app → 400
-- Invalid `to` / `btnLink` → 400
-- Content violates policy → 400
-- SMTP send failure → 502; SMTP timeout → 504 (the upstream error message is passed through)
+- 缺失源应用 → 400
+- `to` / `btnLink` 无效 → 400
+- 内容违反策略 → 400
+- SMTP 发送失败 → 502；SMTP 超时 → 504（透传上游错误消息）
 
-## Scenarios
+## 场景
 
-- Notification / verification / marketing emails from your app
-- Pair with a cloud function: business event → send mail
+- 来自应用的通知 / 验证 / 营销邮件
+- 与云函数配合：业务事件 → 发送邮件

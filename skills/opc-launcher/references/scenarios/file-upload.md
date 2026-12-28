@@ -1,69 +1,69 @@
-# Scenario: File upload
+# 场景：文件上传
 
-## What the user says
+## 用户的原话
 
-- "Let users upload an avatar / image / PDF."
-- "I need a file upload button."
-- "Users can attach files to their records."
+- "让用户上传头像/图片/PDF。"
+- "我需要一个文件上传按钮。"
+- "用户可以把文件附到自己的记录上。"
 
-Non-technical founders usually only think about the upload button. The practical engineering basics are limits: what can be uploaded, how big, how often, and what happens to the file afterwards.
+非技术创始人通常只想到上传按钮。实际的工程基础是限制：能上传什么、多大、多频繁，以及文件后续如何处理。
 
-## What this really is
+## 实质是什么
 
-Upload has a few simple rules that must be enforced on the backend:
+上传有几条简单规则，必须在后端强制执行：
 
-- **File type**: only an explicit allowlist of types is accepted.
-- **File size**: a hard maximum per file.
-- **Upload frequency**: a per-user rate limit so one account cannot flood storage.
-- **Storage limit**: optional total file count or total size per user.
-- **Ownership and cleanup**: files belong to the user/record that uploaded them; deleting the record cleans up or detaches its files.
+- **文件类型**：只接受显式白名单内的类型。
+- **文件大小**：每个文件有硬性上限。
+- **上传频率**：按用户的速率限制，防止单个账号灌满存储。
+- **存储上限**：可选的每用户总文件数或总大小。
+- **所有权与清理**：文件属于上传它们的用户/记录；删除记录时清理或解绑其文件。
 
-Upload permission (who may upload or delete) follows the permission rules for the page and data.
+上传权限（谁可以上传或删除）遵循页面和数据的权限规则。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- What file types do users need to upload: images, PDFs, documents, audio, video?
-- What is the largest file a user may upload?
-- How many files or how much total storage should each user get?
-- Should files be shown publicly, or only to the owner / people with permission?
-- When a record or account is deleted, should its files be deleted too?
+- 用户需要上传哪些文件类型：图片、PDF、文档、音频、视频？
+- 用户可以上传的最大文件是多少？
+- 每个用户应该有多少个文件或多少总存储量？
+- 文件应该公开显示，还是只对所有者/有权限的人可见？
+- 删除记录或账号时，其文件也应该被删除吗？
 
-Defaults: allow only a small allowlist of common types, cap file size, rate-limit uploads per user, use generated file names, and clean up files when the owning record is deleted.
+默认值：只允许少量常见类型组成的白名单、限制文件大小、按用户限制上传频率、使用生成的文件名，并在所属记录被删除时清理文件。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Enforce allowed types, max size, and upload frequency on the backend.
-- Check the real file content/type, not only the file extension.
-- Generate a safe storage name; never use the uploaded filename as a path.
-- Store the file record with owner, size, type, and related business record.
-- Do not leave partial records or orphan files when upload fails.
-- Remove or detach files when the owning record is deleted, according to the confirmed rule.
-- Reject dangerous types that can execute in the app origin (for example HTML/SVG when served inline).
-- Apply the same upload permission check to every upload request.
+- 在后端强制执行允许的类型、最大大小和上传频率。
+- 检查真实文件内容/类型，而不只看扩展名。
+- 生成安全的存储名；绝不把上传的文件名用作路径。
+- 保存文件记录时带上所有者、大小、类型和关联的业务记录。
+- 上传失败时不留下残缺记录或孤儿文件。
+- 按确认的规则，在所属记录被删除时移除或解绑文件。
+- 拒绝可能在应用源（origin）内执行的类型（例如 HTML/SVG 被内联提供时）。
+- 对每个上传请求应用相同的上传权限检查。
 
-## Common traps
+## 常见陷阱
 
-- Accepting any file type or unlimited size.
-- Checking only the extension; renaming an executable to `.jpg` bypasses it.
-- No upload rate limit, so one user fills the storage quota.
-- Using the original filename as the storage path (path traversal or collisions).
-- Upload succeeds but the business record is not created, leaving orphan files.
-- Deleting a record leaves its files accessible or stored forever.
-- Any logged-in user can delete another user's file.
+- 接受任意文件类型或无限制大小。
+- 只检查扩展名；把可执行文件改名为 `.jpg` 即可绕过。
+- 没有上传速率限制，一个用户就能占满存储配额。
+- 把原始文件名用作存储路径（路径穿越或冲突）。
+- 上传成功但业务记录未创建，留下孤儿文件。
+- 删除记录后其文件仍可访问或永久留存。
+- 任何登录用户都能删除其他用户的文件。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **File record**: owner, storage key, name, type, size, related record.
-- **Upload rules**: allowed types, max size, per-user frequency limit, optional storage cap.
-- **Lifecycle**: upload → attached to record → replaced / deleted with cleanup.
-- **Permission**: who may upload/delete is checked by the permission rules.
+- **文件记录**：所有者、存储 key、名称、类型、大小、关联记录。
+- **上传规则**：允许的类型、最大大小、每用户频率限制、可选存储上限。
+- **生命周期**：上传 → 附到记录 → 替换/删除并清理。
+- **权限**：谁可以上传/删除由权限规则检查。
 
-## Done when
+## 完成标准
 
-- Unsupported file types and oversized files are rejected.
-- A user cannot upload faster than the configured frequency limit.
-- A user cannot exceed the configured storage limit.
-- Upload failure leaves no orphan file or broken record.
-- Files are stored with generated names, not raw user paths.
-- Deleting a record handles its files according to the confirmed rule.
-- A user cannot delete another user's file.
+- 不支持的文件类型和超大文件被拒绝。
+- 用户不能以超过配置频率限制的速度上传。
+- 用户不能超出配置的存储上限。
+- 上传失败不留孤儿文件或残缺记录。
+- 文件用生成的名称存储，而不是原始用户路径。
+- 删除记录时按确认的规则处理其文件。
+- 用户不能删除其他用户的文件。

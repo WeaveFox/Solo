@@ -1,70 +1,70 @@
-# Scenario: Metrics and reporting
+# 场景：指标与报表
 
-## What the user says
+## 用户的原话
 
-- "Show me a dashboard of users and orders."
-- "How many people used it today?"
-- "I want a monthly report."
+- "给我一个用户和订单的看板。"
+- "今天有多少人用了？"
+- "我要一个月度报表。"
 
-The request sounds visual. The hard part is agreeing what each number means and keeping reporting from slowing down or breaking the product.
+需求听起来是视觉问题。难点在于约定每个数字的含义，并让报表不拖慢、不破坏产品。
 
-## What this really is
+## 实质是什么
 
-A report is a definition problem before it is a chart problem:
+报表首先是定义问题，然后才是图表问题：
 
-- What exactly is counted? (sign-ups, active users, paid orders, completed tasks)
-- Over what time range and timezone?
-- Is it a total, unique count, average, or conversion rate?
-- Does a cancelled/refunded/deleted record count?
-- How fresh does the number need to be: real-time or daily summary?
+- 到底统计什么？（注册数、活跃用户、已支付订单、完成任务）
+- 统计什么时间范围、什么时区？
+- 它是总量、去重计数、平均值，还是转化率？
+- 已取消/已退款/已删除的记录算不算？
+- 数字需要多新鲜：实时还是每日汇总？
 
-Wrong definitions create arguments later; expensive live queries create outages.
+定义错误会在日后引发争论；昂贵的实时查询会造成故障。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- Which decisions will these numbers support?
-- What counts as an "active user", "order", "success", or "conversion"?
-- Which time range matters: today, last 7 days, this month, custom?
-- Should deleted, cancelled, or test records be excluded?
-- Does the operator need a live number or a daily summary?
-- Who is allowed to see which reports?
+- 这些数字要支持哪些决策？
+- 什么算"活跃用户"、"订单"、"成功"或"转化"？
+- 哪个时间范围重要：今天、最近 7 天、本月、自定义？
+- 已删除、已取消或测试记录是否要排除？
+- 运营者需要实时数字还是每日汇总？
+- 谁可以看哪些报表？
 
-Defaults: define each metric in one sentence; use a fixed timezone; exclude deleted/test records; use simple counts for small data and periodic summaries when data grows; show "as of" time.
+默认做法：每个指标用一句话定义；使用固定时区；排除已删除/测试记录；数据量小用简单计数，数据增长后用周期性汇总；展示"截至"时间。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Write down the metric definition and edge cases before building the chart.
-- Use one timezone consistently and show the range/timezone in the UI.
-- Exclude deleted, cancelled, and test data according to the confirmed rules.
-- Do not scan all records on every dashboard load; use periodic summaries when data grows.
-- Show the "as of" timestamp and whether data is live or delayed.
-- Keep reporting read-only: a failed report must not break the main product.
-- Restrict reports to authorized roles; reports may expose other users' data.
+- 构建图表之前，先写下指标定义和边界情况。
+- 一致地使用一个时区，并在 UI 中展示范围/时区。
+- 按确认的规则排除已删除、已取消和测试数据。
+- 不要在每次加载看板时扫描全部记录；数据增长后使用周期性汇总。
+- 展示"截至"时间戳，以及数据是实时还是延迟。
+- 报表保持只读：报表失败不得破坏主产品。
+- 报表仅限授权角色；报表可能暴露其他用户的数据。
 
-## Common traps
+## 常见陷阱
 
-- "Active users" without defining active.
-- Counting cancelled or refunded orders as revenue.
-- Different pages showing different totals because definitions differ.
-- Timezone mismatch: "today" means different days for user and operator.
-- Loading all raw rows into the browser to compute totals.
-- Dashboard queries slow down the main app.
-- Reports visible to normal users exposing private data.
+- "活跃用户"却不定义什么叫活跃。
+- 把已取消或已退款订单算作收入。
+- 不同页面因定义不同展示不同的总数。
+- 时区错位："今天"对用户和运营者是不同的日子。
+- 把全部原始行加载进浏览器计算合计。
+- 看板查询拖慢主应用。
+- 普通用户可见的报表暴露私密数据。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Metric**: name + one-sentence definition + inclusion/exclusion rules.
-- **Breakdown**: time, user, product, status, source.
-- **Freshness**: live or daily.
-- **Data source**: records or daily summaries.
-- **Access**: which roles can view which reports.
+- **指标**：名称 + 一句话定义 + 包含/排除规则。
+- **维度**：时间、用户、产品、状态、来源。
+- **新鲜度**：实时或每日。
+- **数据源**：记录或每日汇总。
+- **访问**：哪些角色可以查看哪些报表。
 
-## Done when
+## 完成标准
 
-- Every metric has an explicit definition and timezone.
-- Numbers match between related pages and can be explained.
-- Cancelled/refunded/deleted/test records follow the agreed rules.
-- The report shows its time range and "as of" time.
-- Dashboard load does not scan all raw data when data grows.
-- Report failures do not affect core product actions.
-- Unauthorized users cannot access reports or other users' data.
+- 每个指标都有明确定义和时区。
+- 相关页面的数字一致且可以解释。
+- 已取消/已退款/已删除/测试记录遵循约定规则。
+- 报表展示其时间范围和"截至"时间。
+- 数据增长后，看板加载不扫描全部原始数据。
+- 报表失败不影响核心产品动作。
+- 未授权用户无法访问报表或其他用户的数据。

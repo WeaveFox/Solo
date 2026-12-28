@@ -1,10 +1,10 @@
-# ocr — OCR image recognition
+# ocr — OCR 图像识别
 
-Extract text from an image; the platform picks the best model and prompt for the scene.
+从图片提取文本；平台为场景挑选最佳模型与提示词。
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable `ocr` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+为应用启用 `ocr`。在 Agentbase 云函数中使用 SDK；它自动读取注入的 `WEAVEFOX_API_KEY`。
 
 ```js
 import { createOcr } from '@weavefox/solo';
@@ -13,44 +13,44 @@ const ocr = createOcr();
 const { text } = await ocr.recognize({ image: imageUrl });
 ```
 
-Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+HTTP 失败抛出 `CloudError`，含 `status` 与可选的平台 `code`。
 
-## Request
+## 请求
 
-`POST /api/v1/cloud/ocr/recognitions` (scope `cloud:ocr:recognize`)
+`POST /api/v1/cloud/ocr/recognitions`（scope `cloud:ocr:recognize`）
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `image` | body | string | Yes | Image URL or base64 data URI |
-| `scene` | body | string | No | Scene ID: pre-tuned model + prompt for your use case |
-| `prompt` | body | string | No | Custom prompt; appended to the scene prompt when `scene` is present, otherwise used as-is |
+| `image` | body | string | Yes | 图片 URL 或 base64 data URI |
+| `scene` | body | string | No | 场景 ID：针对你的用例预调的模型 + 提示词 |
+| `prompt` | body | string | No | 自定义提示词；`scene` 存在时追加到场景提示词，否则原样使用 |
 
-## Response
+## 响应
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `text` | string | Extracted text |
-| `scene` | string | Scene applied |
-| `usage.inputTokens` | number | Input tokens |
-| `usage.outputTokens` | number | Output tokens |
-| `usage.totalTokens` | number | Total tokens |
+| `text` | string | 提取的文本 |
+| `scene` | string | 应用的场景 |
+| `usage.inputTokens` | number | 输入 token |
+| `usage.outputTokens` | number | 输出 token |
+| `usage.totalTokens` | number | 总 token |
 
 ```json
 { "text": "…", "scene": "…", "usage": { "inputTokens": 0, "outputTokens": 0, "totalTokens": 0 } }
 ```
 
-Responses never include a model identifier.
+响应永不包含模型标识。
 
-## Errors
+## 错误
 
-- `image` not a URL / base64 data URI → 400
-- Unsupported `scene` → 400
-- URL rejected by the platform's URL safety rules → 400
-- Content violates policy → 403 `content_filtered`
-- Service temporarily unavailable → 503 `service_unavailable`
-- Upstream recognition failure → 502; upstream timeout → 504
+- `image` 不是 URL / base64 data URI → 400
+- 不支持的 `scene` → 400
+- URL 被平台 URL 安全规则拒绝 → 400
+- 内容违反策略 → 403 `content_filtered`
+- 服务暂时不可用 → 503 `service_unavailable`
+- 上游识别失败 → 502；上游超时 → 504
 
-## Scenarios
+## 场景
 
-- Extract text from screenshots, receipts, forms
-- Pair with the `oss` service: upload the image, pass its public URL here
+- 从截图、票据、表单提取文本
+- 与 `oss` 服务配合：上传图片，将其公开 URL 传到这里

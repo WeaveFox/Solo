@@ -1,70 +1,70 @@
-# Scenario: Quotas and cost control
+# 场景：配额与成本控制
 
-## What the user says
+## 用户的原话
 
-- "Users can call AI / upload files / send messages."
-- "Make it free for now."
-- "Limit each user so they do not abuse it."
+- "用户可以调用 AI / 上传文件 / 发消息。"
+- "先做成免费的。"
+- "给每个用户限制一下，别让他们滥用。"
 
-AI and third-party services cost real money per call. Without limits, one user or a bug can exhaust the budget.
+AI 和第三方服务每次调用都要花真金白银。没有限制，一个用户或一个 bug 就能把预算耗尽。
 
-## What this really is
+## 实质是什么
 
-Cost control has three layers:
+成本控制有三层：
 
-1. **Per-user quota**: how much each user can consume in a period (calls, tokens, storage, messages).
-2. **Rate limit**: how fast one user or one key can call, to prevent bursts and abuse.
-3. **Overall budget**: what happens when total spend or usage reaches a hard limit.
+1. **按用户配额**：每个用户在一个周期内可以消耗多少（调用次数、token、存储、消息数）。
+2. **速率限制**：一个用户或一个 key 的调用速度上限，防止突发和滥用。
+3. **总预算**：总花费或总用量达到硬上限时会发生什么。
 
-Quota must be checked before doing expensive work and charged after success, with clear behavior when the quota runs out.
+配额必须在执行昂贵工作之前检查，成功之后扣减；配额用尽时的行为必须明确。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- What is metered: number of calls, tokens, file storage, messages, or something else?
-- How much does each user get per day or month? Is it free, paid, or both?
-- What should happen when the limit is reached: block with a message, degrade to a cheaper option, or ask to upgrade?
-- Should failed or rejected calls count against the quota?
-- Who can increase a user's quota, and should changes take effect immediately?
-- What is the overall budget ceiling for the product?
+- 计量的是什么：调用次数、token、文件存储、消息数，还是别的？
+- 每个用户每天或每月有多少额度？是免费、付费，还是两者都有？
+- 达到上限时应该发生什么：拦截并提示、降级到更便宜的选项，还是引导升级？
+- 失败或被拒绝的调用是否计入配额？
+- 谁可以提高用户的配额，变更是否立即生效？
+- 产品的总预算上限是多少？
 
-Defaults: count only successful billable work; check quota before calling the provider; reject with a clear message when exhausted; rate-limit requests; make admin quota changes effective immediately; alert/stop when overall spend hits a hard ceiling.
+默认做法：只统计成功的计费工作；调用供应商之前检查配额；用尽时用明确信息拒绝；对请求做速率限制；管理员修改配额立即生效；总花费触及硬上限时告警/停止。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Count on the backend, tied to the real billable action.
-- Check quota before expensive work and charge only after success; refund or do not charge on failure.
-- Distinguish rate limit (too fast) from quota exhaustion (used up) in errors.
-- Track usage per user and per feature so operators can see who consumes the most.
-- Make quota changes and resets predictable; show the user their current usage and reset time.
-- Keep an operator override for increasing quota and an overall budget cap for safety.
-- Never trust client-reported usage counts.
+- 在后端计数，绑定到真正的计费动作。
+- 昂贵工作之前检查配额，成功之后才扣费；失败时退款或不扣费。
+- 在错误信息中区分速率限制（太快）与配额用尽（已用完）。
+- 按用户和功能跟踪用量，让运营者能看到谁消耗最多。
+- 让配额变更和重置可预期；向用户展示当前用量和重置时间。
+- 保留运营者手动提高配额的覆盖能力，并保留总预算上限作为安全阀。
+- 绝不信任客户端上报的用量数字。
 
-## Common traps
+## 常见陷阱
 
-- Calling the external service first and checking quota afterward.
-- Charging failed or rejected calls.
-- Only checking quota in the frontend.
-- No rate limit: a loop or script burns the monthly budget in minutes.
-- Quota resets at an unclear time or differs by timezone.
-- Operator increases a user's quota but the user still sees old limits.
-- No visibility into which user or feature is consuming the most.
-- One bug or abusive user exhausts the whole product budget.
+- 先调用外部服务，之后才检查配额。
+- 对失败或被拒绝的调用扣费。
+- 只在前端检查配额。
+- 没有速率限制：一个循环或脚本在几分钟内烧掉整月预算。
+- 配额重置时间不明确，或因时区而不同。
+- 运营者提高了用户配额，用户看到的仍是旧额度。
+- 看不到哪个用户或哪个功能消耗最多。
+- 一个 bug 或一个滥用用户耗尽整个产品预算。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Counted unit**: what is counted and when it is charged.
-- **Usage record**: per user / feature / period, with reset window.
-- **Quota**: allowed amount per period; zero or unlimited meaning must be explicit.
-- **Rate limit**: requests per second/minute.
-- **Error semantics**: rate limited vs quota exhausted vs service unavailable.
-- **Operator controls**: view usage, adjust quota, overall budget cap.
+- **计量单位**：统计什么、何时扣费。
+- **用量记录**：按用户 / 功能 / 周期，带重置窗口。
+- **配额**：每个周期允许的量；0 和无限的含义必须明确。
+- **速率限制**：每秒 / 每分钟请求数。
+- **错误语义**：速率限制 vs 配额用尽 vs 服务不可用。
+- **运营者控制**：查看用量、调整配额、总预算上限。
 
-## Done when
+## 完成标准
 
-- Expensive work is not executed after quota is exhausted.
-- Failed calls do not consume quota.
-- Rate limiting and quota exhaustion return distinct, actionable errors.
-- Client-side tampering cannot bypass quota.
-- Usage is visible per user and per service, with a clear reset time.
-- Admin quota changes take effect immediately.
-- An overall budget cap prevents runaway spend.
+- 配额用尽后不再执行昂贵工作。
+- 失败的调用不消耗配额。
+- 速率限制和配额用尽返回不同的、可操作的错误。
+- 客户端篡改无法绕过配额。
+- 用量按用户和按服务可见，且有明确的重置时间。
+- 管理员修改配额立即生效。
+- 总预算上限防止费用失控。

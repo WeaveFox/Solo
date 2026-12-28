@@ -1,10 +1,10 @@
-# images — image generation & editing
+# images — 图片生成与编辑
 
-Generate images from a text prompt, or edit images from a reference image + prompt.
+从文本提示词生成图片，或从参考图 + 提示词编辑图片。
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable `images` for the app. Use the SDK in an Agentbase cloud function; it reads the injected `WEAVEFOX_API_KEY` automatically.
+为应用启用 `images`。在 Agentbase 云函数中使用 SDK；它自动读取注入的 `WEAVEFOX_API_KEY`。
 
 ```js
 import { createImages } from '@weavefox/solo';
@@ -14,60 +14,60 @@ const { urls } = await images.generate({ prompt: 'A mountain at sunrise' });
 const { urls: editedUrls } = await images.edit({ image: urls[0], prompt: 'Make the sky overcast' });
 ```
 
-Failed HTTP requests throw `CloudError` with `status` and an optional platform `code`.
+HTTP 失败抛出 `CloudError`，含 `status` 与可选的平台 `code`。
 
-## Generate an image
+## 生成图片
 
-`POST /api/v1/cloud/images/generations` (scope `cloud:images:generate`)
+`POST /api/v1/cloud/images/generations`（scope `cloud:images:generate`）
 
-## Request
+## 请求
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `prompt` | body | string | Yes | Text description |
-| `n` | body | number | No | Number of images, default 1 |
-| `width` | body | number | No | Width in px, default 1000 |
-| `height` | body | number | No | Height in px, default 800 |
-| `format` | body | string | No | `webp` (default) \| `png` \| `jpeg` |
-| `negative_prompt` | body | string | No | Negative prompt |
+| `prompt` | body | string | Yes | 文本描述 |
+| `n` | body | number | No | 图片数量，默认 1 |
+| `width` | body | number | No | 宽度（px），默认 1000 |
+| `height` | body | number | No | 高度（px），默认 800 |
+| `format` | body | string | No | `webp`（默认）\| `png` \| `jpeg` |
+| `negative_prompt` | body | string | No | 负向提示词 |
 
-## Edit an image
+## 编辑图片
 
-`POST /api/v1/cloud/images/edits` (scope `cloud:images:edit`)
+`POST /api/v1/cloud/images/edits`（scope `cloud:images:edit`）
 
-Same parameters as generate, plus:
+参数与生成相同，另加：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `image` | body | string | Yes | Reference image URL or base64 data URI |
+| `image` | body | string | Yes | 参考图 URL 或 base64 data URI |
 
-## Response (both actions)
+## 响应（两个 action）
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `urls` | string[] | URLs of the generated images (hosted on the platform) |
-| `meta.width` | number | Image width in px |
-| `meta.height` | number | Image height in px |
-| `meta.format` | string | Image format |
+| `urls` | string[] | 生成图片的 URL（托管在平台） |
+| `meta.width` | number | 图片宽度（px） |
+| `meta.height` | number | 图片高度（px） |
+| `meta.format` | string | 图片格式 |
 
 ```json
 { "urls": ["https://…"], "meta": { "width": 1000, "height": 800, "format": "webp" } }
 ```
 
-Responses never include a model identifier. The platform resolves the model — model selection is not part of the API. `meta` reports the actual result; some models may adjust dimensions or output format.
+响应永不包含模型标识。模型由平台决定——模型选择不属于 API 的一部分。`meta` 报告实际结果；部分模型可能调整尺寸或输出格式。
 
-## Errors
+## 错误
 
-- Missing `prompt` (generate) / `image` (edit) → 400
-- `image` not a URL / base64 data URI → 400
-- URL rejected by the platform's URL safety rules → 400
-- Prompt or generated content violates policy → 403 `content_filtered`
-- Service temporarily unavailable → 503 `service_unavailable`
-- Model pool disabled by platform ops → 403 `service_disabled`
-- Upstream generation failure → 502; upstream timeout → 504
+- `prompt`（generate）/ `image`（edit）缺失 → 400
+- `image` 不是 URL / base64 data URI → 400
+- URL 被平台 URL 安全规则拒绝 → 400
+- 提示词或生成内容违反策略 → 403 `content_filtered`
+- 服务暂时不可用 → 503 `service_unavailable`
+- 平台运维禁用模型池 → 403 `service_disabled`
+- 上游生成失败 → 502；上游超时 → 504
 
-## Scenarios
+## 场景
 
-- Illustrations / covers / icons for your app's content
-- Style transfer or editing via the `edits` action with a reference image
-- Pair with `oss` if you need to re-host results under your own file list
+- 为应用内容生成插图 / 封面 / 图标
+- 通过 `edits` action + 参考图做风格迁移或编辑
+- 需要将结果重新托管到自己的文件列表时，与 `oss` 配合

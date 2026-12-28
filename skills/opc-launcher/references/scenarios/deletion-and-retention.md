@@ -1,69 +1,69 @@
-# Scenario: Deletion and data retention
+# 场景：删除与数据保留
 
-## What the user says
+## 用户的原话
 
-- "Let users delete their items."
-- "Add a delete button."
-- "When the account is deleted, remove everything."
+- "让用户能删除他们的条目。"
+- "加一个删除按钮。"
+- "账号删除时，把所有东西移除。"
 
-"Delete" is not one action. The product needs to decide what disappears, what stays recoverable, and what happens to related data.
+"删除"不是一个动作。产品需要决定什么消失、什么保持可恢复、相关数据会怎样。
 
-## What this really is
+## 实质是什么
 
-Deletion has three separate questions:
+删除包含三个独立问题：
 
-1. **Visibility**: should the record disappear immediately, or be hidden until permanently removed?
-2. **Recoverability**: can the user or admin restore it? For how long?
-3. **Dependencies**: what happens to files, child records, references, reports, and history?
+1. **可见性**：记录应立即消失，还是先隐藏直到被永久移除？
+2. **可恢复性**：用户或管理员能恢复它吗？能保留多久？
+3. **依赖**：文件、子记录、引用、报表和历史会怎样？
 
-Deletion is also a permission action: only the owner or an authorized admin should be able to delete.
+删除也是权限动作：只有所有者或被授权的管理员才能删除。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- Who can delete: only the owner, an admin, or both?
-- Should deletion be immediate or recoverable for a period (for example 7 or 30 days)?
-- If an item is deleted, what should happen to related items (comments, files, orders, history)?
-- Should the user be able to export their data before deletion?
-- Does deleting an account remove the data, or just disable access?
-- Are there records that must be kept for accounting or dispute reasons?
+- 谁能删除：只有所有者、管理员，还是两者？
+- 删除应立即生效，还是可恢复一段时间（例如 7 或 30 天）？
+- 条目被删除后，相关条目（评论、文件、订单、历史）应怎样？
+- 是否应允许用户在删除前导出自己的数据？
+- 删除账号是移除数据，还是仅停用访问？
+- 是否有因财务或争议原因必须保留的记录？
 
-Defaults: owner can delete their own items; important records use recoverable deletion with a retention window; simple items may delete after confirmation; related private files are removed or inaccessible; permanent deletion is explicit; records that must be kept are retained.
+默认做法：所有者可以删除自己的条目；重要记录使用带保留窗口的可恢复删除；简单条目确认后可直接删除；相关私密文件被移除或不可访问；永久删除是显式的；必须保留的记录被保留。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Check delete permission on the backend, not only hide the delete button.
-- For important records, prefer a recoverable deleted state with a restore path; simple records may delete after confirmation.
-- Repeated delete requests must not break the system.
-- Decide dependency behavior explicitly: cascade remove, detach, or block deletion while references exist.
-- Make deleted records disappear from normal lists, search, and public pages immediately.
-- Revoke access to associated private files and links on deletion.
-- Keep a record of who deleted what and when.
-- Provide a scheduled or explicit permanent cleanup step; do not rely on manual database edits.
+- 在后端检查删除权限，而不是只隐藏删除按钮。
+- 重要记录优先使用可恢复的已删除状态并提供恢复路径；简单记录确认后可直接删除。
+- 重复的删除请求不得破坏系统。
+- 明确决定依赖行为：级联移除、解除关联，或在存在引用时阻止删除。
+- 让已删除记录立即从正常列表、搜索和公开页面消失。
+- 删除时撤销关联私密文件和链接的访问。
+- 记录谁删除了什么、何时删除。
+- 提供定时或显式的永久清理步骤；不要依赖手工改数据库。
 
-## Common traps
+## 常见陷阱
 
-- Hard delete with no recovery after a misclick.
-- Deleting the parent record but leaving private files or child data accessible.
-- Deleted records still appearing in search, reports, or public lists.
-- A user deletes another user's record by changing an ID.
-- Account deletion disables login but leaves personal data available forever.
-- No distinction between "user deleted" and "admin removed" or "permanent cleanup".
-- Accounting or order records disappear and cannot be reconciled.
+- 误点后硬删除且无法恢复。
+- 删除了父记录，私密文件或子数据仍可访问。
+- 已删除记录仍出现在搜索、报表或公开列表中。
+- 用户通过改 ID 删除了另一个用户的记录。
+- 账号删除只停用登录，个人数据却永久可用。
+- 不区分"用户删除"、"管理员移除"和"永久清理"。
+- 财务或订单记录消失，无法对账。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Record state**: active → deleted (recoverable) → purged; or archived when the record is kept but hidden.
-- **Delete permission**: owner / admin / explicit grant.
-- **Dependency rule**: cascade, detach, or block; documented per relation.
-- **Retention**: recover window and cleanup after it expires.
-- **Delete record**: who deleted what, when, and why.
+- **记录状态**：活跃 → 已删除（可恢复）→ 已清除；或记录保留但隐藏时为归档。
+- **删除权限**：所有者 / 管理员 / 显式授予。
+- **依赖规则**：级联、解除关联或阻止；按关系逐一定义。
+- **保留策略**：可恢复窗口及其过期后的清理。
+- **删除记录**：谁、何时、为何删除了什么。
 
-## Done when
+## 完成标准
 
-- Unauthorized users cannot delete another user's record through the backend.
-- Deleted records disappear from lists, search, public pages, and default queries immediately.
-- Soft-deleted records can be restored within the configured window.
-- Private files and links tied to a deleted record stop working.
-- Permanent cleanup is explicit and recorded.
-- Records that must be retained for orders or accounting are not removed with ordinary deletes.
-- A user's account disable/delete behavior matches what the user confirmed.
+- 未授权用户无法通过后端删除另一个用户的记录。
+- 已删除记录立即从列表、搜索、公开页面和默认查询中消失。
+- 软删除的记录可以在配置的窗口内恢复。
+- 与已删除记录关联的私密文件和链接停止工作。
+- 永久清理是显式的并被记录。
+- 必须为订单或财务保留的记录不会随普通删除被移除。
+- 账号停用/删除的行为与用户确认的一致。

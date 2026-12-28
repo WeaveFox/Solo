@@ -1,25 +1,25 @@
-# vibe-pay — Alipay product payments (Vibe Pay)
+# vibe-pay — Alipay 产品支付（Vibe Pay）
 
-Sell products through Alipay: create purchase orders, confirm payment, and consume quota packs. Data-plane calls (`/api/v1/cloud/vibe-pay/*`) use `Authorization: Bearer <service key>`; the console product list (`/api/open/v1/cloud/vibe-pay/products`) uses a management key with `mcp:apps:read`. Error shape: [index.md](index.md).
+通过 Alipay 销售产品：创建购买订单、确认支付、消耗配额包。服务调用（`/api/v1/cloud/vibe-pay/*`）使用 `Authorization: Bearer <service key>`；控制台产品列表（`/api/open/v1/cloud/vibe-pay/products`）使用带 `mcp:apps:read` 的管理密钥。错误结构：[index.md](index.md)。
 
-Two keys, split by intent — same pattern as [oss.md](oss.md):
+两把密钥，按用途划分——模式与 [oss.md](oss.md) 相同：
 
-- **Service key** (`WEAVEFOX_API_KEY`, injected into Agentbase cloud functions): the **data plane** — consult, purchase, order query, quota query/verify/refresh. It can only act on products the app already knows and **cannot list products**.
-- **Management key**: the **console product list** — build-time discovery of products and tiers; it cannot purchase or consume. The management key itself is covered in [index.md](index.md#prerequisites).
+- **服务密钥**（`WEAVEFOX_API_KEY`，注入 Agentbase 云函数）：即**服务调用**——consult、购买、订单查询、配额查询/校验/刷新。它只能对应用已经知道的产品执行操作，并且**不能列出产品**。
+- **管理密钥**：即**控制台产品列表**——构建期发现产品与档位；它不能购买或消耗。管理密钥本身见 [index.md](index.md#前置条件)。
 
-Products are discovered **once while building the app**: list them with the console endpoint and record what the app sells in `launch.config.json` (see [Console: list products](#console-list-products)); the running app never lists products. Re-run discovery and rebuild when tiers or prices change.
+产品在**构建应用时一次性发现**：用控制台端点列出它们，并把应用销售的内容记录到 `launch.config.json`（参见[控制台：列出产品](#控制台列出产品)）；运行中的应用从不列出产品。档位或价格变化时，重新运行发现流程并重新构建。
 
-Three product types, distinguished by `billingMode`:
+三种产品类型，按 `billingMode` 区分：
 
-| `billingMode` | Meaning | After `PAID` |
+| `billingMode` | 含义 | `PAID` 之后 |
 |---|---|---|
-| `ONE_TIME` | Buy once, forever | `purchase/consult` returns `decision = ALLOW` |
-| `ONE_TIME_DURATION` | Time-limited pack (`durationPeriod`) | `purchase/consult` returns `decision = ALLOW` within `validFrom` / `validUntil` |
-| `QUANTITY` | Quota pack (`quotaAmount` of `quotaUnit`): a balance deducted per use | `quota/query` balance rises; deduct with `quota/verify` |
+| `ONE_TIME` | 一次购买，永久有效 | `purchase/consult` 返回 `decision = ALLOW` |
+| `ONE_TIME_DURATION` | 限时包（`durationPeriod`） | `purchase/consult` 在 `validFrom` / `validUntil` 范围内返回 `decision = ALLOW` |
+| `QUANTITY` | 配额包（`quotaUnit` 单位的 `quotaAmount`）：按使用扣减的余额 | `quota/query` 余额上升；用 `quota/verify` 扣减 |
 
-## Solo SDK (Recommended)
+## Solo SDK（推荐）
 
-Enable `vibe-pay` for the app ([index.md](index.md#enable--disable-a-service)), then use `createVibePay()` from `@weavefox/solo` inside an Agentbase cloud function. It reads the platform-injected `WEAVEFOX_API_KEY`; do not configure it in `envVars` or `secretVarNames`, and do not call Vibe Pay from the browser — the static Pages output holds no keys. The service key must be bound to an app/project (a project key from https://www.weavefox.cn/vibe-pay/mine/api-key, or an app key); a workspace key is rejected with 403.
+为应用启用 `vibe-pay`（[index.md](index.md#启用--停用服务)），然后在 Agentbase 云函数内使用 `@weavefox/solo` 的 `createVibePay()`。它读取平台注入的 `WEAVEFOX_API_KEY`；不要在 `envVars` 或 `secretVarNames` 中配置它，也不要从浏览器调用 Vibe Pay——静态 Pages 输出不含任何密钥。服务密钥必须绑定到应用/项目（来自 https://www.weavefox.cn/vibe-pay/mine/api-key 的项目密钥，或应用密钥）；工作区密钥会被以 403 拒绝。
 
 ```js
 import { createVibePay } from '@weavefox/solo';
@@ -34,7 +34,7 @@ const quota = await vibePay.queryQuota({ outProductId, buyerId });
 const consumption = await vibePay.verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason });
 ```
 
-| Method | Endpoint |
+| 方法 | 端点 |
 |---|---|
 | `consultPurchase({ outProductId, buyerId })` | `POST /purchase/consult` |
 | `createPurchase({ outProductId, buyerId, outRequestNo, skuId? })` | `POST /purchase/create` |
@@ -43,11 +43,11 @@ const consumption = await vibePay.verifyQuota({ outProductId, buyerId, outReques
 | `verifyQuota({ outProductId, buyerId, outRequestNo, amount, consumeReason })` | `POST /quota/verify` |
 | `refreshQuota({ outProductId, buyerId, outRequestNo })` | `POST /quota/refresh` |
 | `getCapabilities()` | `GET /capabilities` |
-| `waitForPayment(outRequestNo, { intervalMs = 15000, timeoutMs = 600000, signal? })` | polls `queryPurchase` for up to 10 minutes — longer than a function's timeout, so the frontend does the polling |
+| `waitForPayment(outRequestNo, { intervalMs = 15000, timeoutMs = 600000, signal? })` | 轮询 `queryPurchase` 最长 10 分钟——比云函数的超时更长，因此由前端执行轮询 |
 
-Failed HTTP requests throw `CloudError` with `status` and the platform `code` (the error `type` when no `code` is present). `waitForPayment` resolves with the order once `paymentStatus = PAID`; otherwise it throws `VibePayPaymentError` with `reason` `EXPIRED`, `FAILED` (the order's `entryStatus`), `REFUNDED` (the order's `paymentStatus`), or `TIMEOUT`, and the last order seen in `order`. Transient failures while polling (429 `rate_limit_error`, 502/503/504, network errors) are retried until the timeout; any other error is thrown immediately. Branch on `status` / `code` / `reason`, never on message text. Inputs are checked against the platform limits (lengths of `buyerId`, `outRequestNo`, `skuId`, `consumeReason`; integer `amount` in 1–99999999) before any request is sent; invalid input throws `TypeError`.
+失败的 HTTP 请求抛出 `CloudError`，携带 `status` 与平台的 `code`（无 `code` 时为错误的 `type`）。`waitForPayment` 在 `paymentStatus = PAID` 时成功返回订单；否则抛出 `VibePayPaymentError`，`reason` 为 `EXPIRED`、`FAILED`（订单的 `entryStatus`）、`REFUNDED`（订单的 `paymentStatus`）或 `TIMEOUT`，最后一次看到的订单在 `order` 中。轮询期间的瞬时失败（429 `rate_limit_error`、502/503/504、网络错误）会重试直到超时；任何其他错误立即抛出。按 `status` / `code` / `reason` 分支，绝不按消息文本分支。输入会在发出任何请求之前按平台限制校验（`buyerId`、`outRequestNo`、`skuId`、`consumeReason` 的长度；`amount` 为 1–99999999 的整数）；无效输入抛出 `TypeError`。
 
-The buyer ID is the logged-in user's ID whenever the app has login: with Agentbase (Appwrite) auth the platform injects it as `x-appwrite-user-id` and the function reads it from the header — never from a body field. An app without login may generate the buyer ID in the browser instead (see Payment rules); in that case the frontend sends it with every request and the function passes it through unchanged. A consumption's `outRequestNo` is fixed per delivery (for example `${orderOutRequestNo}-consume`) so retries do not deduct twice. The static frontend creates the order through the function, keeps the `outRequestNo` until the order settles, and polls every 15 s. On the first attempt it calls `purchase/create` directly — do not query first, a new order number does not exist yet and the query only produces a 404; after a reload the persisted number is passed to `purchase/create` again, which returns the existing order, or to `purchase/query`. Never generate a new number while one is still pending.
+应用有登录时，买家 ID 就是登录用户的 ID：使用 Agentbase（Appwrite）鉴权时，平台将其注入为 `x-appwrite-user-id`，云函数从请求头读取——绝不从 body 字段读取。无登录的应用可以改为在浏览器生成买家 ID（参见[支付规则](#支付规则)）；此时前端随每个请求发送它，云函数原样透传。一次消耗的 `outRequestNo` 对每次交付固定（例如 `${orderOutRequestNo}-consume`），因此重试不会重复扣减。静态前端通过云函数创建订单，把 `outRequestNo` 保存到订单落定为止，并每 15 s 轮询一次。首次尝试直接调用 `purchase/create`——不要先查询：新订单号尚不存在，查询只会得到 404；页面重载后，把已保存的号码再次传给 `purchase/create`（返回既有订单），或传给 `purchase/query`。只要还有一个号码仍在进行中，就绝不生成新号码。
 
 ```ts
 const outRequestNo = localStorage.getItem('pendingOrder') ?? crypto.randomUUID();
@@ -74,212 +74,212 @@ const timer = setInterval(async () => {
 }, 15000);
 ```
 
-## Consult a purchase
+## 咨询购买
 
-`POST /api/v1/cloud/vibe-pay/purchase/consult` (scope `cloud:vibe-pay:purchase-consult`)
+`POST /api/v1/cloud/vibe-pay/purchase/consult`（scope `cloud:vibe-pay:purchase-consult`）
 
-Access decision for one-time and duration products. Quota packs return 400 `invalid_request_error` — use the quota balance instead.
+一次性产品与限时产品的访问决策。配额包返回 400 `invalid_request_error`——改用配额余额。
 
-Parameters (body; unknown fields are rejected with 400):
+参数（body；未知字段以 400 拒绝）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `outProductId` | body | string (1-128) | Yes | Product ID |
-| `buyerId` | body | string (1-256) | Yes | Buyer ID |
+| `outProductId` | body | string (1-128) | Yes | 产品 ID |
+| `buyerId` | body | string (1-256) | Yes | 买家 ID |
 
-Response (everything except `decision`, `capabilityStatus` and `chargingOptions` may be absent):
+响应（除 `decision`、`capabilityStatus` 和 `chargingOptions` 外，其余字段可能缺失）：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `decision` | `ALLOW` \| `PURCHASE_REQUIRED` \| `DENY` | `ALLOW`: entitlement active; `PURCHASE_REQUIRED`: show the purchase entry; `DENY`: refuse |
-| `reasonCode` | string | Decision reason, e.g. `NO_ENTITLEMENT` |
-| `validFrom` / `validUntil` | string \| null | Entitlement window |
-| `productName` / `productIconUrl` | string | Product display |
-| `capabilityStatus` | `ENABLED` \| `DISABLED` \| … | Product state |
-| `chargingOptions[]` | ChargingOption[] | Pricing tiers — same shape as in [Console: list products](#console-list-products) |
-| `purchaseUrl` / `purchaseQrCode` | string | Payment link and QR image, usable as-is |
+| `decision` | `ALLOW` \| `PURCHASE_REQUIRED` \| `DENY` | `ALLOW`：权益已生效；`PURCHASE_REQUIRED`：展示购买入口；`DENY`：拒绝 |
+| `reasonCode` | string | 决策原因，例如 `NO_ENTITLEMENT` |
+| `validFrom` / `validUntil` | string \| null | 权益生效窗口 |
+| `productName` / `productIconUrl` | string | 产品展示信息 |
+| `capabilityStatus` | `ENABLED` \| `DISABLED` \| … | 产品状态 |
+| `chargingOptions[]` | ChargingOption[] | 定价档位——与[控制台：列出产品](#控制台列出产品)中的结构相同 |
+| `purchaseUrl` / `purchaseQrCode` | string | 支付链接与二维码图片，可直接使用 |
 
-## Create a purchase
+## 创建购买
 
-`POST /api/v1/cloud/vibe-pay/purchase/create` (scope `cloud:vibe-pay:purchase-create`)
+`POST /api/v1/cloud/vibe-pay/purchase/create`（scope `cloud:vibe-pay:purchase-create`）
 
-Creates the Alipay order for one tier. The same `outRequestNo` returns the original order; the same `outRequestNo` with different parameters returns 409.
+为单个档位创建 Alipay 订单。相同的 `outRequestNo` 返回原订单；相同 `outRequestNo` 搭配不同参数返回 409。
 
-Parameters (body):
+参数（body）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `outProductId` | body | string (1-128) | Yes | Product ID |
-| `buyerId` | body | string (1-256) | Yes | Buyer ID |
-| `outRequestNo` | body | string (1-128) | Yes | Idempotency key — generate once, persist, reuse on retries |
-| `skuId` | body | string (1-128) | No | Tier ID. Pass it on every order: when omitted the order carries no tier (`skuId`, `billingMode`, `quotedAmount` and `chargingOption` come back null), and the platform accepts that even for multi-tier products |
+| `outProductId` | body | string (1-128) | Yes | 产品 ID |
+| `buyerId` | body | string (1-256) | Yes | 买家 ID |
+| `outRequestNo` | body | string (1-128) | Yes | 幂等键——生成一次、持久保存、重试时复用 |
+| `skuId` | body | string (1-128) | No | 档位 ID。每个订单都传入：省略时订单不带档位（`skuId`、`billingMode`、`quotedAmount` 和 `chargingOption` 返回 null），且平台对多档位产品也接受这种做法 |
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `orderNo` | string | Platform order number (`vp_` + 32 hex chars) |
-| `outRequestNo` | string | Echo of the request number |
-| `purchaseUrl` | string \| null | Alipay payment link |
-| `purchaseQrCode` | string \| null | QR image URL — use directly as `<img src>`, do not re-encode |
-| `expireTime` | string \| null | When the payment link expires (about 30 minutes) |
-| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | `UNKNOWN` at creation; confirm with the query endpoint |
-| `chargingOption` | ChargingOption \| null | The tier purchased; `null` when the order was created without `skuId` |
+| `orderNo` | string | 平台订单号（`vp_` + 32 个十六进制字符） |
+| `outRequestNo` | string | 请求号的回显 |
+| `purchaseUrl` | string \| null | Alipay 支付链接 |
+| `purchaseQrCode` | string \| null | 二维码图片 URL——直接用作 `<img src>`，不要重新编码 |
+| `expireTime` | string \| null | 支付链接的过期时间（约 30 分钟） |
+| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | 创建时为 `UNKNOWN`；用查询端点确认 |
+| `chargingOption` | ChargingOption \| null | 购买的档位；订单创建时未带 `skuId` 则为 `null` |
 
-## Query a purchase
+## 查询购买
 
-`GET /api/v1/cloud/vibe-pay/purchase/query?outRequestNo=...` (scope `cloud:vibe-pay:purchase-query`)
+`GET /api/v1/cloud/vibe-pay/purchase/query?outRequestNo=...`（scope `cloud:vibe-pay:purchase-query`）
 
-Returns the order with its current payment status. An order that is not yet confirmed is checked with Alipay during this call. Poll every 15 s or more.
+返回订单及其当前支付状态。尚未确认的订单会在本次调用期间向 Alipay 核实。每 15 s 或更长间隔轮询。
 
-Parameters (query):
+参数（query）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `outRequestNo` | query | string | Yes | The request number used to create the purchase |
+| `outRequestNo` | query | string | Yes | 创建购买时使用的请求号 |
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `id` | string | Record ID |
-| `appId` | string | Internal ID of the app or project the key belongs to |
-| `orderNo` | string | Platform order number |
-| `outRequestNo` | string | Merchant request number |
-| `outProductId` | string | Product ID |
-| `skuId` / `billingMode` | string \| null | Purchased tier and product type |
-| `quotedAmount` / `paidAmount` | string \| null | Quoted / actually paid amount |
+| `id` | string | 记录 ID |
+| `appId` | string | 密钥所属应用或项目的内部 ID |
+| `orderNo` | string | 平台订单号 |
+| `outRequestNo` | string | 商户请求号 |
+| `outProductId` | string | 产品 ID |
+| `skuId` / `billingMode` | string \| null | 购买的档位与产品类型 |
+| `quotedAmount` / `paidAmount` | string \| null | 报价 / 实际支付金额 |
 | `currency` | string \| null | `CNY` |
-| `entryStatus` | `READY` \| `EXPIRED` \| `FAILED` \| `UNKNOWN` | `EXPIRED`: the link is dead — stop polling and create a new order |
-| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | Confirmed by Alipay; `UNKNOWN` = not confirmed yet, not unpaid. Refund status is not synced yet |
-| `paymentCheckedAt` / `paymentStatusSource` | string \| null | Last Alipay check time and its source (`ALIPAY_QUERY`) |
-| `tradeNo` | string \| null | Alipay trade number |
-| `purchaseUrl` | string \| null | Payment link |
-| `purchaseQrCode` | string \| null | QR image URL — use directly as `<img src>`, do not re-encode |
-| `chargingOption` | ChargingOption \| null | The tier purchased |
-| `expireTime` / `paidAt` | string \| null | Expiry and payment time |
-| `createdAt` / `updatedAt` | string | Record timestamps |
+| `entryStatus` | `READY` \| `EXPIRED` \| `FAILED` \| `UNKNOWN` | `EXPIRED`：链接已失效——停止轮询并创建新订单 |
+| `paymentStatus` | `PAID` \| `REFUNDED` \| `UNKNOWN` | 由 Alipay 确认；`UNKNOWN` = 尚未确认，不是未支付。退款状态尚未同步 |
+| `paymentCheckedAt` / `paymentStatusSource` | string \| null | 最近一次 Alipay 核实时间及其来源（`ALIPAY_QUERY`） |
+| `tradeNo` | string \| null | Alipay 交易号 |
+| `purchaseUrl` | string \| null | 支付链接 |
+| `purchaseQrCode` | string \| null | 二维码图片 URL——直接用作 `<img src>`，不要重新编码 |
+| `chargingOption` | ChargingOption \| null | 购买的档位 |
+| `expireTime` / `paidAt` | string \| null | 过期时间与支付时间 |
+| `createdAt` / `updatedAt` | string | 记录的时间戳 |
 
-## Query quota balance
+## 查询配额余额
 
-`POST /api/v1/cloud/vibe-pay/quota/query` (scope `cloud:vibe-pay:quota-query`)
+`POST /api/v1/cloud/vibe-pay/quota/query`（scope `cloud:vibe-pay:quota-query`）
 
-Balance of a quota pack for one buyer. The query does not reserve quota; after payment, poll it until `remaining` exceeds the baseline recorded before the purchase.
+单个买家的配额包余额。该查询不会预留配额；支付后轮询它，直到 `remaining` 超过购买前记录的基线。
 
-Parameters (body):
+参数（body）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `outProductId` | body | string (1-128) | Yes | Product ID |
-| `buyerId` | body | string (1-256) | Yes | Buyer ID |
+| `outProductId` | body | string (1-128) | Yes | 产品 ID |
+| `buyerId` | body | string (1-256) | Yes | 买家 ID |
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `quotaUnit` | `COUNT` \| `POINT` | Unit |
-| `total` / `used` / `remaining` | number | Granted / consumed / remaining |
-| `asOfTime` | string | Time of the balance |
+| `quotaUnit` | `COUNT` \| `POINT` | 单位 |
+| `total` / `used` / `remaining` | number | 已发放 / 已消耗 / 剩余 |
+| `asOfTime` | string | 余额对应的时间 |
 
-## Verify quota (deduct)
+## 校验配额（扣减）
 
-`POST /api/v1/cloud/vibe-pay/quota/verify` (scope `cloud:vibe-pay:quota-verify`)
+`POST /api/v1/cloud/vibe-pay/quota/verify`（scope `cloud:vibe-pay:quota-verify`）
 
-Atomically deducts `amount` from the buyer's balance. Insufficient balance returns 429 `insufficient_quota`.
+从买家余额原子性地扣减 `amount`。余额不足返回 429 `insufficient_quota`。
 
-Parameters (body):
+参数（body）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `outProductId` | body | string (1-128) | Yes | Product ID |
-| `buyerId` | body | string (1-256) | Yes | Buyer ID |
-| `outRequestNo` | body | string (1-128) | Yes | Consumption idempotency key — reuse it for every retry of the same deduction |
-| `amount` | body | integer (1-99999999) | Yes | Amount to deduct |
-| `consumeReason` | body | string (1-256) | Yes | Reason, e.g. `下载《书名》` |
+| `outProductId` | body | string (1-128) | Yes | 产品 ID |
+| `buyerId` | body | string (1-256) | Yes | 买家 ID |
+| `outRequestNo` | body | string (1-128) | Yes | 消耗幂等键——同一扣减的每次重试都复用它 |
+| `amount` | body | integer (1-99999999) | Yes | 要扣减的数量 |
+| `consumeReason` | body | string (1-256) | Yes | 原因，例如 `下载《书名》` |
 
-Response:
+响应：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `action` | `VERIFY` | Operation |
-| `consumeStatus` | `SUCCEEDED` \| `FAILED` \| `PROCESSING` | Deliver only on `SUCCEEDED`; call refresh on `PROCESSING` |
-| `consumeOrderId` | string \| null | Upstream consumption order number |
-| `consumed` | number | Amount actually deducted |
-| `remaining` | number \| null | Balance after the deduction (at deduction time) — use `quota/query` for the current balance |
-| `reasonCode` | string \| null | Reason when failed or processing |
-| `updateTime` | string | Status time |
+| `action` | `VERIFY` | 操作 |
+| `consumeStatus` | `SUCCEEDED` \| `FAILED` \| `PROCESSING` | 仅在 `SUCCEEDED` 时交付；`PROCESSING` 时调用 refresh |
+| `consumeOrderId` | string \| null | 上游消耗订单号 |
+| `consumed` | number | 实际扣减的数量 |
+| `remaining` | number \| null | 扣减后的余额（扣减时点的值）——当前余额用 `quota/query` 查询 |
+| `reasonCode` | string \| null | 失败或处理中时的原因 |
+| `updateTime` | string | 状态时间 |
 
-## Refresh quota verification
+## 刷新配额校验
 
-`POST /api/v1/cloud/vibe-pay/quota/refresh` (scope `cloud:vibe-pay:quota-refresh`)
+`POST /api/v1/cloud/vibe-pay/quota/refresh`（scope `cloud:vibe-pay:quota-refresh`）
 
-Final status of a verify call, for recovery after `PROCESSING` or a timeout. Must reuse the verify call's `outRequestNo`; an unknown one returns 404. A `outProductId` or `buyerId` that differs from the original verify call returns 409.
+verify 调用的最终状态，用于 `PROCESSING` 或超时后的恢复。必须复用 verify 调用的 `outRequestNo`；未知的号码返回 404。`outProductId` 或 `buyerId` 与原 verify 调用不一致时返回 409。
 
-Parameters (body):
+参数（body）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `outProductId` | body | string (1-128) | Yes | Product ID |
-| `buyerId` | body | string (1-256) | Yes | Buyer ID |
-| `outRequestNo` | body | string (1-128) | Yes | The request number used by the verify call being refreshed |
+| `outProductId` | body | string (1-128) | Yes | 产品 ID |
+| `buyerId` | body | string (1-256) | Yes | 买家 ID |
+| `outRequestNo` | body | string (1-128) | Yes | 被刷新的 verify 调用使用的请求号 |
 
-Response: same shape as verify, with `action = REFRESH` (or `VERIFY` when the original verification is still what is reported).
+响应：与 verify 相同的结构，`action = REFRESH`（上报的仍是原校验结果时为 `VERIFY`）。
 
-## Capabilities
+## 能力
 
-`GET /api/v1/cloud/vibe-pay/capabilities` (scope `cloud:vibe-pay:capabilities-query`)
+`GET /api/v1/cloud/vibe-pay/capabilities`（scope `cloud:vibe-pay:capabilities-query`）
 
-Capability switches and platform limitations; call it once during integration to detect what is available. The key's rate limits are in [Query quotas](index.md#query-quotas).
+能力开关与平台限制；集成期间调用一次，探测有哪些可用能力。密钥的速率限制见[查询配额](index.md#查询配额)。
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `apiVersion` | string | API version (`1.0`) |
-| `providerConfigured` | boolean | Whether Alipay is configured |
-| `capabilities` | object | `purchaseConsult`, `purchase`, `purchaseRequestQuery`, `entitlementQuery`, `consumption`, `consumptionQuery` — each a boolean (there is no product-list switch: the service key never lists products) |
-| `limitations` | string[] | Platform limitations in plain text |
+| `apiVersion` | string | API 版本（`1.0`） |
+| `providerConfigured` | boolean | Alipay 是否已配置 |
+| `capabilities` | object | `purchaseConsult`、`purchase`、`purchaseRequestQuery`、`entitlementQuery`、`consumption`、`consumptionQuery`——每个都是 boolean（没有产品列表开关：服务密钥从不列出产品） |
+| `limitations` | string[] | 平台限制的纯文本描述 |
 
-## Console: list products
+## 控制台：列出产品
 
-`GET /api/open/v1/cloud/vibe-pay/products` (scope `mcp:apps:read`, management key)
+`GET /api/open/v1/cloud/vibe-pay/products`（scope `mcp:apps:read`，管理密钥）
 
-Lists the products and tiers available to sell — the only product list; there is no data-plane equivalent. Read-only, and available whether or not the service is enabled for the app. It is a development-time call: never ship the management key in frontend code. Match the user's request to a product by `productName`; only `capabilityStatus = ENABLED` products can be sold. Products are **not** created through the API — when nothing matches, ask the owner to create it in the WeaveFox console (https://www.weavefox.cn/vibe-pay/mine/products) and pick it up from the next list call; a product that is not yet `ENABLED` comes back with a `configurationUrl` for completing the Alipay setup.
+列出可销售的产品与档位——唯一的产品列表；服务调用没有对应的端点。只读，且无论服务是否为该应用启用都可用。它是开发期调用：绝不在前端代码中携带管理密钥。用 `productName` 将用户的请求匹配到产品；只有 `capabilityStatus = ENABLED` 的产品可以销售。产品**不是**通过 API 创建的——没有匹配项时，让所有者在 WeaveFox 控制台（https://www.weavefox.cn/vibe-pay/mine/products）创建它，并从下一次列表调用中取到；尚未 `ENABLED` 的产品会返回一个 `configurationUrl`，用于完成 Alipay 配置。
 
-Parameters (query):
+参数（query）：
 
-| Parameter | Location | Type | Required | Description |
+| 参数 | 位置 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
-| `publicId` | query | string | No | Omit = your workspace products plus your personal products, across apps; given = the products that app can sell (its workspace products plus the app owner's personal products). Only the app owner may read an app's products: a read-only collaborator gets 403; an unknown or inaccessible app, or a project ID given instead of an app ID, → 404 |
+| `publicId` | query | string | No | 省略 = 你的工作区产品加上你的个人产品，跨应用；给定 = 该应用可销售的产品（其工作区产品加上应用所有者的个人产品）。只有应用所有者能读取应用的产品：只读协作者得到 403；未知或不可访问的应用，或传入项目 ID 而非应用 ID，→ 404 |
 
-Response `{ products: Product[] }`:
+响应 `{ products: Product[] }`：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `outProductId` | string | Product ID; used in every data-plane call and recorded in `launch.config.json` |
-| `productName` / `productIconUrl` | string | Display name; `productIconUrl` only when the product has an icon |
-| `capabilityStatus` | `ENABLED` \| `DISABLED` \| `NOT_CONFIGURED` \| `CONFIGURING` \| `PENDING` \| `ACTION_REQUIRED` \| `TERMINATED` | Whether the product can be sold; only `ENABLED` products may be offered |
-| `statusVersion` | number | Increments when the product state changes |
-| `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | Buy-once / time pack / quota pack |
-| `quotaUnit` | `COUNT` \| `POINT` | Quota packs only |
-| `reasonMessage` | string | Why the product is not sellable; absent for `ENABLED` products |
-| `chargingOptions[]` | ChargingOption[] | Pricing tiers, see the table below |
-| `configurationUrl` | string | Only on products whose `capabilityStatus` is not `ENABLED`: the Alipay setup page the owner must complete before the product can be sold |
+| `outProductId` | string | 产品 ID；用于每个服务调用，并记录在 `launch.config.json` 中 |
+| `productName` / `productIconUrl` | string | 展示名称；`productIconUrl` 仅当产品有图标时返回 |
+| `capabilityStatus` | `ENABLED` \| `DISABLED` \| `NOT_CONFIGURED` \| `CONFIGURING` \| `PENDING` \| `ACTION_REQUIRED` \| `TERMINATED` | 产品能否销售；只可提供 `ENABLED` 的产品 |
+| `statusVersion` | number | 产品状态变化时递增 |
+| `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | 一次购买 / 限时包 / 配额包 |
+| `quotaUnit` | `COUNT` \| `POINT` | 仅配额包 |
+| `reasonMessage` | string | 产品不可销售的原因；`ENABLED` 产品缺失该字段 |
+| `chargingOptions[]` | ChargingOption[] | 定价档位，见下表 |
+| `configurationUrl` | string | 仅出现在 `capabilityStatus` 不是 `ENABLED` 的产品上：所有者必须完成的 Alipay 配置页，完成后产品才能销售 |
 
-ChargingOption (also returned by `purchase/consult`):
+ChargingOption（也由 `purchase/consult` 返回）：
 
-| Field | Type | Description |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `skuId` | string | Tier ID; pass it as `skuId` when creating a purchase (optional for single-tier products) and record it in `launch.config.json` |
-| `planId` | string | Upstream plan ID |
-| `displayName` | string | Tier name |
-| `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | Same values as the product |
-| `price` | string | Price in yuan, e.g. `"0.10"` |
+| `skuId` | string | 档位 ID；创建购买时作为 `skuId` 传入（单档位产品可选），并记录在 `launch.config.json` 中 |
+| `planId` | string | 上游 plan ID |
+| `displayName` | string | 档位名称 |
+| `billingMode` | `ONE_TIME` \| `ONE_TIME_DURATION` \| `QUANTITY` | 与产品相同的取值 |
+| `price` | string | 以元为单位的价格，例如 `"0.10"` |
 | `currency` | string | `CNY` |
-| `priceVersion` | number | Price version |
+| `priceVersion` | number | 价格版本 |
 | `entitlementRule` | string | `PERPETUAL` / `FIXED_DURATION` / `QUOTA` |
-| `durationPeriod` | `WEEK` \| `MONTH` \| `QUARTER` \| `YEAR` | Duration packs only |
-| `quotaUnit` / `quotaAmount` | `COUNT` \| `POINT` / number | Quota packs only: unit and included quantity |
+| `durationPeriod` | `WEEK` \| `MONTH` \| `QUARTER` \| `YEAR` | 仅限时包 |
+| `quotaUnit` / `quotaAmount` | `COUNT` \| `POINT` / number | 仅配额包：单位与包含的数量 |
 
-Example:
+示例：
 
 ```json
 {
@@ -300,7 +300,7 @@ Example:
 }
 ```
 
-Record the products and tiers the app sells in `launch.config.json` under the backend entry's `config.vibePay.products` — not in environment variables ([project-binding.md](core/project-binding.md)). The runtime cannot list products, so each entry carries the `outProductId`, its `billingMode`, and the tiers (`skuId` plus display name and price) the app may offer:
+把应用销售的产品与档位记录在 `launch.config.json` 中后端条目的 `config.vibePay.products` 下——不要记录在环境变量中（[project-binding.md](core/project-binding.md)）。运行时无法列出产品，因此每个条目携带 `outProductId`、其 `billingMode`，以及应用可提供的档位（`skuId` 加显示名称和价格）：
 
 ```json
 {
@@ -330,36 +330,36 @@ Record the products and tiers the app sells in `launch.config.json` under the ba
 }
 ```
 
-## Payment rules
+## 支付规则
 
-- **`buyerId`** is the app's stable buyer ID (1–256 chars). Orders and quota belong to it, so the same buyer must always get the same value. Recommended: integrate Agentbase (Appwrite) login and use the logged-in user's ID, injected as `x-appwrite-user-id` in the function. Without login, a browser-generated ID is acceptable: generate a UUID once, persist it in the browser (for example `localStorage`), and send it with every request — it must be unique per browser and stable across reloads, and clearing browser data loses the purchases tied to it.
-- **`outRequestNo`** is the idempotency key (1–128 chars). Generate it once per new purchase and persist it (orders table or the client's pending-order state); every retry of the same purchase reuses it. Reusing it with different parameters returns 409.
-- **Payment status comes from `purchase/query` only.** `paymentStatus = PAID` is set once the platform confirms the payment with Alipay; there is no callback. `UNKNOWN` means *not confirmed yet*, not unpaid: never tell the user to pay again. When `entryStatus = EXPIRED` the payment link is dead — stop polling and create a new order with a new `outRequestNo`.
-- **Polling**: query every 15 s or more, for at most 10 minutes (the payment link is valid for about 30 minutes). If the order is still `UNKNOWN` after 10 minutes, tell the user the result is still processing and let them check later; do not report a failure. The static frontend drives this loop through the function with `queryPurchase`; the SDK's `waitForPayment` polls for up to 10 minutes and does not fit a cloud function's timeout.
-- **Rate limits**: every data-plane call is rate limited per key; a burst of parallel calls returns 429 `rate_limit_error`. Issue calls one at a time and cache answers that cannot change (an entitlement or a successful deduction).
-- **Quota packs**: do not call `purchase/consult` (it returns 400). Before creating the order, record `queryQuota().remaining` as the baseline; after `PAID`, poll `queryQuota` until `remaining` is above the baseline — that confirms the quota arrived.
-- **One-time / duration packs**: after `PAID`, call `purchase/consult`; `decision = ALLOW` means the entitlement is active and the product may be delivered.
-- **Quota delivery**: deduct at delivery time with `quota/verify`. Deliver only when `consumeStatus = SUCCEEDED`; when it is `PROCESSING`, call `quota/refresh` with the same `outRequestNo` until it settles. Insufficient balance is HTTP 429 `insufficient_quota`.
-- Products, tiers and prices come from the console product list captured in `launch.config.json` at build time; the service key cannot fetch them. Validate the browser-sent `outProductId` / `skuId` against that whitelist and never accept an amount or product from the browser.
+- **`buyerId`** 是应用的稳定买家 ID（1–256 字符）。订单与配额归属它，因此同一买家必须始终使用相同的值。推荐做法：接入 Agentbase（Appwrite）登录，使用登录用户的 ID，由平台注入为云函数中的 `x-appwrite-user-id`。无登录时，浏览器生成的 ID 也可接受：生成一次 UUID，在浏览器中持久保存（例如 `localStorage`），并随每个请求发送——每个浏览器必须唯一，且跨刷新保持稳定；清除浏览器数据会丢失与其绑定的购买。
+- **`outRequestNo`** 是幂等键（1–128 字符）。每笔新购买生成一次并持久保存（订单表或客户端的待处理订单状态）；同一购买的每次重试都复用它。搭配不同参数复用它返回 409。
+- **支付状态仅来自 `purchase/query`。** `paymentStatus = PAID` 在平台与 Alipay 确认支付后置位；没有回调。`UNKNOWN` 表示*尚未确认*，不是未支付：绝不让用户再次支付。`entryStatus = EXPIRED` 时支付链接已失效——停止轮询，用新的 `outRequestNo` 创建新订单。
+- **轮询**：每 15 s 或更长间隔查询一次，最长 10 分钟（支付链接有效期约 30 分钟）。10 分钟后订单仍为 `UNKNOWN` 时，告知用户结果仍在处理中，让用户稍后查看；不要报告失败。静态前端通过云函数用 `queryPurchase` 驱动该循环；SDK 的 `waitForPayment` 轮询最长 10 分钟，不适合云函数的超时。
+- **速率限制**：服务调用按应用与工作区两级限流；并行调用的突发会返回 429 `rate_limit_error`（响应带 `Retry-After`）。一次只发起一个调用，并缓存不会变化的答案（权益或成功的扣减）。
+- **配额包**：不要调用 `purchase/consult`（它返回 400）。创建订单前，把 `queryQuota().remaining` 记录为基线；`PAID` 后轮询 `queryQuota`，直到 `remaining` 高于基线——即确认配额已到账。
+- **一次性 / 限时包**：`PAID` 后调用 `purchase/consult`；`decision = ALLOW` 表示权益已生效，产品可以交付。
+- **配额交付**：交付时用 `quota/verify` 扣减。仅在 `consumeStatus = SUCCEEDED` 时交付；为 `PROCESSING` 时，用相同的 `outRequestNo` 调用 `quota/refresh` 直到落定。余额不足为 HTTP 429 `insufficient_quota`。
+- 产品、档位与价格来自构建时捕获到 `launch.config.json` 的控制台产品列表；服务密钥无法获取它们。用该白名单校验浏览器发来的 `outProductId` / `skuId`，绝不接受浏览器提供的金额或产品。
 
-## Errors
+## 错误
 
-| HTTP | `error.type` | `error.code` | What to do |
+| HTTP | `error.type` | `error.code` | 处理方式 |
 |---|---|---|---|
-| 400 | `invalid_request_error` | — | Fix the parameters; consult on a quota pack also lands here |
-| 401 | `authentication_error` | — | Key missing, invalid, or reset; also when a management key is used on a data-plane call |
-| 403 | `permission_error` / `service_disabled` | — | Service not enabled for the app, app dormant, temporarily disabled by the platform, or a workspace key used instead of an app/project-bound key |
-| 404 | `not_found_error` / `cloud_service_error` | — | `not_found_error`: order or consumption record does not exist. `cloud_service_error`: `outProductId` unknown to this key (consult, create and every quota call check it before anything else), or a `quota/refresh` request number that was never verified |
-| 409 | `invalid_request_error` | — | `outRequestNo` reused with different parameters, or `quota/refresh` called with an `outProductId` / `buyerId` other than the original verify — use the original parameters or a new number |
-| 429 | `rate_limit_error` | — | Per-key rate limit reached — back off and retry |
-| 429 | `insufficient_quota` | — | Balance insufficient, or the monthly call quota is exhausted |
-| 502 | `cloud_service_error` | `upstream_error` | Alipay upstream failure — retry with the same `outRequestNo`. Also returned for an unknown `skuId` (`ILLEGAL_PARAMETERS`): fix the tier, do not retry |
-| 504 | `cloud_service_error` | `upstream_timeout` | Alipay timeout — retry with the same `outRequestNo` |
+| 400 | `invalid_request_error` | — | 修正参数；对配额包调用 consult 也会落到这里 |
+| 401 | `authentication_error` | — | 密钥缺失、无效或已重置；管理密钥用于服务调用时也是如此 |
+| 403 | `permission_error` / `service_disabled` | — | 服务未为该应用启用、应用休眠、被平台临时停用，或使用工作区密钥而非绑定应用/项目的密钥 |
+| 404 | `not_found_error` / `cloud_service_error` | — | `not_found_error`：订单或消耗记录不存在。`cloud_service_error`：该密钥不认识 `outProductId`（consult、create 与每个配额调用都会最先检查它），或 `quota/refresh` 的请求号从未被 verify 过 |
+| 409 | `invalid_request_error` | — | `outRequestNo` 搭配不同参数复用，或 `quota/refresh` 使用的 `outProductId` / `buyerId` 与原 verify 不同——使用原参数或新号码 |
+| 429 | `rate_limit_error` | — | 达到应用/工作区级速率限制——按响应头 `Retry-After` 退避后重试 |
+| 429 | `insufficient_quota` | — | 余额不足，或月度调用配额已耗尽 |
+| 502 | `cloud_service_error` | `upstream_error` | Alipay 上游失败——用相同的 `outRequestNo` 重试。未知的 `skuId`（`ILLEGAL_PARAMETERS`）也返回此错误：修正档位，不要重试 |
+| 504 | `cloud_service_error` | `upstream_timeout` | Alipay 超时——用相同的 `outRequestNo` 重试 |
 
-Time fields are ISO 8601 strings or `yyyy-MM-dd HH:mm:ss`; use the returned value as-is.
+时间字段为 ISO 8601 字符串或 `yyyy-MM-dd HH:mm:ss`；按返回值原样使用。
 
-## Scenarios
+## 场景
 
-- Paid digital content, memberships, usage packs, and point packs
-- Purchase flow: console product list → `purchase/consult` → `purchase/create` → `purchase/query` polling
-- Quota flow: `quota/query` → server-side `quota/verify` → `quota/refresh` when the result is `PROCESSING`
+- 付费数字内容、会员、用量包与积分包
+- 购买流程：控制台产品列表 → `purchase/consult` → `purchase/create` → `purchase/query` 轮询
+- 配额流程：`quota/query` → 服务端 `quota/verify` → 结果为 `PROCESSING` 时 `quota/refresh`

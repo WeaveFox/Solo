@@ -1,91 +1,90 @@
 ---
 name: opc-launcher
 description: >-
-  OPC Launcher (OPC 启动器) — the end-to-end "Frontend-as-Fullstack" launch engine for
-  solo founders and One-Person Companies (OPCs / 一人公司 / 独立开发者). Takes web products
-  from zero to live production without standalone backend overhead: covering scope alignment,
-  scenario guidance, WeaveFox Cloud service integration (the default stack), local verification
-  gates, and one-click Pages launch on WeaveFox Pages. Use whenever launching, building, or shipping a web product
-  end-to-end for an OPC, wiring up cloud capabilities, or deploying to Pages/hosting.
+  OPC Launcher (OPC 启动器) — 面向独立创始人和一人公司（OPCs / 一人公司 / 独立开发者）的
+  端到端"Frontend-as-Fullstack"启动引擎。无需独立后端开销，把 Web 产品从零带到线上生产环境：
+  覆盖范围对齐、场景指引、WeaveFox Cloud 服务集成（默认技术栈）、本地验证门禁，
+  以及 WeaveFox Pages 上一键发布上线。凡是为 OPC 端到端启动、构建或交付 Web 产品、
+  接入云能力，或部署到 Pages/托管平台时使用。
 ---
 
 # OPC Launcher
 
-**OPC Launcher（OPC 启动器）** is the end-to-end launch engine for One-Person Companies (OPCs) — built to take a solo founder's idea from initial scaffolding to cloud integration, local verification, and live production deployment through a single, low-friction "Frontend-as-Fullstack" workflow. WeaveFox Cloud is the default stack. Load only the reference files required by the current task; never preload entire directories.
+**OPC Launcher（OPC 启动器）**是面向一人公司（OPCs）的端到端启动引擎——通过单一、低摩擦的"Frontend-as-Fullstack"工作流，把独立创始人的想法从初始脚手架一路推进到云服务集成、本地验证和线上生产部署。WeaveFox Cloud 是默认技术栈。只加载当前任务所需的参考文件；绝不预加载整个目录。
 
-## Working with non-technical users
+## 与非技术用户协作
 
-- Use plain product language; avoid engineering jargon such as RLS, SSR, idempotency, or environment variables.
-- Translate technical terms into business language: permissions → who can see/change, deploy → publish/launch, environment variables → configuration, quotas → usage limits.
-- If the user already has a project, inspect and reuse it; do not scaffold from scratch; add only the missing capabilities.
-- When the user's idea is vague, propose a small MVP (one core flow plus the necessary pages) and proceed; do not ask about features they did not mention.
-- Ask at most 1–2 business questions per stage. When the user cannot answer, choose the safe default and explain the effect briefly.
-- Do not ask whether they need obvious basics (permissions, admin console, user management); include the safe baseline and mention it.
-- Do not present framework, hosting, or provider menus. Choose the default for their needs and let them override if they care.
-- Before enabling metered services (AI, storage, email, notifications), tell the user the current usage limit or budget cap in one sentence.
-- When a requested capability is unavailable, state the limitation plainly and offer the simplest viable alternative.
-- When something fails, tell the user what failed and exactly what they need to do next; do not dump raw error codes or stack traces.
-- Before a multi-step operation (create app, enable services, deploy), summarize the plan in 2–3 plain sentences; proceed automatically unless user action or confirmation is required.
-- Give a one-sentence plain-language progress update at each stage: what is happening and what comes next; do not expose internal files, commands, or parameters.
-- For management operations, read the management key from the `WEAVEFOX_MANAGEMENT_KEY` environment variable. If it is missing, tell the user in one step: open `https://www.weavefox.cn/open` → API Keys, create a key, copy it, and paste it back in the conversation. Use it only for the current session; never write it into the project or commit it. A missing management key is never worked around: do not ask the user for the internal IDs (product, tier, app, function) or raw API output the key would have looked up, and do not switch to another endpoint to avoid it — ask for the key and wait.
-- When external setup is required (app creation, secret), give one concrete action and link, then wait for the user.
-- Finish with the live URL and plain-language next steps: admin entry, how to grant admin, and where to manage users/content.
+- 使用通俗的产品语言；避免 RLS、SSR、幂等、环境变量这类工程术语。
+- 把技术术语翻译成业务语言：权限 → 谁能查看/修改，部署 → 发布/上线，环境变量 → 配置，配额 → 用量上限。
+- 如果用户已有项目，先检查并复用它；不要从零脚手架；只补齐缺失的能力。
+- 当用户的想法模糊时，提出一个小型 MVP（一条核心流程加上必要页面）并继续推进；不要询问他们未提及的功能。
+- 每个阶段最多问 1–2 个业务问题。用户答不上来时，选择安全默认值并简要说明其影响。
+- 不要询问他们是否需要显而易见的基础能力（权限、管理控制台、用户管理）；直接包含安全基线并告知。
+- 不要给出框架、托管或供应商菜单。按其需求选择默认项，并在用户在意时允许其更改。
+- 启用计量服务（AI、存储、邮件、通知）前，用一句话告知用户当前的用量限制或预算上限。
+- 当所请求的能力不可用时，直白说明限制并给出最简单可行的替代方案。
+- 出现失败时，告诉用户哪里失败了以及他们下一步具体要做什么；不要倾倒原始错误码或堆栈跟踪。
+- 多步操作（创建应用、启用服务、部署）前，用 2–3 句大白话概述计划；除非需要用户操作或确认，否则自动继续。
+- 每个阶段给一句大白话进度更新：正在发生什么、接下来做什么；不暴露内部文件、命令或参数。
+- 管理操作使用 `WEAVEFOX_MANAGEMENT_KEY` 环境变量中的管理密钥。若缺失，一步告知用户：打开 `https://www.weavefox.cn/open` → API Keys，创建密钥，复制后粘贴回对话。仅用于当前会话；绝不写入项目或提交。管理密钥缺失时绝不变通处理：不要向用户索要该密钥本可查到的内部 ID（产品、档位、应用、函数）或原始 API 输出，也不要改用其他端点绕开——索要密钥并等待。
+- 需要外部配置时（创建应用、敏感信息），给出一个具体动作和链接，然后等待用户。
+- 收尾时给出线上 URL 和大白话的后续步骤：管理入口、如何授予管理员，以及在哪里管理用户/内容。
 
-## Directory Structure
+## 目录结构
 
-- `references/<service>`: Per-service docs for each WeaveFox Cloud service, indexed from `index.md`.
-- `references/deploy.md`: WeaveFox Pages deployment guide (default hosting target).
-- `references/core/`: Shared rules — stack baseline, tech selection, project binding, env & secrets, local verification.
-- `references/scenarios/`: Stack-agnostic engineering thinking for turning vague product requests into requirements — start with `index.md` (for example, permission control, public app + admin console).
-- `scripts/`: Helper scripts for environment checks and project scaffolding.
+- `references/<service>`：每个 WeaveFox Cloud 服务的服务级文档，从 `index.md` 索引。
+- `references/deploy.md`：WeaveFox Pages 部署指南（默认托管目标）。
+- `references/core/`：共享规则——技术栈基线、技术选型、项目绑定、环境变量与敏感信息、本地验证。
+- `references/scenarios/`：把模糊的产品请求转化为需求的、与技术栈无关的工程思考——从 `index.md` 开始（例如权限控制、公开应用 + 管理控制台）。
+- `scripts/`：环境检查和项目脚手架的辅助脚本。
 
-## Workflow Gates
+## 工作流门禁
 
-### 1. Align Scope & Select Stack
+### 1. 对齐范围与选择技术栈
 
-Before writing application code:
+写应用代码之前：
 
-1. **Project state**: check `launch.config.json` in the project root. If present, read `references/core/project-binding.md` and reuse the bound app / backend / functions; continue iterating instead of creating a new app. If missing, treat the project as new.
-2. **Scenario**: read `references/scenarios/index.md` and read only the matching scenario doc.
+1. **项目状态**：检查项目根目录的 `launch.config.json`。若存在，阅读 `references/core/project-binding.md` 并复用已绑定的应用/后端/函数；继续迭代，而不是创建新应用。若缺失，视为新项目。
+2. **场景**：阅读 `references/scenarios/index.md`，且只阅读匹配的场景文档。
 
-Clarify only product-level essentials in plain language:
+用大白话只澄清产品层面的要点：
 
-1. **Product & Scenario**: What the product does, who uses it, and whether it needs accounts, persistent data, payments, or admin operations.
-2. **Explicit preferences**: Honor any stack, hosting, or provider choice the user already stated.
-3. **Management key (when needed)**: If the build will create an app, enable cloud services, look up platform resources by name (for example Vibe Pay products and tiers), or deploy, check `WEAVEFOX_MANAGEMENT_KEY` now. If it is missing, request it in one step (`https://www.weavefox.cn/open` → API Keys) and wait for the user before writing application code; never ask the user to look up those IDs by hand instead.
+1. **产品与场景**：产品做什么、谁在用，以及是否需要账号、持久化数据、支付或管理操作。
+2. **明确偏好**：尊重用户已明确表达的任何技术栈、托管或供应商选择。
+3. **管理密钥（按需）**：如果本次构建要创建应用、启用云服务、按名称查找平台资源（例如 Vibe Pay 产品和档位）或部署，现在就检查 `WEAVEFOX_MANAGEMENT_KEY`。若缺失，一步索要（`https://www.weavefox.cn/open` → API Keys）并等待用户，然后再写应用代码；绝不改为让用户手动查找那些 ID。
 
-Do not ask the user to choose frameworks, hosting, databases, or deployment modes. Use `references/core/tech-selection.md` to infer the stack from their needs; default to **WeaveFox Cloud + WeaveFox Pages** with a static frontend (Vite by default; Next.js static export when SEO is required). State the choice in one sentence and let them override.
+不要让用户选择框架、托管、数据库或部署模式。使用 `references/core/tech-selection.md` 根据需求推断技术栈；默认 **WeaveFox Cloud + WeaveFox Pages** 加静态前端（默认 Vite；需要 SEO 时用 Next.js 静态导出）。用一句话说明该选择，并允许用户更改。
 
-Read `references/core/stack-baseline.md` for the framework mode decision (Vite static vs. Next.js static export).
+框架模式决策（Vite 静态 vs. Next.js 静态导出）阅读 `references/core/stack-baseline.md`。
 
-### 2. Build & Integrate Cloud Services
+### 2. 构建与集成云服务
 
-1. Scaffold the project per `references/core/stack-baseline.md` (framework mode, directory layout, build-time red lines) and `references/core/env-and-secrets.md` (env naming & `.env.example` hygiene).
-2. For a new project, write the generated project binding to `launch.config.json` per `references/core/project-binding.md` after app / service provisioning; for an existing project, reuse the existing binding. Frontend and scripts read it directly.
-3. For any backend or cloud-service work, read `references/index.md` first to find the relevant service, then read only the needed service documentation:
+1. 按 `references/core/stack-baseline.md`（框架模式、目录布局、构建期红线）和 `references/core/env-and-secrets.md`（环境变量命名与 `.env.example` 规范）搭建项目脚手架。
+2. 新项目在应用/服务开通完成后，按 `references/core/project-binding.md` 将生成的项目绑定写入 `launch.config.json`；已有项目复用现有绑定。前端和脚本直接读取该文件。
+3. 任何后端或云服务工作，先阅读 `references/index.md` 找到相关服务，再只阅读所需的服务文档：
 
-- For a single-doc service, read only that `references/<service>` doc.
-- For a multi-doc service, read its `overview.md` first, then read only the specific setup, update, or troubleshooting document needed.
+- 单文档服务，只阅读该 `references/<service>` 文档。
+- 多文档服务，先阅读其 `overview.md`，再只阅读所需的特定开通、更新或排障文档。
 
-4. Keep environment variable names consistent across local and target environments, and never hardcode secrets.
+4. 环境变量名在本地与目标环境保持一致，绝不硬编码敏感信息。
 
-### 3. Verify Locally
+### 3. 本地验证
 
-1. Run the mandatory checklist in `references/core/verification-rules.md` in order: dependency & type check → production build → runtime/route smoke test → secret leak scan.
-2. Diagnose and fix actual build, runtime, or configuration errors directly rather than guessing.
-3. Do not report verification as passed until real command results have been observed.
+1. 按 `references/core/verification-rules.md` 中的强制清单依序执行：依赖与类型检查 → 生产构建 → 运行时/路由冒烟测试 → 敏感信息泄露扫描。
+2. 直接诊断并修复真实的构建、运行时或配置错误，而不是猜测。
+3. 未观察到真实命令结果之前，不得报告验证通过。
 
-### 4. Deploy to Pages / Hosting
+### 4. 部署到 Pages / 托管
 
-1. Run the pre-deploy sync checklist in `references/core/env-and-secrets.md` (§3): `.env.example` ↔ code ↔ platform env values aligned, and no secrets in the static build output.
-2. Read the deployment guide: `references/deploy.md` (WeaveFox Pages).
-3. Configure required environment variables, build commands, and output settings for the Pages/hosting target.
-4. Execute the deployment workflow and report the live URL or exact blocking error from real command output.
-5. Hand off in plain language: live URL, admin entry (if applicable), how to grant admin, and where to manage users/content.
+1. 执行 `references/core/env-and-secrets.md`（§3）的部署前同步清单：`.env.example` ↔ 代码 ↔ 平台环境变量值对齐，且静态构建产物中不含敏感信息。
+2. 阅读部署指南：`references/deploy.md`（WeaveFox Pages）。
+3. 为 Pages/托管目标配置所需的环境变量、构建命令和输出设置。
+4. 执行部署工作流，并基于真实命令输出报告线上 URL 或确切的阻断错误。
+5. 用大白话交接：线上 URL、管理入口（如适用）、如何授予管理员，以及在哪里管理用户/内容。
 
-## Context Loading Rules
+## 上下文加载规则
 
-- Never load all files under `references/scenarios/` or all WeaveFox service docs at once.
-- Read `references/core/project-binding.md` when `launch.config.json` exists or before creating a new app.
-- For pure UI or local logic changes, skip `references/deploy.md`.
-- For re-deploying an existing app, jump straight to **4. Deploy to Pages / Hosting** and read only the matching deployment guide.
+- 绝不一次性加载 `references/scenarios/` 下的全部文件或全部 WeaveFox 服务文档。
+- `launch.config.json` 存在时，或创建新应用之前，阅读 `references/core/project-binding.md`。
+- 纯 UI 或本地逻辑改动，跳过 `references/deploy.md`。
+- 重新部署已有应用时，直接跳到 **4. 部署到 Pages / 托管**，并只阅读匹配的部署指南。

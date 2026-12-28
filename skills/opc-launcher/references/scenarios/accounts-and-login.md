@@ -1,70 +1,70 @@
-# Scenario: Accounts and login
+# 场景：账号与登录
 
-## What the user says
+## 用户的原话
 
-- "Add a login."
-- "Users should sign up before using it."
-- "Only registered users can use the product."
+- "加一个登录。"
+- "用户使用前应该先注册。"
+- "只有注册用户才能使用产品。"
 
-Non-technical founders usually only think about the login form. The product decision is who can have an account and how accounts are managed; the login mechanism itself is handled by the account service.
+非技术创始人通常只想到登录表单。真正的产品决策是谁能拥有账号、账号如何管理；登录机制本身由账号服务处理。
 
-## What this really is
+## 实质是什么
 
-This scenario is about account policy and lifecycle, not building authentication internals:
+这个场景关于账号策略与生命周期，而不是自建认证内部机制：
 
-- Who can create an account: anyone, invited people, or admin-created accounts?
-- Which login method does the product use: email/password, third-party login, or another supported method?
-- How does an admin disable or enable an account?
-- What role does a new account get by default?
-- Which pages and actions require login, and which stay public?
+- 谁能创建账号：任何人、被邀请者，还是管理员创建的账号？
+- 产品使用哪种登录方式：邮箱/密码、第三方登录，还是其他支持的方式？
+- 管理员如何停用或启用账号？
+- 新账号默认获得什么角色？
+- 哪些页面和操作需要登录，哪些保持公开？
 
-Use the platform's account capability; do not build your own login or account internals.
+使用平台账号能力；不要自建登录或账号内部机制。
 
-## Questions to confirm in plain language
+## 需要用平实语言确认的问题
 
-- Who can use the product: anyone, invited people, or accounts created by an admin?
-- Should users be able to sign up themselves?
-- Which login method should users see?
-- Should an admin be able to disable an account? What happens to the account's data and access?
-- What profile fields does the product need (name, avatar, etc.)?
-- Which pages are public and which require login?
+- 谁能使用产品：任何人、被邀请者，还是管理员创建的账号？
+- 用户应该能自己注册吗？
+- 用户应该看到哪种登录方式？
+- 管理员应该能停用账号吗？账号的数据和访问权限会怎样？
+- 产品需要哪些资料字段（姓名、头像等）？
+- 哪些页面公开，哪些需要登录？
 
-Defaults: new accounts are normal users, not admins; open sign-up only when appropriate, otherwise invite or admin-created accounts; admin can disable an account; disabled accounts lose access immediately; profile contains only fields the product actually displays.
+默认值：新账号是普通用户而非管理员；仅在合适时开放注册，否则用邀请或管理员创建的账号；管理员可以停用账号；被停用的账号立即失去访问权限；资料只包含产品实际展示的字段。
 
-## What the agent should default to
+## Agent 的默认做法
 
-- Use the platform's built-in account and login capability; do not build custom login internals.
-- Require login only for the pages and actions that need it; keep public pages public.
-- Give every new account the normal user role by default; admin rights are granted explicitly.
-- Enforce login and account-status checks on protected pages and backend actions, not only in the UI.
-- Disabled accounts cannot sign in or use the product.
-- Keep account management (list, disable, role changes) behind admin permission.
-- Never put credentials or secrets in URLs or logs.
+- 使用平台内置的账号和登录能力；不要自建登录内部机制。
+- 只对需要的页面和操作要求登录；公开页面保持公开。
+- 每个新账号默认给普通用户角色；管理员权限只显式授予。
+- 在受保护页面和后端操作上强制登录和账号状态检查，而不只在 UI 里。
+- 被停用的账号不能登录或使用产品。
+- 账号管理（列表、停用、角色变更）放在管理员权限之后。
+- 绝不把凭证或敏感信息放进 URL 或日志。
 
-## Common traps
+## 常见陷阱
 
-- Building custom login internals instead of using the platform account service.
-- Checking login only in the frontend router while backend actions stay open.
-- New accounts getting admin rights automatically.
-- Disabling a user but leaving their access usable.
-- No way to disable an account or recover an admin account.
-- Collecting profile fields the product never uses.
-- Exposing the user list or account actions to normal users.
+- 自建登录内部机制，而不使用平台账号服务。
+- 只在前端路由检查登录，后端操作却敞开着。
+- 新账号自动获得管理员权限。
+- 停用了用户，其访问权限却还能用。
+- 没有办法停用账号或恢复管理员账号。
+- 收集产品从不使用的资料字段。
+- 把用户列表或账号操作暴露给普通用户。
 
-## Minimum conceptual model
+## 最小概念模型
 
-- **Account**: identity, status (active / disabled), profile fields.
-- **Login method**: configured in the platform account service.
-- **Role**: normal user by default; admin granted explicitly.
-- **Protected vs public surface**: which pages/actions require login.
-- **Account management**: admin can list/disable accounts and manage roles.
+- **账号**：身份、状态（active / disabled）、资料字段。
+- **登录方式**：在平台账号服务中配置。
+- **角色**：默认普通用户；管理员显式授予。
+- **受保护面 vs 公开面**：哪些页面/操作需要登录。
+- **账号管理**：管理员可以列出/停用账号并管理角色。
 
-## Done when
+## 完成标准
 
-- Sign-up, login, logout, and password recovery work through the platform account flow.
-- Protected pages and backend actions reject users who are not logged in.
-- New accounts get the normal user role by default.
-- Admin can disable an account, and the disabled account loses access immediately.
-- Public pages remain accessible without login.
-- Admin account actions require admin permission.
-- The product does not implement custom account internals.
+- 注册、登录、登出和找回密码都通过平台账号流程工作。
+- 受保护页面和后端操作拒绝未登录的用户。
+- 新账号默认获得普通用户角色。
+- 管理员可以停用账号，被停用的账号立即失去访问权限。
+- 公开页面无需登录仍可访问。
+- 管理员账号操作需要管理员权限。
+- 产品不实现自定义的账号内部机制。
