@@ -51,3 +51,7 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# site
+/site/node_modules
+/site/dist
